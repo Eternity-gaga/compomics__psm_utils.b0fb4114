@@ -465,9 +465,8 @@ class Peptidoform:
             if self.properties[mod_type]:
                 self.properties[mod_type] = _rename_modification_list(self.properties[mod_type])
 
-    def add_fixed_modifications(
-        self, modification_rules: list[tuple[str, list[str]]] | dict[str, list[str]]
-    ):
+    def add_fixed_modifications(self, modification_rules: (list[tuple[str, list
+        [str]]] | dict[str, list[str]])):
         """
         Add fixed modifications to peptidoform.
 
@@ -495,16 +494,20 @@ class Peptidoform:
         workaround. See https://github.com/HUPO-PSI/ProForma/issues/6 for discussions on the issue.
 
         """
+        # Convert dict input to list of tuples if needed
         if isinstance(modification_rules, dict):
-            modification_rules = modification_rules.items()
-        modification_rules = [
-            proforma.ModificationRule(proforma.process_tag_tokens(mod), targets)
-            for mod, targets in modification_rules
-        ]
-        if self.properties["fixed_modifications"]:
-            self.properties["fixed_modifications"].extend(modification_rules)
-        else:
-            self.properties["fixed_modifications"] = modification_rules
+            modification_rules = list(modification_rules.items())
+    
+        # Process each modification rule
+        for mod_name, target_aas in modification_rules:
+            # Create modification tag
+            mod_tag = proforma.process_tag_tokens(mod_name)
+            # Create modification rule
+            mod_rule = proforma.ModificationRule(mod_tag, target_aas)
+            # Add to fixed modifications list
+            if "fixed_modifications" not in self.properties:
+                self.properties["fixed_modifications"] = []
+            self.properties["fixed_modifications"].append(mod_rule)
 
     def apply_fixed_modifications(self):
         """
