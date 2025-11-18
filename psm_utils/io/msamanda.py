@@ -122,7 +122,7 @@ class MSAmandaReader(ReaderBase):
     @staticmethod
     def _parse_peptidoform(seq, modifications, charge):
         "Parse MSAmanda sequence, modifications and charge to proforma sequence"
-        peptide = [""] + [aa.upper() for aa in seq] + [""]
+        peptide = [""] + [""] + [aa.upper() for aa in seq]
         pattern = re.compile(
             r"(?:(?:(?P<site>[A-Z])(?P<loc>\d+))|(?P<term>[CN]-Term))\((?P<mod_name>[^|()]+)\|(?P<mz>[-0-9.]+)\|(?P<type>variable|fixed)\);?"
         )
@@ -131,14 +131,14 @@ class MSAmandaReader(ReaderBase):
             if match.group("term") == "N-Term":
                 peptide[0] = peptide[0] + f'[{match.group("mod_name")}]'
             elif match.group("term") == "C-Term":
-                peptide[-1] = peptide[-1] + f'[{match.group("mod_name")}]'
+                peptide[-1] = f'[{match.group("mod_name")}]' + peptide[-1]
             if match.group("loc") is not None:
                 peptide[int(match.group("loc"))] = (
-                    peptide[int(match.group("loc"))] + f'[{match.group("mod_name")}]'
+                    f'[{match.group("mod_name")}]' + peptide[int(match.group("loc"))]
                 )
 
         peptide[0] = peptide[0] + "-" if peptide[0] else ""
-        peptide[-1] = "-" + peptide[-1] if peptide[-1] else ""
+        peptide[-1] = peptide[-1] + "-" if peptide[-1] else ""
         proforma_seq = "".join(peptide)
 
         return Peptidoform(proforma_seq + f"/{charge}")
