@@ -458,6 +458,15 @@ def join_pout_files(
     decoy_filename: str | Path,
     output_filename: str | Path,
 ):
+    decoy_reader = PercolatorTabReader(decoy_filename, score_column="score")
+    target_reader = PercolatorTabReader(target_filename, score_column="score")
+    with PercolatorTabWriter(output_filename, style="pout") as writer:
+        for psm in target_reader:
+            psm.is_decoy = False
+            writer.write_psm(psm)
+        for psm in decoy_reader:
+            psm.is_decoy = True
+            writer.write_psm(psm)
     """
     Join target and decoy Percolator Out (POUT) files into single PercolatorTab file.
 
@@ -468,15 +477,6 @@ def join_pout_files(
     output_filename: str, Path
 
     """
-    target_reader = PercolatorTabReader(target_filename, score_column="score")
-    decoy_reader = PercolatorTabReader(decoy_filename, score_column="score")
-    with PercolatorTabWriter(output_filename, style="pout") as writer:
-        for psm in target_reader:
-            psm.is_decoy = False
-            writer.write_psm(psm)
-        for psm in decoy_reader:
-            psm.is_decoy = True
-            writer.write_psm(psm)
 
 
 class PercolatorIOException(PSMUtilsIOException):
