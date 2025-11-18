@@ -28,7 +28,8 @@ STANDARD_SEARCHENGINE_SCORES = [
 
 
 class PepXMLReader(ReaderBase):
-    def __init__(self, filename: Union[str, Path], *args, score_key: str = None, **kwargs) -> None:
+    def __init__(self, filename: Union[str, Path], *args, score_key: str=None,
+        **kwargs) ->None:
         """
         Reader for pepXML PSM files.
 
@@ -41,8 +42,12 @@ class PepXMLReader(ReaderBase):
             inferred from a list of known search engine scores.
 
         """
-        super().__init__(filename, *args, **kwargs)
-        self.score_key = score_key or self._infer_score_name()
+        super().__init__()
+        self.filename = Path(filename)
+        if score_key is None:
+            self.score_key = self._infer_score_name()
+        else:
+            self.score_key = score_key
 
     def __iter__(self):
         """Iterate over file and return PSMs one-by-one."""
