@@ -116,31 +116,6 @@ class XTandemReader(ReaderBase):
 
     @staticmethod
     def _parse_peptidoform(peptide_entry, charge):
-        if "aa" in peptide_entry:
-            # Parse modifications
-            seq_list = list(peptide_entry["seq"])
-            unmodified_seq = seq_list.copy()
-
-            for mod_entry in peptide_entry["aa"]:
-                # Locations are encoded relative to position in protein
-                mod_loc = mod_entry["at"] - peptide_entry["start"]
-                mass_shift = float(mod_entry["modified"])
-
-                # Check if site matches amino acid
-                if not mod_entry["type"] == unmodified_seq[mod_loc]:
-                    raise XTandemModificationException(
-                        f"Found unexpected residue `{seq_list[mod_loc]}` at "
-                        f"modification location for `{mod_entry}`."
-                    )
-
-                # Add to sequence in ProForma format
-                seq_list[mod_loc] += f"[{format_number_as_string(mass_shift)}]"
-
-            proforma_seq = "".join(seq_list)
-
-        else:
-            # No modifications to parse
-            proforma_seq = peptide_entry["seq"]
 
         proforma_seq += f"/{charge}"
 
