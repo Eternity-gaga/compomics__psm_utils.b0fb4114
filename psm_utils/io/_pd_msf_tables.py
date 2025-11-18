@@ -256,8 +256,7 @@ class EventAnnotation(Base):
 
 
 class EventAreaAnnotation(Base):
-    __tablename__ = "EventAreaAnnotations"
-
+    __tablename__ = 'EventAreaAnnotations'
     EventID = Column(Integer, primary_key=True)
     Charge = Column(SmallInteger, nullable=False)
     IsotopePatternID = Column(Integer, nullable=False, index=True)
@@ -386,8 +385,7 @@ class PeptidesAminoAcidModification(Base):
 
 
 class PeptidesAminoAcidModificationsDecoy(Base):
-    __tablename__ = "PeptidesAminoAcidModifications_decoy"
-
+    __tablename__ = 'PeptidesAminoAcidModifications_decoy'
     ProcessingNodeNumber = Column(Integer, primary_key=True, nullable=False)
     PeptideID = Column(Integer, primary_key=True, nullable=False)
     AminoAcidModificationID = Column(Integer, primary_key=True, nullable=False)
