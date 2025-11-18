@@ -226,10 +226,6 @@ def write_file(
             f"Filetype {filetype} unknown or not supported for writing."
         ) from e
 
-    # Remove file if already exists to avoid appending:
-    if Path(filename).is_file():
-        Path(filename).unlink()
-
     # Get example PSM, instantiate writer, write
     example_psm = psm_list[0]
     with writer_cls(
