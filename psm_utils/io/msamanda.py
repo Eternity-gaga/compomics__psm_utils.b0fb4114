@@ -146,5 +146,4 @@ class MSAmandaReader(ReaderBase):
 
 class MSAmandaParsingError(PSMUtilsException):
     """Error while parsing MS Amanda CSV PSM file."""
-
     pass
