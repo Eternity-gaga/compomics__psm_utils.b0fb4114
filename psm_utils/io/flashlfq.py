@@ -112,38 +112,16 @@ class FlashLFQWriter(WriterBase):
         self._writer = None
         self.fieldnames = None
 
-    def __enter__(self) -> FlashLFQWriter:
-        if Path(self.filename).is_file():
-            # Get fieldnames from existing file
-            with open(self.filename, "rt") as open_file:
-                # Get fieldnames
-                self.fieldnames = open_file.readline().strip().split("\t")
-            mode = "at"
-        else:
-            # Set default fieldnames
-            self.fieldnames = [
-                "File Name",
-                "Base Sequence",
-                "Full Sequence",
-                "Peptide Monoisotopic Mass",
-                "Scan Retention Time",
-                "Precursor Charge",
-                "Protein Accession",
-            ]
-            mode = "wt"
-
-        # Open file and writer
-        self._open_file = open(self.filename, mode, newline="")
+    def __enter__(self) ->FlashLFQWriter:
+        """Open file and initialize CSV writer for writing PSMs."""
+        self._open_file = open(self.filename, "wt")
         self._writer = csv.DictWriter(
             self._open_file,
             fieldnames=self.fieldnames,
-            extrasaction="ignore",
             delimiter="\t",
+            extrasaction="ignore"
         )
-
-        if mode == "wt":
-            self._writer.writeheader()
-
+        self._writer.writeheader()
         return self
 
     def __exit__(self, *args, **kwargs) -> None:
