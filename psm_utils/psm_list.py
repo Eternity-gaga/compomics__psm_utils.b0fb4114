@@ -248,7 +248,7 @@ class PSMList(BaseModel):
         for score, is_decoy, qvalue, psm in qvalues:
             psm.qvalue = qvalue
 
-    def rename_modifications(self, mapping: dict[str, str]) -> None:
+    def rename_modifications(self, mapping: dict[str, str]) ->None:
         """
         Apply mapping to rename modification tags for all PSMs.
 
