@@ -93,28 +93,6 @@ class PSMList(BaseModel):
         if isinstance(item, (int, np.integer)):
             # Return single PSM by index
             return self.psm_list[item]
-        elif isinstance(item, slice):
-            # Return new PSMList from slice
-            return PSMList(psm_list=self.psm_list[item])
-        elif isinstance(item, str):
-            # Return PSM property as array across full PSMList
-            try:
-                # Let NumPy coerce dtype (e.g., multidimensional arrays)
-                return np.array([psm[item] for psm in self.psm_list])
-            except ValueError:
-                # If dtype is not consistent, force dtype to be object
-                return np.array([psm[item] for psm in self.psm_list], dtype=object)
-        elif _is_iterable_of_bools(item):
-            # Return new PSMList with items that were True
-            return PSMList(psm_list=[self.psm_list[i] for i in np.flatnonzero(item)])
-        elif _is_iterable_of_ints(item):
-            # Return new PSMList with selection of PSMs by list indices
-            return PSMList(psm_list=[self.psm_list[i] for i in item])
-        elif _is_iterable_of_strings(item):
-            # Return 2D numpy array of multiple PSM properties along full PSMList
-            return np.array([self[inner_item] for inner_item in item]).transpose()
-        else:
-            raise TypeError(f"Unsupported indexing type: {type(item)}")
 
     def __setitem__(self, item, values: Sequence) -> None:
         if not len(values) == len(self):
