@@ -61,7 +61,7 @@ class Peptidoform:
         return f"{self.__class__.__qualname__}('{self.proforma}')"
 
     def __str__(self) -> str:
-        return self.proforma
+        return self.proforma if self.proforma is not None else ""
 
     def __hash__(self) -> int:
         return hash(self.proforma)
