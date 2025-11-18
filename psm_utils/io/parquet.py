@@ -33,7 +33,8 @@ class ParquetReader(ReaderBase):
             Path to the Parquet file.
 
         """
-        self.path = path
+        """TODO: Implement this function"""
+        self.path = Path(path) if isinstance(path, str) else path
 
     def __iter__(self):
         with pq.ParquetFile(self.path) as reader:
@@ -65,7 +66,7 @@ class ParquetWriter(WriterBase):
 
         """
         self.path = path
-        self.chunk_size = chunk_size
+        self.chunk_size = int(chunk_size)
 
         self._writer = None
         self._psm_cache = []
@@ -99,11 +100,10 @@ class ParquetWriter(WriterBase):
 
     def _flush(self):
         """Write the cached PSMs to the Parquet file."""
-        if not self._psm_cache:
-            return
-        table = pa.Table.from_pylist(self._psm_cache, schema=SCHEMA)
-        self._writer.write_table(table)
-        self._psm_cache = []
+        if self._psm_cache:
+            table = pa.Table.from_pylist(self._psm_cache, schema=SCHEMA)
+            self._writer.write_table(table)
+            self._psm_cache = []
 
 
 SCHEMA = pa.schema(
