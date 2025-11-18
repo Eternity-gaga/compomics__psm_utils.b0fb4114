@@ -114,7 +114,7 @@ class MSFReader(ReaderBase):
         )
         modifications_by_peptide = defaultdict(list)
         for peptide_id, position, unimod_accession in query:
-            modifications_by_peptide[peptide_id].append((position, unimod_accession))
+            modifications_by_peptide[peptide_id].append((position - 1, unimod_accession))
 
         return modifications_by_peptide
 
