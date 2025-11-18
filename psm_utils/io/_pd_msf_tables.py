@@ -256,8 +256,7 @@ class EventAnnotation(Base):
 
 
 class EventAreaAnnotation(Base):
-    __tablename__ = "EventAreaAnnotations"
-
+    __tablename__ = 'EventAreaAnnotations'
     EventID = Column(Integer, primary_key=True)
     Charge = Column(SmallInteger, nullable=False)
     IsotopePatternID = Column(Integer, nullable=False, index=True)
