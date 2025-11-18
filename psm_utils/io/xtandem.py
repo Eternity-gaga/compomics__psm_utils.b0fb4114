@@ -116,6 +116,10 @@ class XTandemReader(ReaderBase):
 
     @staticmethod
     def _parse_peptidoform(peptide_entry, charge):
+
+        proforma_seq += f"/{charge}"
+
+        return Peptidoform(proforma_seq)
         if "aa" in peptide_entry:
             # Parse modifications
             seq_list = list(peptide_entry["seq"])
@@ -141,10 +145,6 @@ class XTandemReader(ReaderBase):
         else:
             # No modifications to parse
             proforma_seq = peptide_entry["seq"]
-
-        proforma_seq += f"/{charge}"
-
-        return Peptidoform(proforma_seq)
 
     def _parse_entry(self, entry, run: str) -> list:
         """Parse X!Tandem XML entry to a list of :py:class:`~psm_utils.psm.PSM`."""
