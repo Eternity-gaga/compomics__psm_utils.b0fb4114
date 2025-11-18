@@ -81,6 +81,19 @@ class FlashLFQReader(ReaderBase):
 class FlashLFQWriter(WriterBase):
     """Reader for FlashLFQ TSV format."""
 
+    @staticmethod
+    def _psm_to_entry(psm: PSM) -> dict:
+        """Convert :py:class:`~psm_utils.psm.PSM` to FlashLFQ TSV entry."""
+        return {
+            "File Name": psm.run,
+            "Base Sequence": psm.peptidoform.sequence,
+            "Full Sequence": psm.peptidoform.modified_sequence,
+            "Peptide Monoisotopic Mass": f"{psm.peptidoform.theoretical_mass:.6f}",
+            "Scan Retention Time": psm.retention_time,
+            "Precursor Charge": psm.peptidoform.precursor_charge,
+            "Protein Accession": ";".join(psm.protein_list) if psm.protein_list else None,
+        }
+
     def __init__(
         self,
         filename: Union[str, Path],
@@ -111,69 +124,6 @@ class FlashLFQWriter(WriterBase):
         self._open_file = None
         self._writer = None
         self.fieldnames = None
-
-    def __enter__(self) -> FlashLFQWriter:
-        if Path(self.filename).is_file():
-            # Get fieldnames from existing file
-            with open(self.filename, "rt") as open_file:
-                # Get fieldnames
-                self.fieldnames = open_file.readline().strip().split("\t")
-            mode = "at"
-        else:
-            # Set default fieldnames
-            self.fieldnames = [
-                "File Name",
-                "Base Sequence",
-                "Full Sequence",
-                "Peptide Monoisotopic Mass",
-                "Scan Retention Time",
-                "Precursor Charge",
-                "Protein Accession",
-            ]
-            mode = "wt"
-
-        # Open file and writer
-        self._open_file = open(self.filename, mode, newline="")
-        self._writer = csv.DictWriter(
-            self._open_file,
-            fieldnames=self.fieldnames,
-            extrasaction="ignore",
-            delimiter="\t",
-        )
-
-        if mode == "wt":
-            self._writer.writeheader()
-
-        return self
-
-    def __exit__(self, *args, **kwargs) -> None:
-        self._open_file.close()
-        self._open_file = None
-        self._writer = None
-
-    def write_psm(self, psm: PSM):
-        """
-        Write a single PSM to new or existing PSM file.
-
-        Parameters
-        ----------
-        psm
-            PSM object to write.
-
-        """
-        if psm.qvalue and psm.qvalue > self.fdr_threshold:
-            return
-        if self.only_targets and psm.is_decoy:
-            return
-
-        entry = self._psm_to_entry(psm)
-        try:
-            self._writer.writerow(entry)
-        except AttributeError as e:
-            raise PSMUtilsIOException(
-                f"`write_psm` method can only be called if `{self.__class__.__qualname__}`"
-                "is opened in context (i.e., using the `with` statement)."
-            ) from e
 
     def write_file(self, psm_list: PSMList):
         """
@@ -214,15 +164,65 @@ class FlashLFQWriter(WriterBase):
             for psm in filtered_psm_list:
                 writer.writerow(self._psm_to_entry(psm))
 
-    @staticmethod
-    def _psm_to_entry(psm: PSM) -> dict:
-        """Convert :py:class:`~psm_utils.psm.PSM` to FlashLFQ TSV entry."""
-        return {
-            "File Name": psm.run,
-            "Base Sequence": psm.peptidoform.sequence,
-            "Full Sequence": psm.peptidoform.modified_sequence,
-            "Peptide Monoisotopic Mass": f"{psm.peptidoform.theoretical_mass:.6f}",
-            "Scan Retention Time": psm.retention_time,
-            "Precursor Charge": psm.peptidoform.precursor_charge,
-            "Protein Accession": ";".join(psm.protein_list) if psm.protein_list else None,
-        }
+    def __exit__(self, *args, **kwargs) -> None:
+        self._open_file.close()
+        self._open_file = None
+        self._writer = None
+
+    def __enter__(self) -> FlashLFQWriter:
+        if Path(self.filename).is_file():
+            # Get fieldnames from existing file
+            with open(self.filename, "rt") as open_file:
+                # Get fieldnames
+                self.fieldnames = open_file.readline().strip().split("\t")
+            mode = "at"
+        else:
+            # Set default fieldnames
+            self.fieldnames = [
+                "File Name",
+                "Base Sequence",
+                "Full Sequence",
+                "Peptide Monoisotopic Mass",
+                "Scan Retention Time",
+                "Precursor Charge",
+                "Protein Accession",
+            ]
+            mode = "wt"
+
+        # Open file and writer
+        self._open_file = open(self.filename, mode, newline="")
+        self._writer = csv.DictWriter(
+            self._open_file,
+            fieldnames=self.fieldnames,
+            extrasaction="ignore",
+            delimiter="\t",
+        )
+
+        if mode == "wt":
+            self._writer.writeheader()
+
+        return self
+
+    def write_psm(self, psm: PSM):
+        """
+        Write a single PSM to new or existing PSM file.
+
+        Parameters
+        ----------
+        psm
+            PSM object to write.
+
+        """
+        if psm.qvalue and psm.qvalue > self.fdr_threshold:
+            return
+        if self.only_targets and psm.is_decoy:
+            return
+
+        entry = self._psm_to_entry(psm)
+        try:
+            self._writer.writerow(entry)
+        except AttributeError as e:
+            raise PSMUtilsIOException(
+                f"`write_psm` method can only be called if `{self.__class__.__qualname__}`"
+                "is opened in context (i.e., using the `with` statement)."
+            ) from e
