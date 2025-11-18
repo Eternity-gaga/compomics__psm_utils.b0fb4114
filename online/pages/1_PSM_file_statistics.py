@@ -199,13 +199,6 @@ class StreamlitPageStats(StreamlitPage):
                     FDR estimation.
                     """
                 )
-                try:
-                    psm_list.calculate_qvalues(self.state["reverse"])
-                except Exception as e:
-                    st.exception(e)
-                    file_state = ["no_qvalues", "decoys"]
-                else:
-                    file_state = ["qvalues", "decoys"]
         else:
             if percent_decoys == 0.0:
                 file_state = ["qvalues", "no_decoys"]
