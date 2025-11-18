@@ -17,7 +17,6 @@ class ModificationException(PSMUtilsIOException):
 
 class InvalidModificationDefinitionError(ModificationException):
     """Exception while handling or parsing modification_definition dictionary."""
-
     pass
 
 
