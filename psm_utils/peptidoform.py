@@ -527,8 +527,6 @@ class Peptidoform:
 
         """
         if self.properties["fixed_modifications"]:
-            # Setup target_aa -> modification_list dictionary
-            rule_dict = defaultdict(list)
             for rule in self.properties["fixed_modifications"]:
                 for target_aa in rule.targets:
                     rule_dict[target_aa].append(rule.modification_tag)
@@ -539,7 +537,7 @@ class Peptidoform:
                     if site_mods:
                         self.parsed_sequence[i] = (aa, site_mods + rule_dict[aa])
                     else:
-                        self.parsed_sequence[i] = (aa, rule_dict[aa])
+                        pass
 
             # Apply terminal modifications
             for term, term_name in [("n_term", "N-term"), ("c_term", "C-term")]:
