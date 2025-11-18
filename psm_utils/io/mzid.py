@@ -89,6 +89,116 @@ PEP_TERMS = [
 
 
 class MzidReader(ReaderBase):
+
+    @staticmethod
+    def _parse_peptidoform(seq: str, modification_list: list[dict], charge: Union[int, None]):
+        """Parse mzid sequence and modifications to Peptidoform."""
+        peptide = [""] + list(seq) + [""]
+
+        # Add modification labels
+        for mod in modification_list:
+            peptide[int(mod["location"])] += f"[{mod['name']}]"
+
+        # Add dashes between residues and termini, and join sequence
+        peptide[0] = peptide[0] + "-" if peptide[0] else ""
+        peptide[-1] = "-" + peptide[-1] if peptide[-1] else ""
+        proforma_seq = "".join(peptide)
+
+        # Add charge state
+        if charge:
+            proforma_seq += f"/{charge}"
+
+        return Peptidoform(proforma_seq)
+
+    def __iter__(self):
+        """Iterate over file and return PSMs one-by-one."""
+        with mzid.read(str(self.filename)) as reader:
+            # Parse spectrum metadata
+            self._get_toplevel_non_metadata_keys(reader[0].keys())
+            # Parse PSM non-metadata keys, rt key and score key
+            self._get_non_metadata_keys(reader[0]["SpectrumIdentificationItem"][0].keys())
+
+            for spectrum in reader:
+                # Parse spectrum metadata
+                spectrum_id = spectrum["spectrumID"]
+                spectrum_title = (
+                    spectrum["spectrum title"] if "spectrum title" in spectrum else None
+                )
+                run = Path(spectrum["location"]).stem if "location" in spectrum else None
+                rt = float(spectrum[self._spectrum_rt_key]) if self._spectrum_rt_key else None
+                ion_mobility = float(spectrum[self._im_key]) if self._im_key else None
+
+                # Parse PSMs from spectrum
+                for entry in spectrum["SpectrumIdentificationItem"]:
+                    yield self._get_peptide_spectrum_match(
+                        spectrum_id, spectrum_title, run, rt, ion_mobility, entry
+                    )
+
+    @staticmethod
+    def _infer_qvalue_name(keys) -> Union[str, None]:
+        """Infer the q-value term from the list of known terms."""
+        for qvalue in Q_VALUE_TERMS:
+            if qvalue in keys:
+                return qvalue
+        else:
+            return None
+
+    def _get_non_metadata_keys(self, keys: list):
+        """Gather all the keys at PSM-level that should not be written to metadata."""
+        # All keys required to create PSM object
+        default_keys = [
+            "chargeState",
+            "rank",
+            "PeptideSequence",
+            "experimentalMassToCharge",
+            "PeptideEvidenceRef",
+            "Modification",
+        ]
+        # Get the score key and add to default keys
+        if not self._score_key:
+            self._score_key = self._infer_score_name(keys)
+        if self._score_key:
+            default_keys.append(self._score_key)
+        else:
+            logger.warning(
+                "No known score metric found in mzIdentML file. Scores will be set to None."
+            )
+
+        # Get the q-value key and add to default keys
+        self._qvalue_key = self._infer_qvalue_name(keys)
+        if self._qvalue_key:
+            default_keys.append(self._qvalue_key)
+
+        # Get the PEP key and add to default keys
+        self._pep_key = self._infer_pep_name(keys)
+        if self._pep_key:
+            default_keys.append(self._pep_key)
+
+        # Get retention time key
+        for rt_key in ["retention time", "scan start time"]:
+            if rt_key in keys:
+                self._rt_key = rt_key
+                default_keys.append(rt_key)
+                break
+
+        # Keys that are not necessary for metadata
+        self._non_metadata_keys.extend(default_keys)
+
+    def _get_toplevel_non_metadata_keys(self, keys: list):
+        """Gather all keys at spectrum-level that should not be written to metadata."""
+        # Check if RT is encoded in spectrum metadata
+        for key in ["retention time", "scan start time"]:
+            if key in keys:
+                self._spectrum_rt_key = key
+                self._non_metadata_keys.append(key)
+                break
+
+        # Check if ion mobility is encoded in spectrum metadata
+        for im_key in ["inverse reduced ion mobility"]:
+            if im_key in keys:
+                self._im_key = im_key
+                self._non_metadata_keys.append(im_key)
+                break
     def __init__(self, filename: str | Path, *args, score_key: str = None, **kwargs) -> None:
         """
         Reader for mzIdentML PSM files.
@@ -142,35 +252,14 @@ class MzidReader(ReaderBase):
 
         self._source = self._infer_source()
 
-    def __iter__(self):
-        """Iterate over file and return PSMs one-by-one."""
-        with mzid.read(str(self.filename)) as reader:
-            # Parse spectrum metadata
-            self._get_toplevel_non_metadata_keys(reader[0].keys())
-            # Parse PSM non-metadata keys, rt key and score key
-            self._get_non_metadata_keys(reader[0]["SpectrumIdentificationItem"][0].keys())
-
-            for spectrum in reader:
-                # Parse spectrum metadata
-                spectrum_id = spectrum["spectrumID"]
-                spectrum_title = (
-                    spectrum["spectrum title"] if "spectrum title" in spectrum else None
-                )
-                run = Path(spectrum["location"]).stem if "location" in spectrum else None
-                rt = float(spectrum[self._spectrum_rt_key]) if self._spectrum_rt_key else None
-                ion_mobility = float(spectrum[self._im_key]) if self._im_key else None
-
-                # Parse PSMs from spectrum
-                for entry in spectrum["SpectrumIdentificationItem"]:
-                    yield self._get_peptide_spectrum_match(
-                        spectrum_id, spectrum_title, run, rt, ion_mobility, entry
-                    )
-
     @staticmethod
-    def _get_xml_namespace(root_tag):
-        """Get the namespace of the xml root."""
-        m = re.match(r"\{.*\}", root_tag)
-        return m.group(0) if m else ""
+    def _infer_pep_name(keys) -> Union[str, None]:
+        """Infer the PEP term from the list of known terms."""
+        for pep in PEP_TERMS:
+            if pep in keys:
+                return pep
+        else:
+            return None
 
     def _infer_source(self):
         """Get the source of the mzid file."""
@@ -181,26 +270,6 @@ class MzidReader(ReaderBase):
             return root.find(f".//{name_space}AnalysisSoftware").attrib["name"]
         except KeyError:
             return None
-
-    @staticmethod
-    def _parse_peptidoform(seq: str, modification_list: list[dict], charge: Union[int, None]):
-        """Parse mzid sequence and modifications to Peptidoform."""
-        peptide = [""] + list(seq) + [""]
-
-        # Add modification labels
-        for mod in modification_list:
-            peptide[int(mod["location"])] += f"[{mod['name']}]"
-
-        # Add dashes between residues and termini, and join sequence
-        peptide[0] = peptide[0] + "-" if peptide[0] else ""
-        peptide[-1] = "-" + peptide[-1] if peptide[-1] else ""
-        proforma_seq = "".join(peptide)
-
-        # Add charge state
-        if charge:
-            proforma_seq += f"/{charge}"
-
-        return Peptidoform(proforma_seq)
 
     @staticmethod
     def _parse_peptide_evidence_ref(peptide_evidence_list: list[dict]):
@@ -282,63 +351,6 @@ class MzidReader(ReaderBase):
         )
         return psm
 
-    def _get_non_metadata_keys(self, keys: list):
-        """Gather all the keys at PSM-level that should not be written to metadata."""
-        # All keys required to create PSM object
-        default_keys = [
-            "chargeState",
-            "rank",
-            "PeptideSequence",
-            "experimentalMassToCharge",
-            "PeptideEvidenceRef",
-            "Modification",
-        ]
-        # Get the score key and add to default keys
-        if not self._score_key:
-            self._score_key = self._infer_score_name(keys)
-        if self._score_key:
-            default_keys.append(self._score_key)
-        else:
-            logger.warning(
-                "No known score metric found in mzIdentML file. Scores will be set to None."
-            )
-
-        # Get the q-value key and add to default keys
-        self._qvalue_key = self._infer_qvalue_name(keys)
-        if self._qvalue_key:
-            default_keys.append(self._qvalue_key)
-
-        # Get the PEP key and add to default keys
-        self._pep_key = self._infer_pep_name(keys)
-        if self._pep_key:
-            default_keys.append(self._pep_key)
-
-        # Get retention time key
-        for rt_key in ["retention time", "scan start time"]:
-            if rt_key in keys:
-                self._rt_key = rt_key
-                default_keys.append(rt_key)
-                break
-
-        # Keys that are not necessary for metadata
-        self._non_metadata_keys.extend(default_keys)
-
-    def _get_toplevel_non_metadata_keys(self, keys: list):
-        """Gather all keys at spectrum-level that should not be written to metadata."""
-        # Check if RT is encoded in spectrum metadata
-        for key in ["retention time", "scan start time"]:
-            if key in keys:
-                self._spectrum_rt_key = key
-                self._non_metadata_keys.append(key)
-                break
-
-        # Check if ion mobility is encoded in spectrum metadata
-        for im_key in ["inverse reduced ion mobility"]:
-            if im_key in keys:
-                self._im_key = im_key
-                self._non_metadata_keys.append(im_key)
-                break
-
     @staticmethod
     def _infer_score_name(keys) -> str:
         """Infer the score from the list of known PSM scores."""
@@ -348,22 +360,10 @@ class MzidReader(ReaderBase):
                 return lower_keys[score]
 
     @staticmethod
-    def _infer_qvalue_name(keys) -> Union[str, None]:
-        """Infer the q-value term from the list of known terms."""
-        for qvalue in Q_VALUE_TERMS:
-            if qvalue in keys:
-                return qvalue
-        else:
-            return None
-
-    @staticmethod
-    def _infer_pep_name(keys) -> Union[str, None]:
-        """Infer the PEP term from the list of known terms."""
-        for pep in PEP_TERMS:
-            if pep in keys:
-                return pep
-        else:
-            return None
+    def _get_xml_namespace(root_tag):
+        """Get the namespace of the xml root."""
+        m = re.match(r"\{.*\}", root_tag)
+        return m.group(0) if m else ""
 
 
 class MzidWriter(WriterBase):
