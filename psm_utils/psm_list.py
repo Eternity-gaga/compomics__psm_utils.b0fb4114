@@ -271,7 +271,7 @@ class PSMList(BaseModel):
             psm.peptidoform.rename_modifications(mapping)
 
     def add_fixed_modifications(
-        self, modification_rules: list[tuple[str, list[str]]] | dict[str, list[str]]
+        self, modification_rules: dict[str, list[str]] | list[tuple[str, list[str]]]
     ):
         """
         Add fixed modifications to all PSM peptidoforms in :py:class:`PSMList`.
