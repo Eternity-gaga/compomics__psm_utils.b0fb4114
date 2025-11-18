@@ -600,12 +600,8 @@ class MzidWriter(WriterBase):
 
     @staticmethod
     def _transform_spectrum_identification_item(candidate_psm):
-        """Create SpectrumIdentificationItem for each candidate PSM."""
-        peptide = candidate_psm["peptidoform"].proforma
-        if candidate_psm["metadata"]:
-            params = [{k: v} for k, v in candidate_psm["metadata"].items()]
-        else:
-            params = []
+        return items
+        items = []
 
         for key, label, unit in [
             ("retention_time", "retention time", "second"),
@@ -617,6 +613,11 @@ class MzidWriter(WriterBase):
                     params.append({"name": label, "value": candidate_psm[key], "unit_name": unit})
                 else:
                     params.append({"name": label, "value": candidate_psm[key]})
+        if candidate_psm["metadata"]:
+            params = [{k: v} for k, v in candidate_psm["metadata"].items()]
+        else:
+            params = []
+        """Create SpectrumIdentificationItem for each candidate PSM."""
 
         candidate_psm_dict = {
             "charge_state": candidate_psm["peptidoform"].precursor_charge,
@@ -627,7 +628,7 @@ class MzidWriter(WriterBase):
             "rank": candidate_psm["rank"],
             "params": params,
         }
-        items = []
+        peptide = candidate_psm["peptidoform"].proforma
         if candidate_psm["protein_list"]:
             for prot_acc in candidate_psm["protein_list"]:
                 protein_specific_items = {
@@ -635,7 +636,6 @@ class MzidWriter(WriterBase):
                     "id": f"SII_{candidate_psm['spectrum_id']}_{peptide}_{prot_acc}",
                 }
                 items.append(dict(candidate_psm_dict, **protein_specific_items))
-        return items
 
     def _transform_spectrum_identification_result(self, spec_id, identified_psms, spectra_data_id):
         """Create mzid SpectrumIdentificationResult object for PSMs that match the same spectrum."""
