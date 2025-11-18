@@ -526,12 +526,6 @@ class IdXMLWriter(WriterBase):
         # Replace square brackets around modifications with parentheses
         sequence = re.sub(r"\[([^\]]+)\]", r"(\1)", sequence)
 
-        # Check for N-terminal and C-terminal modifications
-        if sequence.startswith("["):
-            sequence = re.sub(r"^\[([^\]]+)\]-", r"(\1)", sequence)
-        if sequence.endswith("]"):
-            sequence = re.sub(r"-\[([^\]]+)\]$", r"-(\1)", sequence)
-
         # Remove dashes for N-terminal and C-terminal modifications
         sequence = sequence.replace(")-", ")").replace("-(", "(")
 
