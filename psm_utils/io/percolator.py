@@ -196,6 +196,105 @@ class PercolatorTabReader(ReaderBase):
 
 
 class PercolatorTabWriter(WriterBase):
+
+    def __exit__(self, *args, **kwargs) -> None:
+        self._open_file.close()
+        self._open_file = None
+        self._writer = None
+        self._current_scannr = None
+
+    def write_psm(self, psm: PSM):
+        """Write a single PSM to the PSM file."""
+        entry = self._psm_to_entry(psm)
+        self._current_scannr += 1
+        entry["ScanNr"] = self._current_scannr
+        try:
+            self._writer.writerow(entry)
+        except AttributeError as e:
+            raise PSMUtilsIOException(
+                f"`write_psm` method can only be called if `{self.__class__.__qualname__}`"
+                "is opened in context (i.e., using the `with` statement)."
+            ) from e
+        else:
+            self._current_scannr = entry["ScanNr"]
+
+    def __enter__(self) -> PercolatorTabWriter:
+        """Either open existing file in append mode or new file in write mode."""
+        file_existed = self.filename.is_file()
+        mode = "at" if file_existed else "wt"
+        self._open_file = _PercolatorTabIO(
+            self.filename, mode, newline="", protein_separator=self._protein_separator
+        )
+        if file_existed:
+            fieldnames, self._current_scannr = self._parse_existing_file(self.filename)
+        else:
+            fieldnames = self._columns
+            self._current_scannr = -1
+        self._writer = csv.DictWriter(
+            self._open_file,
+            fieldnames=fieldnames,
+            extrasaction="ignore",
+            delimiter="\t",
+        )
+        if not file_existed:
+            self._writer.writeheader()
+        return self
+
+    @staticmethod
+    def _parse_existing_file(
+        filename: Union[str, Path], style: str
+    ) -> Tuple[List[str], Optional[int]]:
+        """Parse existing Percolator Tab file to determine fieldnames and last ScanNr."""
+        # Get fieldnames
+        with open(filename, "rt") as open_file:
+            for line in open_file:
+                fieldnames = line.strip().split("\t")
+                break
+            else:
+                raise PercolatorIOException(
+                    f"Existing file {filename} is not a valid Percolator Tab file."
+                )
+        if not _fieldnames_are_valid(fieldnames, style):
+            raise PercolatorIOException(
+                f"Existing file {filename} is not a valid Percolator Tab file of style {style}."
+            )
+
+        # Get last ScanNr
+        last_scannr = None
+        with open(filename, "rt") as open_file:
+            # Read last line
+            open_file.seek(0)
+            last_line = None
+            for line in open_file:
+                if line.strip():
+                    last_line = line
+        if last_line:
+            # Parse last line
+            last_line_items = {k: v for k, v in zip(fieldnames, last_line.strip().split("\t"))}
+            try:
+                last_scannr = int(last_line_items["ScanNr"])
+            except (KeyError, ValueError):
+                pass
+
+        if last_scannr is None:
+            last_scannr = -1
+            LOGGER.warning(
+                f"Could not determine last ScanNr from file {filename}. Starting ScanNr from 0."
+            )
+
+        return fieldnames, last_scannr
+
+    def write_file(self, psm_list: PSMList):
+        """Write an entire PSMList to the PSM file."""
+        with _PercolatorTabIO(
+            self.filename, "wt", newline="", protein_separator=self._protein_separator
+        ) as f:
+            writer = csv.DictWriter(
+                f, fieldnames=self._columns, delimiter="\t", extrasaction="ignore"
+            )
+            writer.writeheader()
+            for psm in psm_list:
+                writer.writerow(self._psm_to_entry(psm))
     def __init__(
         self,
         filename: str | Path,
@@ -273,61 +372,6 @@ class PercolatorTabWriter(WriterBase):
         self._protein_separator = "|||"
         self._current_scannr = 0
 
-    def __enter__(self) -> PercolatorTabWriter:
-        """Either open existing file in append mode or new file in write mode."""
-        file_existed = self.filename.is_file()
-        mode = "at" if file_existed else "wt"
-        self._open_file = _PercolatorTabIO(
-            self.filename, mode, newline="", protein_separator=self._protein_separator
-        )
-        if file_existed:
-            fieldnames, self._current_scannr = self._parse_existing_file(self.filename)
-        else:
-            fieldnames = self._columns
-            self._current_scannr = -1
-        self._writer = csv.DictWriter(
-            self._open_file,
-            fieldnames=fieldnames,
-            extrasaction="ignore",
-            delimiter="\t",
-        )
-        if not file_existed:
-            self._writer.writeheader()
-        return self
-
-    def __exit__(self, *args, **kwargs) -> None:
-        self._open_file.close()
-        self._open_file = None
-        self._writer = None
-        self._current_scannr = None
-
-    def write_psm(self, psm: PSM):
-        """Write a single PSM to the PSM file."""
-        entry = self._psm_to_entry(psm)
-        self._current_scannr += 1
-        entry["ScanNr"] = self._current_scannr
-        try:
-            self._writer.writerow(entry)
-        except AttributeError as e:
-            raise PSMUtilsIOException(
-                f"`write_psm` method can only be called if `{self.__class__.__qualname__}`"
-                "is opened in context (i.e., using the `with` statement)."
-            ) from e
-        else:
-            self._current_scannr = entry["ScanNr"]
-
-    def write_file(self, psm_list: PSMList):
-        """Write an entire PSMList to the PSM file."""
-        with _PercolatorTabIO(
-            self.filename, "wt", newline="", protein_separator=self._protein_separator
-        ) as f:
-            writer = csv.DictWriter(
-                f, fieldnames=self._columns, delimiter="\t", extrasaction="ignore"
-            )
-            writer.writeheader()
-            for psm in psm_list:
-                writer.writerow(self._psm_to_entry(psm))
-
     def _psm_to_entry(self, psm: PSM):
         """Parse PSM to Percolator Tab entry."""
         if self.style == "pin":
@@ -358,50 +402,6 @@ class PercolatorTabWriter(WriterBase):
                 else None,
             }
         return entry
-
-    @staticmethod
-    def _parse_existing_file(
-        filename: Union[str, Path], style: str
-    ) -> Tuple[List[str], Optional[int]]:
-        """Parse existing Percolator Tab file to determine fieldnames and last ScanNr."""
-        # Get fieldnames
-        with open(filename, "rt") as open_file:
-            for line in open_file:
-                fieldnames = line.strip().split("\t")
-                break
-            else:
-                raise PercolatorIOException(
-                    f"Existing file {filename} is not a valid Percolator Tab file."
-                )
-        if not _fieldnames_are_valid(fieldnames, style):
-            raise PercolatorIOException(
-                f"Existing file {filename} is not a valid Percolator Tab file of style {style}."
-            )
-
-        # Get last ScanNr
-        last_scannr = None
-        with open(filename, "rt") as open_file:
-            # Read last line
-            open_file.seek(0)
-            last_line = None
-            for line in open_file:
-                if line.strip():
-                    last_line = line
-        if last_line:
-            # Parse last line
-            last_line_items = {k: v for k, v in zip(fieldnames, last_line.strip().split("\t"))}
-            try:
-                last_scannr = int(last_line_items["ScanNr"])
-            except (KeyError, ValueError):
-                pass
-
-        if last_scannr is None:
-            last_scannr = -1
-            LOGGER.warning(
-                f"Could not determine last ScanNr from file {filename}. Starting ScanNr from 0."
-            )
-
-        return fieldnames, last_scannr
 
 
 class _PercolatorTabIO:
