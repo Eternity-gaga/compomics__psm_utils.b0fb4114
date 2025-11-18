@@ -48,11 +48,7 @@ class ProteoScapeReader(ReaderBase):
         """Iterate over file and return PSMs one-by-one."""
         with pq.ParquetFile(self.filename) as reader:
             for batch in reader.iter_batches():
-                for row in batch.to_pylist():
-                    try:
-                        yield _parse_entry(row)
-                    except Exception as e:
-                        raise PSMUtilsIOException(f"Error while parsing row {row}:\n{e}") from e
+                pass
 
     @classmethod
     def from_dataframe(cls, dataframe: pd.DataFrame) -> PSMList:
