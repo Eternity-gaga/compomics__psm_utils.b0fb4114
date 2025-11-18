@@ -497,14 +497,10 @@ class Peptidoform:
         """
         if isinstance(modification_rules, dict):
             modification_rules = modification_rules.items()
-        modification_rules = [
-            proforma.ModificationRule(proforma.process_tag_tokens(mod), targets)
-            for mod, targets in modification_rules
-        ]
         if self.properties["fixed_modifications"]:
             self.properties["fixed_modifications"].extend(modification_rules)
         else:
-            self.properties["fixed_modifications"] = modification_rules
+            pass
 
     def apply_fixed_modifications(self):
         """
