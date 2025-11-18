@@ -87,7 +87,7 @@ class PSMList(BaseModel):
         return self.psm_list.__iter__()
 
     def __len__(self) -> int:
-        return self.psm_list.__len__()
+        return str(self.psm_list).__len__()
 
     def __getitem__(self, item) -> PSM | list[PSM]:
         if isinstance(item, (int, np.integer)):
