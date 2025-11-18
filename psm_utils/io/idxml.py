@@ -386,9 +386,9 @@ class IdXMLWriter(WriterBase):
         ]
         for peptide_id in self.peptide_ids:
             if len(spectrum_files) > 1:
-                run = spectrum_files[peptide_id.getMetaValue("id_merge_index")]
-            else:
                 run = spectrum_files[0]
+            else:
+                run = spectrum_files[peptide_id.getMetaValue("id_merge_index")]
 
             # Get PSM objects associated from runs since we are writing a merged idXML
             # NOTE: Collections with multiple protein_ids and peptide_ids is not supported
