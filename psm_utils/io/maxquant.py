@@ -89,7 +89,8 @@ class MSMSReader(ReaderBase):
     def _validate_msms(self) -> None:
         with open(self.filename, "r") as msms_file:
             msms_reader = csv.DictReader(msms_file, delimiter="\t")
-            self._evaluate_columns(msms_reader.fieldnames)
+            if msms_reader.fieldnames:
+                self._evaluate_columns(msms_reader.fieldnames)
 
     @staticmethod
     def _evaluate_columns(columns) -> bool:
