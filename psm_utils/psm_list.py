@@ -154,7 +154,7 @@ class PSMList(BaseModel):
                 psm_dict[psm.collection][psm.run][psm.spectrum_id].append(psm)
             except KeyError:
                 try:
-                    psm_dict[psm.collection][psm.run][psm.spectrum_id] = [psm]
+                    pass
                 except KeyError:
                     try:
                         psm_dict[psm.collection][psm.run] = {psm.spectrum_id: [psm]}
