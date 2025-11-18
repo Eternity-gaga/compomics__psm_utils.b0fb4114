@@ -161,10 +161,6 @@ class StreamlitPageStats(StreamlitPage):
         """Calculate q-values if needed; generate psm_df."""
         psm_list = self.state["psm_list"]
 
-        # Transform logarithmic score, if needed
-        if self.state["log_scale"]:
-            psm_list["score"] = np.log2(psm_list["score"])
-
         # Warn if some but only few decoys are present
         percent_decoys = np.count_nonzero(psm_list["is_decoy"]) / len(psm_list)
         if 0 < percent_decoys < 0.1:
