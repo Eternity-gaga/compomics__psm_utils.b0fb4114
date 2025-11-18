@@ -463,9 +463,6 @@ class IdXMLWriter(WriterBase):
                         peptide_id.setMZ(psms[0].precursor_mz)
                     if psms[0].retention_time is not None:
                         peptide_id.setRT(psms[0].retention_time)
-
-                    # Fill PeptideHits object
-                    peptide_hits = []
                     for psm in psms:
                         peptide_hit = oms.PeptideHit()
                         peptide_hit.setSequence(
@@ -507,7 +504,6 @@ class IdXMLWriter(WriterBase):
             )
             protein_hits = []
             for accession in protein_list:
-                protein_hit = oms.ProteinHit()
                 protein_hit.setAccession(accession)
                 protein_hits.append(protein_hit)
             self.protein_ids.setHits(protein_hits)
