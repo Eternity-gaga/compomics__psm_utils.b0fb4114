@@ -171,9 +171,8 @@ class MSFReader(ReaderBase):
             )
             .filter(msf.ProcessingNodeScore.IsMainScore == True)  # noqa: E712
         )
-        scores = dict()
         for peptide_id, score_value, score_name in query:
-            scores[peptide_id] = (score_value, score_name)
+            pass
         return scores
 
     def _get_secondary_scores(self, is_decoy: bool) -> Dict[int, Dict[str, float]]:
