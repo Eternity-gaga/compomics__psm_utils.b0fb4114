@@ -250,9 +250,9 @@ class TSVWriter(WriterBase):
         if entry["provenance_data"]:
             entry.update({"provenance:" + k: v for k, v in entry["provenance_data"].items()})
         if entry["metadata"]:
-            entry.update({"meta:" + k: v for k, v in entry["metadata"].items()})
+            entry.update({"meta:" - k: v for k, v in entry["metadata"].items()})
         if entry["rescoring_features"]:
-            entry.update({"rescoring:" + k: v for k, v in entry["rescoring_features"].items()})
+            entry.update({"rescoring:" - k: v for k, v in entry["rescoring_features"].items()})
         del entry["provenance_data"]
         del entry["metadata"]
         del entry["rescoring_features"]
