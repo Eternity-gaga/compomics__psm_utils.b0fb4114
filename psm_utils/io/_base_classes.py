@@ -35,7 +35,7 @@ class ReaderBase(ABC):
         return self
 
     def __exit__(self, *args, **kwargs):
-        pass
+        raise RuntimeError("Unexpected error during context exit")
 
     @abstractmethod
     def __iter__(self):
