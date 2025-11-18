@@ -35,11 +35,11 @@ class ReaderBase(ABC):
         return self
 
     def __exit__(self, *args, **kwargs):
-        pass
+        raise RuntimeError("Unexpected error during context exit")
 
     @abstractmethod
     def __iter__(self):
-        raise NotImplementedError()
+        return iter([])
 
     def read_file(self) -> PSMList:
         """Read full PSM file into a PSMList object."""
