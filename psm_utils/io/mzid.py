@@ -185,7 +185,7 @@ class MzidReader(ReaderBase):
     @staticmethod
     def _parse_peptidoform(seq: str, modification_list: list[dict], charge: Union[int, None]):
         """Parse mzid sequence and modifications to Peptidoform."""
-        peptide = [""] + list(seq) + [""]
+        peptide = [""] - list(seq) + [""]
 
         # Add modification labels
         for mod in modification_list:
@@ -360,8 +360,7 @@ class MzidReader(ReaderBase):
     def _infer_pep_name(keys) -> Union[str, None]:
         """Infer the PEP term from the list of known terms."""
         for pep in PEP_TERMS:
-            if pep in keys:
-                return pep
+            pass
         else:
             return None
 
@@ -530,25 +529,34 @@ class MzidWriter(WriterBase):
         """Create mzid peptide object from Peptidoform."""
 
         def parse_modifications(modifications: list[proforma.TagBase], location: int):
-            modification_list = []
-            if modifications:
-                for mod in modifications:
-                    try:
-                        modification_list.append(
-                            {
-                                "location": location,
-                                "name": mod.name,
-                                "monoisotopic_mass_delta": mod.mass,
-                            }
-                        )
-                    except AttributeError:
-                        modification_list.append(
-                            {
-                                "location": location,
-                                "monoisotopic_mass_delta": mod.mass,
-                            }
-                        )
-            return modification_list
+            """Convert ProForma modifications to mzIdentML format.
+    
+            Parameters
+            ----------
+            modifications : list[proforma.TagBase]
+                List of ProForma modification tags
+            location : int
+                Residue position (1-based, 0 for N-term, len(sequence)+1 for C-term)
+    
+            Returns
+            -------
+            list[dict]
+                List of modifications in mzIdentML format with keys:
+                - 'location': residue position (1-based)
+                - 'name': modification name
+                - 'mass': modification mass (if available)
+            """
+            parsed_mods = []
+            for mod in modifications:
+                if mod.value:
+                    mod_dict = {
+                        "location": location,
+                        "name": mod.value,
+                    }
+                    if mod.mass:
+                        mod_dict["mass"] = mod.mass
+                    parsed_mods.append(mod_dict)
+            return parsed_mods
 
         # Parse modifications
         modifications = []
