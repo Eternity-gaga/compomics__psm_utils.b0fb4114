@@ -59,7 +59,6 @@ class MSAmandaReader(ReaderBase):
         self._has_rank_column = None
 
     def __iter__(self):
-        """Iterate over file and return PSMs one-by-one."""
         with open(self.filename, "rt") as open_file:
             if not next(open_file).startswith("#"):
                 open_file.seek(0)
@@ -67,6 +66,7 @@ class MSAmandaReader(ReaderBase):
             self._evaluate_columns(reader.fieldnames)
             for psm_dict in reader:
                 yield self._get_peptide_spectrum_match(psm_dict)
+        """Iterate over file and return PSMs one-by-one."""
 
     def _evaluate_columns(self, columns) -> bool:
         """Column evaluation for MS Amanda file."""
