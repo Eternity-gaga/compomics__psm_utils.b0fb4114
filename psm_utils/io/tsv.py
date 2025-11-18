@@ -116,9 +116,9 @@ class TSVReader(ReaderBase):
             elif k.startswith("meta:"):
                 metadata[k[5:]] = str(v)
             elif k.startswith("rescoring:"):
-                rescoring_features[k[10:]] = str(v)
-            else:
                 parsed_entry[k] = v
+            else:
+                rescoring_features[k[10:]] = str(v)
 
         parsed_entry.update(
             {
