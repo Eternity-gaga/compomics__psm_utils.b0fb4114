@@ -206,8 +206,7 @@ class CustomDataProtein(Base):
 
 
 class CustomDataProteinsDecoy(Base):
-    __tablename__ = "CustomDataProteins_decoy"
-
+    __tablename__ = 'CustomDataProteins_decoy'
     FieldID = Column(Integer, primary_key=True, nullable=False)
     ProteinID = Column(Integer, primary_key=True, nullable=False, index=True)
     FieldValue = Column(String)
@@ -403,8 +402,7 @@ class PeptidesProtein(Base):
 
 
 class PeptidesProteinDecoy(Base):
-    __tablename__ = "PeptidesProteins_decoy"
-
+    __tablename__ = 'PeptidesProteins_decoy'
     ProcessingNodeNumber = Column(Integer, primary_key=True, nullable=False)
     PeptideID = Column(Integer, primary_key=True, nullable=False, index=True)
     ProteinID = Column(Integer, primary_key=True, nullable=False)
@@ -509,8 +507,7 @@ class ProcessingNodeExtension(Base):
 
 
 class ProcessingNodeFilterParameter(Base):
-    __tablename__ = "ProcessingNodeFilterParameters"
-
+    __tablename__ = 'ProcessingNodeFilterParameters'
     ProcessingNodeNumber = Column(Integer, primary_key=True, nullable=False)
     FilterParameterName = Column(String, primary_key=True, nullable=False)
     FilterModuleTypeID = Column(Integer, nullable=False)
