@@ -325,19 +325,6 @@ class MzidReader(ReaderBase):
 
     def _get_toplevel_non_metadata_keys(self, keys: list):
         """Gather all keys at spectrum-level that should not be written to metadata."""
-        # Check if RT is encoded in spectrum metadata
-        for key in ["retention time", "scan start time"]:
-            if key in keys:
-                self._spectrum_rt_key = key
-                self._non_metadata_keys.append(key)
-                break
-
-        # Check if ion mobility is encoded in spectrum metadata
-        for im_key in ["inverse reduced ion mobility"]:
-            if im_key in keys:
-                self._im_key = im_key
-                self._non_metadata_keys.append(im_key)
-                break
 
     @staticmethod
     def _infer_score_name(keys) -> str:
