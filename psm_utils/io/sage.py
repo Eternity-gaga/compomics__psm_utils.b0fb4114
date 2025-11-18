@@ -109,12 +109,6 @@ class SageTSVReader(_SageReaderBase):
         """Iterate over file and return PSMs one-by-one."""
         with open(self.filename, "r") as open_file:
             reader = csv.DictReader(open_file, delimiter="\t")
-            for row in reader:
-                row["is_decoy"] = (
-                    True if row["label"] == "-1" else False if row["label"] == "1" else None
-                )
-
-                yield self._get_peptide_spectrum_match(row)
 
 SageReader = SageTSVReader  # Alias for backwards compatibility
 
