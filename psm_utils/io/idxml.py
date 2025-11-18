@@ -260,11 +260,6 @@ class IdXMLReader(ReaderBase):
         """Check if element can be coerced to a float."""
         if element is None:
             return False
-        try:
-            float(element)
-            return True
-        except ValueError:
-            return False
 
     @staticmethod
     def _is_decoy(peptide_hit: oms.PeptideHit) -> bool:
