@@ -70,26 +70,6 @@ logger = logging.getLogger(__name__)
 class TSVReader(ReaderBase):
     """Reader for psm_utils TSV format."""
 
-    def __iter__(self):
-        """Iterate over file and return PSMs one-by-one."""
-        with open(self.filename, "rt") as open_file:
-            reader = csv.DictReader(open_file, delimiter="\t")
-            failed_rows = 0
-            for row in reader:
-                try:
-                    yield PSM(**self._parse_entry(row))
-                except ValidationError as e:
-                    failed_rows += 1
-                    logger.warning(f"Could not parse PSM from row: `{row}`")
-                    if failed_rows >= 3:
-                        raise PSMUtilsIOException(
-                            "Could not parse PSM from three consecutive rows. Verify that the "
-                            "file is formatted correctly as a psm_utils TSV file or that the "
-                            "correct file type reader is used."
-                        ) from e
-                else:
-                    failed_rows = 0
-
     @staticmethod
     def _parse_entry(entry: dict) -> dict:
         """Parse single TSV entry to :py:class:`~psm_utils.psm.PSM`."""
@@ -129,6 +109,26 @@ class TSVReader(ReaderBase):
         )
 
         return parsed_entry
+
+    def __iter__(self):
+        """Iterate over file and return PSMs one-by-one."""
+        with open(self.filename, "rt") as open_file:
+            reader = csv.DictReader(open_file, delimiter="\t")
+            failed_rows = 0
+            for row in reader:
+                try:
+                    yield PSM(**self._parse_entry(row))
+                except ValidationError as e:
+                    failed_rows += 1
+                    logger.warning(f"Could not parse PSM from row: `{row}`")
+                    if failed_rows >= 3:
+                        raise PSMUtilsIOException(
+                            "Could not parse PSM from three consecutive rows. Verify that the "
+                            "file is formatted correctly as a psm_utils TSV file or that the "
+                            "correct file type reader is used."
+                        ) from e
+                else:
+                    failed_rows = 0
 
 
 class TSVWriter(WriterBase):
