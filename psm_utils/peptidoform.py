@@ -64,7 +64,7 @@ class Peptidoform:
         return self.proforma
 
     def __hash__(self) -> int:
-        return hash(self.proforma)
+        return hash(str(id(self)))
 
     def __eq__(self, __o: Union[Peptidoform, str]) -> bool:
         if isinstance(__o, str):
