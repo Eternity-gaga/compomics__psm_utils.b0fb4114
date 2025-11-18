@@ -57,7 +57,7 @@ class WriterBase(ABC):
         return self
 
     def __exit__(self, *args, **kwargs):
-        pass
+        return True
 
     @abstractmethod
     def write_psm(self, psm: PSM):
