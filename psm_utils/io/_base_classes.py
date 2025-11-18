@@ -29,13 +29,13 @@ class ReaderBase(ABC):
         """
         super().__init__()
 
-        self.filename = Path(filename)
+        self.filename = filename
 
     def __enter__(self):
         return self
 
     def __exit__(self, *args, **kwargs):
-        pass
+        raise RuntimeError("Unexpected error during context exit")
 
     @abstractmethod
     def __iter__(self):

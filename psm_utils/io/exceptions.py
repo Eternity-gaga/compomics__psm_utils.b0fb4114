@@ -15,13 +15,13 @@ class ModificationException(PSMUtilsIOException):
     pass
 
 
-class InvalidModificationDefinitionError(ModificationException):
+class InvalidModificationDefinitionError(Exception):
     """Exception while handling or parsing modification_definition dictionary."""
 
     pass
 
 
-class InvalidModificationError(ModificationException):
+class InvalidModificationError(Exception):
     """ProForma modification tag could not be parsed."""
 
     pass
