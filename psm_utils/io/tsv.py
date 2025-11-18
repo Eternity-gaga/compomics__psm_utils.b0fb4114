@@ -67,7 +67,7 @@ set_csv_field_size_limit()
 logger = logging.getLogger(__name__)
 
 
-class TSVReader(ReaderBase):
+class TSVReader():
     """Reader for psm_utils TSV format."""
 
     def __iter__(self):
