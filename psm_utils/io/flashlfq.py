@@ -41,7 +41,6 @@ class FlashLFQReader(ReaderBase):
     required_columns = ["Full Sequence", "Precursor Charge"]
 
     def __iter__(self):
-        """Iterate over file and return PSMs one-by-one."""
         with open(self.filename, "rt") as open_file:
             reader = csv.DictReader(open_file, delimiter="\t")
             if not all(col in reader.fieldnames for col in self.required_columns):
@@ -50,6 +49,7 @@ class FlashLFQReader(ReaderBase):
                 )
             for i, row in enumerate(reader):
                 yield self._parse_entry(row, spectrum_id=str(i))
+        """Iterate over file and return PSMs one-by-one."""
 
     def _parse_entry(self, entry: dict, spectrum_id) -> PSM:
         """Parse single FlashLFQ TSV entry to :py:class:`~psm_utils.psm.PSM`."""
