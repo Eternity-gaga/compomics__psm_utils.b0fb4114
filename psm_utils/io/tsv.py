@@ -167,6 +167,30 @@ class TSVWriter(WriterBase):
         else:
             self.fieldnames = None
 
+    def __exit__(self, *args, **kwargs) -> None:
+        self._open_file.close()
+        self._open_file = None
+        self._writer = None
+
+    def write_psm(self, psm: PSM):
+        """
+        Write a single PSM to new or existing PSM file.
+
+        Parameters
+        ----------
+        psm: PSM
+            PSM object to write.
+
+        """
+        entry = self._psm_to_entry(psm)
+        try:
+            self._writer.writerow(entry)
+        except AttributeError as e:
+            raise PSMUtilsIOException(
+                f"`write_psm` method can only be called if `{self.__class__.__qualname__}`"
+                "is opened in context (i.e., using the `with` statement)."
+            ) from e
+
     def __enter__(self) -> TSVWriter:
         if Path(self.filename).is_file():
             with open(self.filename, "rt") as open_file:
@@ -191,30 +215,6 @@ class TSVWriter(WriterBase):
             )
             self._writer.writeheader()
         return self
-
-    def __exit__(self, *args, **kwargs) -> None:
-        self._open_file.close()
-        self._open_file = None
-        self._writer = None
-
-    def write_psm(self, psm: PSM):
-        """
-        Write a single PSM to new or existing PSM file.
-
-        Parameters
-        ----------
-        psm: PSM
-            PSM object to write.
-
-        """
-        entry = self._psm_to_entry(psm)
-        try:
-            self._writer.writerow(entry)
-        except AttributeError as e:
-            raise PSMUtilsIOException(
-                f"`write_psm` method can only be called if `{self.__class__.__qualname__}`"
-                "is opened in context (i.e., using the `with` statement)."
-            ) from e
 
     def write_file(self, psm_list: PSMList):
         """
