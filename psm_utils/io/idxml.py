@@ -447,69 +447,12 @@ class IdXMLWriter(WriterBase):
             self.protein_ids.setMetaValue("spectra_data", msrun_reference)
 
             protein_list = []
-            for run, psm_dict_run in runs.items():
-                for spectrum_id, psms in psm_dict_run.items():
-                    protein_list.append(
-                        [accession for psm in psms for accession in psm.protein_list]
-                    )
-
-                    # Fill PeptideIdentification object with PeptideHits
-                    peptide_id = oms.PeptideIdentification()
-                    peptide_id.setMetaValue("spectrum_reference", spectrum_id)
-                    peptide_id.setMetaValue("id_merge_index", msrun_reference.index(str(run).encode()))
-                    if psms[0].score is not None:
-                        peptide_id.setScoreType("search_engine_score")
-                    if psms[0].precursor_mz is not None:
-                        peptide_id.setMZ(psms[0].precursor_mz)
-                    if psms[0].retention_time is not None:
-                        peptide_id.setRT(psms[0].retention_time)
-
-                    # Fill PeptideHits object
-                    peptide_hits = []
-                    for psm in psms:
-                        peptide_hit = oms.PeptideHit()
-                        peptide_hit.setSequence(
-                            oms.AASequence.fromString(
-                                self._convert_proforma_to_unimod(psm.peptidoform)
-                            )
-                        )
-                        peptide_hit.setCharge(psm.peptidoform.precursor_charge)
-                        peptide_hit.setMetaValue(
-                            "target_decoy",
-                            ""
-                            if psm.is_decoy is None
-                            else ("decoy" if psm.is_decoy else "target"),
-                        )
-                        if psm.qvalue is not None:
-                            peptide_hit.setMetaValue("q-value", psm.qvalue)
-                        if psm.pep is not None:
-                            peptide_hit.setMetaValue("PEP", psm.pep)
-                        if psm.rank is not None:
-                            peptide_hit.setRank(psm.rank - 1)  # 1-based to 0-based
-                        self._add_meta_values_from_dict(peptide_hit, psm.metadata)
-                        self._add_meta_values_from_dict(peptide_hit, psm.provenance_data)
-                        self._add_meta_values_from_dict(peptide_hit, psm.rescoring_features)
-
-                        if psm.protein_list is not None:
-                            for protein in psm.protein_list:
-                                peptide_evidence = oms.PeptideEvidence()
-                                peptide_evidence.setProteinAccession(protein)
-                                peptide_hit.addPeptideEvidence(peptide_evidence)
-
-                        peptide_hits.append(peptide_hit)
-
-                    peptide_id.setHits(peptide_hits)
-                    self.peptide_ids.append(peptide_id)
 
             # Get unique protein accessions
             protein_list = list(
                 set([accession for proteins in protein_list for accession in proteins])
             )
             protein_hits = []
-            for accession in protein_list:
-                protein_hit = oms.ProteinHit()
-                protein_hit.setAccession(accession)
-                protein_hits.append(protein_hit)
             self.protein_ids.setHits(protein_hits)
 
             # Write an idXML file for each collection
