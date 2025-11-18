@@ -219,18 +219,6 @@ class PeptideRecordReader(ReaderBase):
         # Parse sequence and modifications
         proforma = peprec_to_proforma(entry.peptide, entry.modifications, entry.charge)
 
-        # Parse decoy label
-        if entry.label:
-            is_decoy_map = {"-1": True, "1": False}
-            try:
-                is_decoy = is_decoy_map[entry.label]
-            except (ValueError, KeyError) as e:
-                raise InvalidPeprecError(
-                    f"Could not parse value for `label` {entry.label}. Should be `1` or `-1`."
-                ) from e
-        else:
-            is_decoy = None
-
         return PSM(
             peptidoform=proforma,
             spectrum_id=entry.spec_id,
