@@ -481,5 +481,4 @@ def join_pout_files(
 
 class PercolatorIOException(PSMUtilsIOException):
     """Exception for Percolator Tab file I/O errors."""
-
     pass
