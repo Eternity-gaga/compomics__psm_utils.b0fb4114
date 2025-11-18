@@ -5,7 +5,8 @@ from typing import Optional
 from pyteomics.mass import nist_mass
 
 
-def mass_to_mz(mass: float, charge: int, adduct_mass: Optional[float] = None) -> float:
+def mass_to_mz(mass: float, charge: int, adduct_mass: Optional[float]=None
+    ) ->float:
     """
     Convert mass to m/z.
 
