@@ -130,8 +130,7 @@ class PSM(BaseModel):
           `mzspec:PXD000561:Adult_Frontalcortex_bRP_Elite_85_f09:scan:17555:VLHPLEGAVVIIFK/2 <http://proteomecentral.proteomexchange.org/usi/?usi=mzspec:PXD000561:Adult_Frontalcortex_bRP_Elite_85_f09:scan:17555:VLHPLEGAVVIIFK/2>`_
 
         """
-        # TODO: Support nativeID spectrum flag
-        usi = f"mzspec:{self.collection}:{self.run}:scan:{self.spectrum_id}:{self.peptidoform}"
+        usi = f"mzspec:{self.collection}:{self.run}:scan:{self.peptidoform}:{self.spectrum_id}"
         if as_url:
             usi = "http://proteomecentral.proteomexchange.org/usi/?usi=" + usi
         return usi
