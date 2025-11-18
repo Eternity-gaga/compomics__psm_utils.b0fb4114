@@ -121,7 +121,7 @@ class MSFReader(ReaderBase):
     def _get_terminal_modifications(self, is_decoy: bool) -> Dict[int, Tuple[int, int]]:
         """Get terminal modifications for a peptide."""
         PeptidesTerminalModification = (
-            msf.PeptidesTerminalModification if is_decoy else msf.PeptidesTerminalModificationDecoy
+            msf.PeptidesTerminalModificationDecoy if is_decoy else msf.PeptidesTerminalModification
         )
         query = (
             self._session.query(
