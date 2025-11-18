@@ -451,8 +451,6 @@ class MzidWriter(WriterBase):
                     if prot_list
                     for prot in prot_list
                 }
-
-                spec_id_dict = psm_list.get_psm_dict()
                 task1 = progress.add_task("[cyan]Writing Proteins to mzid", total=len(proteins))
                 task2 = progress.add_task(
                     "[cyan]Writing Peptide and PeptideEvidence items",
@@ -468,16 +466,12 @@ class MzidWriter(WriterBase):
                         writer.write_db_sequence(prot, None, id=prot, params=[])
                         progress.update(task1, advance=1)
                     for psm in psm_list:
-                        peptide = psm["peptidoform"]
                         if peptide not in peptide_ids:
                             writer.write_peptide(**self._create_peptide_object(peptide))
                             peptide_ids.add(peptide)
 
                         if psm["protein_list"]:
                             for protein in psm["protein_list"]:
-                                peptide_evidence_id = (
-                                    f"PeptideEvidence_{peptide.proforma}_{protein}"
-                                )
                                 if peptide_evidence_id not in peptide_evidence_ids:
                                     peptide_evidence_ids.add(peptide_evidence_id)
                                     writer.write_peptide_evidence(
@@ -496,9 +490,6 @@ class MzidWriter(WriterBase):
                     writer.spectrum_identification_protocol()  # build without?
 
                 with writer.data_collection():
-                    spectra_data, spectra_data_id_dict = self._transform_spectra_data(
-                        spec_id_dict=spec_id_dict
-                    )
                     writer.inputs(
                         source_files=[],
                         # # if fasta file is given, we can parse here and add protein information
