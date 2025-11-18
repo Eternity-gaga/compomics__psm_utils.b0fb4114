@@ -454,17 +454,6 @@ class Peptidoform:
                 new_mods = _rename_modification_list(mods)
                 self.parsed_sequence[i] = (aa, new_mods)
 
-        # Non-sequence modifications
-        for mod_type in [
-            "n_term",
-            "c_term",
-            "unlocalized_modifications",
-            "labile_modifications",
-            "fixed_modifications",
-        ]:
-            if self.properties[mod_type]:
-                self.properties[mod_type] = _rename_modification_list(self.properties[mod_type])
-
     def add_fixed_modifications(
         self, modification_rules: list[tuple[str, list[str]]] | dict[str, list[str]]
     ):
