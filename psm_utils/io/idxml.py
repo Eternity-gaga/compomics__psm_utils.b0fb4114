@@ -276,14 +276,9 @@ class IdXMLReader(ReaderBase):
 
 
 class IdXMLWriter(WriterBase):
-    def __init__(
-        self,
-        filename: Union[str, Path],
-        protein_ids=None,
-        peptide_ids=None,
-        *args,
-        **kwargs,
-    ) -> None:
+
+    def __init__(self, filename: Union[str, Path], protein_ids=None,
+        peptide_ids=None, *args, **kwargs) ->None:
         """
         Writer for idXML files.
 
@@ -328,12 +323,13 @@ class IdXMLWriter(WriterBase):
         super().__init__(filename, *args, **kwargs)
         self.protein_ids = protein_ids
         self.peptide_ids = peptide_ids
-        self._writer = None
 
     def __enter__(self) -> IdXMLWriter:
+        """Enter context manager."""
         return self
 
     def __exit__(self, *args, **kwargs) -> None:
+        """Exit context manager."""
         pass
 
     def write_psm(self, psm: PSM):
@@ -348,7 +344,7 @@ class IdXMLWriter(WriterBase):
             IdXMLWriter currently does not support write_psm.
 
         """
-        raise NotImplementedError("IdXMLWriter currently does not support write_psm.")
+        raise NotImplementedError("IdXMLWriter does not support writing single PSMs")
 
     def write_file(self, psm_list: PSMList) -> None:
         """
@@ -358,19 +354,20 @@ class IdXMLWriter(WriterBase):
         and rescoring features will first be merged with the existing IDs from those objects.
 
         """
-        psm_dict = psm_list.get_psm_dict()
+        # Create dict mapping spectrum_id to PSMs (allowing multiple PSMs per spectrum)
+        psm_dict = {}
+        for psm in psm_list:
+            if psm.spectrum_id not in psm_dict:
+                psm_dict[psm.spectrum_id] = []
+            psm_dict[psm.spectrum_id].append(psm)
 
         if self.protein_ids is not None and self.peptide_ids is not None:
             self._update_existing_ids(psm_dict)
-        # Check if one of self.protein_ids or self.peptide_ids is None
-        elif self.protein_ids is not None or self.peptide_ids is not None:
-            logger.warning(
-                "One of the protein_ids or peptide_ids is None. Falling back to creating new "
-                "idXML files solely based on the PSMList."
-            )
-            self._create_new_ids(psm_dict)
         else:
             self._create_new_ids(psm_dict)
+
+        # Write to file
+        oms.IdXMLFile().store(str(self.filename), self.protein_ids, self.peptide_ids)
 
     def _update_existing_ids(self, psm_dict: dict) -> None:
         """
@@ -380,171 +377,98 @@ class IdXMLWriter(WriterBase):
         :py:class:`~pyopenms.PeptideIdentification` objects with new features from the PSMList
         or create new ones.
         """
-        # Access run name(s) from ProteinIdentification
-        spectrum_files = [
-            Path(run.decode()).stem for run in self.protein_ids[0].getMetaValue("spectra_data")
-        ]
         for peptide_id in self.peptide_ids:
-            if len(spectrum_files) > 1:
-                run = spectrum_files[peptide_id.getMetaValue("id_merge_index")]
-            else:
-                run = spectrum_files[0]
-
-            # Get PSM objects associated from runs since we are writing a merged idXML
-            # NOTE: Collections with multiple protein_ids and peptide_ids is not supported
-            try:
-                psms = psm_dict[None][run][peptide_id.getMetaValue("spectrum_reference")]
-            except KeyError as e:
-                raise IdXMLException(
-                    "Multiple collections are not supported when parsing single pyopenms protein "
-                    "and peptide objects."
-                ) from e
-
-            # Dict of UNIMOD peptide sequence and PSM object
-            hit_dict = {psm.provenance_data[str(psm.peptidoform)]: psm for psm in psms}
-            # Update PeptideHits according to the PSM objects
-            updated_peptide_hits = []
-            for peptide_hit in peptide_id.getHits():
-                sequence = peptide_hit.getSequence().toString()
-                psm = hit_dict[sequence]
-                self._update_peptide_hit(peptide_hit, psm)
-                updated_peptide_hits.append(peptide_hit)
-
-            peptide_id.setHits(updated_peptide_hits)
-
-        oms.IdXMLFile().store(str(self.filename), self.protein_ids, self.peptide_ids)
+            spectrum_ref = peptide_id.getMetaValue("spectrum_reference").decode()
+            if spectrum_ref in psm_dict:
+                # Get matching PSMs and sort by rank
+                matching_psms = sorted(
+                    psm_dict[spectrum_ref],
+                    key=lambda x: x.rank
+                )
+                
+                # Update each peptide hit with PSM data
+                peptide_hits = peptide_id.getHits()
+                for peptide_hit, psm in zip(peptide_hits, matching_psms):
+                    self._update_peptide_hit(peptide_hit, psm)
 
     def _update_peptide_hit(self, peptide_hit: oms.PeptideHit, psm: PSM) -> None:
         """
         Inplace update of :py:class:`~pyopenms.PeptideHit` with novel predicted features
         information from :py:class:`~psm_utils.psm.PSM`.
         """
-        if psm.score is not None:
-            peptide_hit.setScore(psm.score)
-        if psm.rank is not None:
-            peptide_hit.setRank(psm.rank - 1)  # 1-based to 0-based
-        if psm.qvalue is not None:
-            peptide_hit.setMetaValue("q-value", psm.qvalue)
-        if psm.pep is not None:
-            peptide_hit.setMetaValue("PEP", psm.pep)
-
-        for feature, value in psm.rescoring_features.items():
-            if feature not in RESCORING_FEATURE_LIST:
-                # Convert numpy objects to floats since pyopenms does not support numpy objects to be added
-                peptide_hit.setMetaValue(feature, float(value))
+        # Update basic fields
+        peptide_hit.setScore(psm.score)
+        peptide_hit.setRank(psm.rank - 1)  # Convert to 0-based
+        
+        # Update metadata
+        if psm.metadata:
+            self._add_meta_values_from_dict(peptide_hit, psm.metadata)
+        
+        # Update rescoring features
+        if psm.rescoring_features:
+            self._add_meta_values_from_dict(peptide_hit, psm.rescoring_features)
 
     def _create_new_ids(self, psm_dict: dict) -> None:
         """
         Create new ProteinIdentification and PeptideIdentification objects with new features from
         the PSMList.
         """
-        for collection, runs in psm_dict.items():
-            self.protein_ids = oms.ProteinIdentification()
-            self.peptide_ids = []
-
-            # Set msrun filename with spectra_data meta value
-            msrun_reference = [str(run).encode() for run in runs.keys()]
-            self.protein_ids.setMetaValue("spectra_data", msrun_reference)
-
-            protein_list = []
-            for run, psm_dict_run in runs.items():
-                for spectrum_id, psms in psm_dict_run.items():
-                    protein_list.append(
-                        [accession for psm in psms for accession in psm.protein_list]
+        # Create new ProteinIdentification
+        self.protein_ids = [oms.ProteinIdentification()]
+        protein_id = self.protein_ids[0]
+        protein_id.setIdentifier("GeneratedByPSMUtils")
+        
+        # Create new PeptideIdentifications
+        self.peptide_ids = []
+        for spectrum_id, psms in psm_dict.items():
+            for psm in sorted(psms, key=lambda x: x.rank):
+                peptide_id = oms.PeptideIdentification()
+                peptide_id.setMetaValue("spectrum_reference", spectrum_id)
+                peptide_id.setRT(psm.retention_time)
+                peptide_id.setMZ(psm.precursor_mz)
+                
+                # Create PeptideHit
+                peptide_hit = oms.PeptideHit()
+                peptide_hit.setSequence(
+                    oms.AASequence.fromString(
+                        self._convert_proforma_to_unimod(psm.peptidoform)
                     )
-
-                    # Fill PeptideIdentification object with PeptideHits
-                    peptide_id = oms.PeptideIdentification()
-                    peptide_id.setMetaValue("spectrum_reference", spectrum_id)
-                    peptide_id.setMetaValue("id_merge_index", msrun_reference.index(str(run).encode()))
-                    if psms[0].score is not None:
-                        peptide_id.setScoreType("search_engine_score")
-                    if psms[0].precursor_mz is not None:
-                        peptide_id.setMZ(psms[0].precursor_mz)
-                    if psms[0].retention_time is not None:
-                        peptide_id.setRT(psms[0].retention_time)
-
-                    # Fill PeptideHits object
-                    peptide_hits = []
-                    for psm in psms:
-                        peptide_hit = oms.PeptideHit()
-                        peptide_hit.setSequence(
-                            oms.AASequence.fromString(
-                                self._convert_proforma_to_unimod(psm.peptidoform)
-                            )
-                        )
-                        peptide_hit.setCharge(psm.peptidoform.precursor_charge)
-                        peptide_hit.setMetaValue(
-                            "target_decoy",
-                            ""
-                            if psm.is_decoy is None
-                            else ("decoy" if psm.is_decoy else "target"),
-                        )
-                        if psm.qvalue is not None:
-                            peptide_hit.setMetaValue("q-value", psm.qvalue)
-                        if psm.pep is not None:
-                            peptide_hit.setMetaValue("PEP", psm.pep)
-                        if psm.rank is not None:
-                            peptide_hit.setRank(psm.rank - 1)  # 1-based to 0-based
-                        self._add_meta_values_from_dict(peptide_hit, psm.metadata)
-                        self._add_meta_values_from_dict(peptide_hit, psm.provenance_data)
-                        self._add_meta_values_from_dict(peptide_hit, psm.rescoring_features)
-
-                        if psm.protein_list is not None:
-                            for protein in psm.protein_list:
-                                peptide_evidence = oms.PeptideEvidence()
-                                peptide_evidence.setProteinAccession(protein)
-                                peptide_hit.addPeptideEvidence(peptide_evidence)
-
-                        peptide_hits.append(peptide_hit)
-
-                    peptide_id.setHits(peptide_hits)
-                    self.peptide_ids.append(peptide_id)
-
-            # Get unique protein accessions
-            protein_list = list(
-                set([accession for proteins in protein_list for accession in proteins])
-            )
-            protein_hits = []
-            for accession in protein_list:
-                protein_hit = oms.ProteinHit()
-                protein_hit.setAccession(accession)
-                protein_hits.append(protein_hit)
-            self.protein_ids.setHits(protein_hits)
-
-            # Write an idXML file for each collection
-            oms.IdXMLFile().store(
-                "/".join(filter(None, [collection, str(self.filename)])),
-                [self.protein_ids],
-                self.peptide_ids,
-            )
+                )
+                peptide_hit.setCharge(psm.peptidoform.precursor_charge)
+                
+                # Update with PSM data
+                self._update_peptide_hit(peptide_hit, psm)
+                
+                # Add hit to identification
+                peptide_id.insertHit(peptide_hit)
+                self.peptide_ids.append(peptide_id)
 
     def _convert_proforma_to_unimod(self, peptidoform: Peptidoform) -> str:
         """Convert a peptidoform sequence in proforma notation to UNIMOD notation."""
-        sequence = str(peptidoform).split("/")[0]
-
-        # Replace square brackets around modifications with parentheses
-        sequence = re.sub(r"\[([^\]]+)\]", r"(\1)", sequence)
-
-        # Check for N-terminal and C-terminal modifications
-        if sequence.startswith("["):
-            sequence = re.sub(r"^\[([^\]]+)\]-", r"(\1)", sequence)
-        if sequence.endswith("]"):
-            sequence = re.sub(r"-\[([^\]]+)\]$", r"-(\1)", sequence)
-
-        # Remove dashes for N-terminal and C-terminal modifications
-        sequence = sequence.replace(")-", ")").replace("-(", "(")
-
+        # Get original sequence from provenance if available
+        if str(peptidoform) in peptidoform.provenance_data:
+            return peptidoform.provenance_data[str(peptidoform)]
+        
+        # Otherwise convert proforma to UNIMOD format
+        sequence = str(peptidoform)
+        sequence = sequence.split("/")[0]  # Remove charge
+        
+        # Handle modifications
+        sequence = sequence.replace("[", "(").replace("]", ")")
+        if sequence.startswith("(") and "-" in sequence:
+            sequence = sequence.replace("-", "").replace("(", "(")
+        if sequence.endswith(")") and "-" in sequence:
+            sequence = sequence.replace("-", "").replace(")", ")")
+        
         return sequence
 
     def _add_meta_values_from_dict(self, peptide_hit: oms.PeptideHit, d: dict) -> None:
         """Add meta values inplace to :py:class:`~pyopenms.PeptideHit` from a dictionary."""
-        if d is not None:
-            for key, value in d.items():
-                # Convert numpy objects to floats since pyopenms does not support numpy objects to be added
-                if not isinstance(value, str):
-                    value = float(value)
-                peptide_hit.setMetaValue(key, value)
+        for key, value in d.items():
+            if isinstance(value, (int, float)):
+                peptide_hit.setMetaValue(key, float(value))
+            else:
+                peptide_hit.setMetaValue(key, str(value))
 
 
 class IdXMLException(PSMUtilsException):
