@@ -51,7 +51,6 @@ class MSFReader(ReaderBase):
         )
 
     def __iter__(self):
-        """Iterate over file and return PSMs one-by-one."""
         for is_decoy in [False, True]:
             modifications = self._get_modifications(is_decoy)
             terminal_modifications = self._get_terminal_modifications(is_decoy)
@@ -70,6 +69,7 @@ class MSFReader(ReaderBase):
                     secondary_scores[peptide_id],
                     is_decoy,
                 )
+        """Iterate over file and return PSMs one-by-one."""
 
     def _check_version(self):
         """Check if MSF file version is compatible."""
