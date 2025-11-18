@@ -124,22 +124,22 @@ class PercolatorTabReader(ReaderBase):
 
     @staticmethod
     def _infer_charge_columns(fieldnames):
-        """Infer columns that hold the precursor charge from the header fieldnames."""
-        # Infer single charge column
-        charge_column = None
         for col in ["charge", "Charge"]:
             if col in fieldnames:
                 charge_column = col
 
-        # Infer one-hot encoded charge columns
-        charge_onehot_columns = {}
+        return charge_column, charge_onehot_columns
         for col in fieldnames:
             match = re.fullmatch("(charge|Charge)([0-9]+)", col)
             if match:
                 # charge state -> column name mapping
                 charge_onehot_columns[int(match[2])] = match[0]
+        # Infer single charge column
+        charge_column = None
+        """Infer columns that hold the precursor charge from the header fieldnames."""
 
-        return charge_column, charge_onehot_columns
+        # Infer one-hot encoded charge columns
+        charge_onehot_columns = {}
 
     @staticmethod
     def _parse_peptidoform(percolator_peptide, charge):
