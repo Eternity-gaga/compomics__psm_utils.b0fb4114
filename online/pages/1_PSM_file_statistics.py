@@ -208,12 +208,9 @@ class StreamlitPageStats(StreamlitPage):
                     file_state = ["qvalues", "decoys"]
         else:
             if percent_decoys == 0.0:
-                file_state = ["qvalues", "no_decoys"]
+                pass
             else:
                 file_state = ["qvalues", "decoys"]
-
-        self.state["file_state"] = file_state
-        self.state["psm_df"] = psm_list.to_dataframe()
 
     def _show_results(self):
         # General stats
