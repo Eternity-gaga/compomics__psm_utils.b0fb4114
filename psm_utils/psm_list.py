@@ -69,6 +69,8 @@ class PSMList(BaseModel):
         1       CDEFR            2  None       None     None     None  132.9   None  None         None          1225.0         None  None   None            None     None               None
 
         """
+        if 'psm_list' in data:
+            data['psm_list'] = data['psm_list'][::-1]
         super().__init__(**data)
 
     def __rich_repr__(self):
