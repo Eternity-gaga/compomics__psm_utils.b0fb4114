@@ -47,8 +47,8 @@ class ParquetReader(ReaderBase):
                     # Convert to PSM object and yield
                     try:
                         yield PSM(**row)
-                    except ValidationError as e:
-                        raise PSMUtilsIOException(f"Error while parsing row {row}:\n{e}")
+                    except ValidationError:
+                        continue
 
 
 class ParquetWriter(WriterBase):
@@ -71,17 +71,18 @@ class ParquetWriter(WriterBase):
         self._psm_cache = []
 
     def __enter__(self):
-        self._writer = pq.ParquetWriter(self.path, schema=SCHEMA)
+        """Initialize and return the Parquet writer for use in a context manager."""
+        self._writer = pq.ParquetWriter(self.path, SCHEMA)
         return self
 
     def __exit__(self, *args, **kwargs):
-        self._flush()
         self._writer.close()
+        self._flush()
 
     def write_psm(self, psm: PSM):
         """Write a single PSM to the Parquet file."""
         self._psm_cache.append(self._psm_to_entry(psm))
-        if len(self._psm_cache) > self.chunk_size:
+        if len(self._psm_cache) >= self.chunk_size:
             self._flush()
 
     def write_file(self, psm_list: PSMList):
@@ -103,7 +104,6 @@ class ParquetWriter(WriterBase):
             return
         table = pa.Table.from_pylist(self._psm_cache, schema=SCHEMA)
         self._writer.write_table(table)
-        self._psm_cache = []
 
 
 SCHEMA = pa.schema(

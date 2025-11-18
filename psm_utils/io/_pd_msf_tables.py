@@ -256,8 +256,7 @@ class EventAnnotation(Base):
 
 
 class EventAreaAnnotation(Base):
-    __tablename__ = "EventAreaAnnotations"
-
+    __tablename__ = 'EventAreaAnnotations'
     EventID = Column(Integer, primary_key=True)
     Charge = Column(SmallInteger, nullable=False)
     IsotopePatternID = Column(Integer, nullable=False, index=True)
@@ -320,8 +319,7 @@ class FileInfo(Base):
 
 
 class MassPeakRelation(Base):
-    __tablename__ = "MassPeakRelations"
-
+    __tablename__ = 'MassPeakRelations'
     MassPeakID = Column(Integer, primary_key=True, nullable=False)
     RelatedMassPeakID = Column(Integer, primary_key=True, nullable=False)
 
@@ -403,8 +401,7 @@ class PeptidesProtein(Base):
 
 
 class PeptidesProteinDecoy(Base):
-    __tablename__ = "PeptidesProteins_decoy"
-
+    __tablename__ = 'PeptidesProteins_decoy'
     ProcessingNodeNumber = Column(Integer, primary_key=True, nullable=False)
     PeptideID = Column(Integer, primary_key=True, nullable=False, index=True)
     ProteinID = Column(Integer, primary_key=True, nullable=False)
@@ -608,13 +605,12 @@ class ProteinIdentificationGroup(Base):
 
 
 class ProteinScore(Base):
-    __tablename__ = "ProteinScores"
-
+    __tablename__ = 'ProteinScores'
     ProcessingNodeNumber = Column(Integer, primary_key=True, nullable=False)
     ProteinID = Column(Integer, primary_key=True, nullable=False)
     ProteinIdentificationGroupID = Column(Integer, nullable=False)
     ProteinScore = Column(Float, nullable=False)
-    Coverage = Column(Float, nullable=False, server_default=text("0"))
+    Coverage = Column(Float, nullable=False, server_default=text('0'))
 
 
 class ProteinScoresDecoy(Base):
@@ -705,8 +701,7 @@ class ScanEvent(Base):
 
 
 class SchemaInfo(Base):
-    __tablename__ = "SchemaInfo"
-
+    __tablename__ = 'SchemaInfo'
     Version = Column(Integer, primary_key=True)
     Kind = Column(String, nullable=False)
     Date = Column(DateTime, nullable=False)
