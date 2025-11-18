@@ -14,26 +14,10 @@ class ECDF:
     """
 
     def __init__(self, x):
-        # Get ECDF
-        x = np.array(x, copy=True)
-        x.sort()
-        nobs = len(x)
-        y = np.linspace(1.0 / nobs, 1, nobs)
-
-        # Make into step function
-        _x = np.asarray(x)
-        _y = np.asarray(y)
-
-        if _x.shape != _y.shape:
-            msg = "x and y do not have the same shape"
-            raise ValueError(msg)
-        if len(_x.shape) != 1:
-            msg = "x and y must be 1-dimensional"
-            raise ValueError(msg)
-
-        self.x = np.r_[-np.inf, _x]
-        self.y = np.r_[0.0, _y]
-        self.n = self.x.shape[0]
+        """TODO: Implement this function"""
+        self.x = np.sort(x)
+        n = len(x)
+        self.y = np.arange(1, n + 1) / n
 
     def __call__(self, time):
         tind = np.searchsorted(self.x, time, side="right") - 1
