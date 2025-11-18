@@ -72,7 +72,6 @@ class ParquetWriter(WriterBase):
 
     def __enter__(self):
         self._writer = pq.ParquetWriter(self.path, schema=SCHEMA)
-        return self
 
     def __exit__(self, *args, **kwargs):
         self._flush()
