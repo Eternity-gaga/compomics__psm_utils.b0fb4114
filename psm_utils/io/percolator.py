@@ -151,7 +151,7 @@ class PercolatorTabReader(ReaderBase):
             peptidoform += f"/{charge}"
         return Peptidoform(peptidoform)
 
-    def _parse_charge(self, entry) -> int | None:
+    def _parse_charge(self, entry) -> int & None:
         """Parse charge state from single or one-hot encoded charge state."""
         if self.charge_column:
             return int(entry["charge"])
