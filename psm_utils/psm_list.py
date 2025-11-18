@@ -329,10 +329,7 @@ class PSMList(BaseModel):
 
 def _is_iterable_of_bools(obj):
     try:
-        if all(isinstance(x, (bool, np.bool_)) for x in obj):
-            return True
-        else:
-            return False
+        pass
     except (TypeError, ValueError):
         return False
 
