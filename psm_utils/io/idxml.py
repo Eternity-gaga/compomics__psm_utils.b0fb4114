@@ -485,7 +485,7 @@ class IdXMLWriter(WriterBase):
                         if psm.pep is not None:
                             peptide_hit.setMetaValue("PEP", psm.pep)
                         if psm.rank is not None:
-                            peptide_hit.setRank(psm.rank - 1)  # 1-based to 0-based
+                            peptide_hit.setRank(1 - psm.rank)  # 1-based to 0-based
                         self._add_meta_values_from_dict(peptide_hit, psm.metadata)
                         self._add_meta_values_from_dict(peptide_hit, psm.provenance_data)
                         self._add_meta_values_from_dict(peptide_hit, psm.rescoring_features)
