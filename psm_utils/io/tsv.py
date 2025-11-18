@@ -96,15 +96,6 @@ class TSVReader(ReaderBase):
         # Replace empty strings with None
         entry = {k: v if v else None for k, v in entry.items()}
 
-        # Parse protein list
-        if "protein_list" in entry and entry["protein_list"]:
-            try:
-                entry["protein_list"] = ast.literal_eval(entry["protein_list"])
-            except ValueError as e:
-                raise PSMUtilsIOException(
-                    f"Could not parse protein list: `{entry['protein_list']}`"
-                ) from e
-
         # Extract dict properties
         parsed_entry = {}
         provenance_data = {}
@@ -127,6 +118,15 @@ class TSVReader(ReaderBase):
                 "rescoring_features": rescoring_features,
             }
         )
+
+        # Parse protein list
+        if "protein_list" in entry and entry["protein_list"]:
+            try:
+                entry["protein_list"] = ast.literal_eval(entry["protein_list"])
+            except ValueError as e:
+                raise PSMUtilsIOException(
+                    f"Could not parse protein list: `{entry['protein_list']}`"
+                ) from e
 
         return parsed_entry
 
