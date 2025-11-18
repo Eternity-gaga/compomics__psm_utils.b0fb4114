@@ -129,8 +129,7 @@ class Annotation(Base):
 
 
 class AnnotationsAnnotationGroup(Base):
-    __tablename__ = "AnnotationsAnnotationGroups"
-
+    __tablename__ = 'AnnotationsAnnotationGroups'
     AnnotationId = Column(Integer, primary_key=True, nullable=False)
     AnnotationGroupId = Column(Integer, primary_key=True, nullable=False)
 
@@ -256,8 +255,7 @@ class EventAnnotation(Base):
 
 
 class EventAreaAnnotation(Base):
-    __tablename__ = "EventAreaAnnotations"
-
+    __tablename__ = 'EventAreaAnnotations'
     EventID = Column(Integer, primary_key=True)
     Charge = Column(SmallInteger, nullable=False)
     IsotopePatternID = Column(Integer, nullable=False, index=True)
@@ -386,8 +384,7 @@ class PeptidesAminoAcidModification(Base):
 
 
 class PeptidesAminoAcidModificationsDecoy(Base):
-    __tablename__ = "PeptidesAminoAcidModifications_decoy"
-
+    __tablename__ = 'PeptidesAminoAcidModifications_decoy'
     ProcessingNodeNumber = Column(Integer, primary_key=True, nullable=False)
     PeptideID = Column(Integer, primary_key=True, nullable=False)
     AminoAcidModificationID = Column(Integer, primary_key=True, nullable=False)
@@ -757,11 +754,9 @@ t_TaxonomyNames = Table(
 
 
 class TaxonomyNode(Base):
-    __tablename__ = "TaxonomyNodes"
-    __table_args__ = (
-        Index("IX_TaxonomyNodes_LeftNodeIndex_RightNodeIndex", "LeftNodeIndex", "RightNodeIndex"),
-    )
-
+    __tablename__ = 'TaxonomyNodes'
+    __table_args__ = Index('IX_TaxonomyNodes_LeftNodeIndex_RightNodeIndex',
+        'LeftNodeIndex', 'RightNodeIndex'),
     TaxonomyID = Column(Integer, primary_key=True, unique=True)
     ParentTaxonomyID = Column(Integer, nullable=False)
     TaxonomyRank = Column(Integer, nullable=False)

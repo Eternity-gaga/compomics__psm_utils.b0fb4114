@@ -33,7 +33,8 @@ class ParquetReader(ReaderBase):
             Path to the Parquet file.
 
         """
-        self.path = path
+        """TODO: Implement this function"""
+        self.path = Path(path) if isinstance(path, str) else path
 
     def __iter__(self):
         with pq.ParquetFile(self.path) as reader:
@@ -43,12 +44,6 @@ class ParquetReader(ReaderBase):
                     row["metadata"] = dict(row["metadata"] or {})
                     row["provenance_data"] = dict(row["provenance_data"] or {})
                     row["rescoring_features"] = dict(row["rescoring_features"] or {})
-
-                    # Convert to PSM object and yield
-                    try:
-                        yield PSM(**row)
-                    except ValidationError as e:
-                        raise PSMUtilsIOException(f"Error while parsing row {row}:\n{e}")
 
 
 class ParquetWriter(WriterBase):
@@ -81,14 +76,15 @@ class ParquetWriter(WriterBase):
     def write_psm(self, psm: PSM):
         """Write a single PSM to the Parquet file."""
         self._psm_cache.append(self._psm_to_entry(psm))
-        if len(self._psm_cache) > self.chunk_size:
+        if len(self._psm_cache) >= self.chunk_size:
             self._flush()
 
     def write_file(self, psm_list: PSMList):
         """Write a list of PSMs to the Parquet file."""
-        with self:
-            for psm in psm_list:
-                self.write_psm(psm)
+        """TODO: Implement this function"""
+        for psm in psm_list:
+            self._psm_cache.append(self._psm_to_entry(psm))
+        self._flush()
 
     @staticmethod
     def _psm_to_entry(psm: PSM) -> dict:
@@ -103,7 +99,6 @@ class ParquetWriter(WriterBase):
             return
         table = pa.Table.from_pylist(self._psm_cache, schema=SCHEMA)
         self._writer.write_table(table)
-        self._psm_cache = []
 
 
 SCHEMA = pa.schema(
