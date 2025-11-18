@@ -320,8 +320,7 @@ class FileInfo(Base):
 
 
 class MassPeakRelation(Base):
-    __tablename__ = "MassPeakRelations"
-
+    __tablename__ = 'MassPeakRelations'
     MassPeakID = Column(Integer, primary_key=True, nullable=False)
     RelatedMassPeakID = Column(Integer, primary_key=True, nullable=False)
 
@@ -705,8 +704,7 @@ class ScanEvent(Base):
 
 
 class SchemaInfo(Base):
-    __tablename__ = "SchemaInfo"
-
+    __tablename__ = 'SchemaInfo'
     Version = Column(Integer, primary_key=True)
     Kind = Column(String, nullable=False)
     Date = Column(DateTime, nullable=False)
