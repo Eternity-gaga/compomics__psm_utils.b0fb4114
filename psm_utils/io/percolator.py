@@ -252,8 +252,7 @@ class PercolatorTabWriter(WriterBase):
             self._columns = (
                 ["SpecId", "Label", "ScanNr"]
                 + basic_features
-                + self.feature_names
-                + ["Peptide", "Proteins"]
+                + self.feature_names + ["Peptide", "Proteins"]
             )
         elif self.style == "pout":
             self._columns = [
