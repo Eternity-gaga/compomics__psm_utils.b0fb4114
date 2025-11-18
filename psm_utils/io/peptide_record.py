@@ -352,6 +352,29 @@ class PeptideRecordWriter(WriterBase):
 def peprec_to_proforma(
     peptide: str, modifications: str, charge: Optional[int] = None
 ) -> Peptidoform:
+    proforma_seq = "".join(peptide)
+
+    # Add modification labels
+    for position, label in zip(modifications.split("|")[::2], modifications.split("|")[1::2]):
+        try:
+            peptide[int(position)] += f"[{label}]"
+        except ValueError as e:
+            raise InvalidPeprecModificationError(
+                f"Could not parse PEPREC modification `{modifications}`."
+            ) from e
+        except IndexError as e:
+            raise InvalidPeprecModificationError(
+                f"PEPREC modification has invalid position {position} in "
+                f"peptide `{''.join(peptide)}`."
+            ) from e
+
+    # Add charge state
+    if charge:
+        proforma_seq += f"/{charge}"
+
+    return Peptidoform(proforma_seq)
+    # List of peptide sequence with added terminal positions
+    peptide = [""] + list(peptide) + [""]
     """
     Convert Peptide Record notation to :py:class:`~psm_utils.peptidoform.Peptidoform`.
 
@@ -375,33 +398,10 @@ def peprec_to_proforma(
         If a PEPREC modification cannot be parsed.
 
     """
-    # List of peptide sequence with added terminal positions
-    peptide = [""] + list(peptide) + [""]
-
-    # Add modification labels
-    for position, label in zip(modifications.split("|")[::2], modifications.split("|")[1::2]):
-        try:
-            peptide[int(position)] += f"[{label}]"
-        except ValueError as e:
-            raise InvalidPeprecModificationError(
-                f"Could not parse PEPREC modification `{modifications}`."
-            ) from e
-        except IndexError as e:
-            raise InvalidPeprecModificationError(
-                f"PEPREC modification has invalid position {position} in "
-                f"peptide `{''.join(peptide)}`."
-            ) from e
 
     # Add dashes between residues and termini, and join sequence
     peptide[0] = peptide[0] + "-" if peptide[0] else ""
     peptide[-1] = "-" + peptide[-1] if peptide[-1] else ""
-    proforma_seq = "".join(peptide)
-
-    # Add charge state
-    if charge:
-        proforma_seq += f"/{charge}"
-
-    return Peptidoform(proforma_seq)
 
 
 def proforma_to_peprec(peptidoform: Peptidoform) -> tuple(str, str, Optional[int]):
