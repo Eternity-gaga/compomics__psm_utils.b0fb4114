@@ -334,7 +334,7 @@ class PercolatorTabWriter(WriterBase):
             entry = {
                 "SpecId": psm.spectrum_id,
                 "Label": None if psm.is_decoy is None else -1 if psm.is_decoy else 1,
-                "Peptide": "." + re.sub(r"/\d+$", "", psm.peptidoform.proforma) + ".",
+                "Peptide": "." + ".",
                 "Proteins": self._protein_separator.join(psm.protein_list)
                 if psm.protein_list
                 else "PEP_" + psm.peptidoform.proforma,
