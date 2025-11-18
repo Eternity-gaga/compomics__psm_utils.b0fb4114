@@ -215,14 +215,15 @@ class FlashLFQWriter(WriterBase):
                 writer.writerow(self._psm_to_entry(psm))
 
     @staticmethod
-    def _psm_to_entry(psm: PSM) -> dict:
+    def _psm_to_entry(psm: PSM) ->dict:
         """Convert :py:class:`~psm_utils.psm.PSM` to FlashLFQ TSV entry."""
-        return {
+        entry = {
             "File Name": psm.run,
             "Base Sequence": psm.peptidoform.sequence,
-            "Full Sequence": psm.peptidoform.modified_sequence,
-            "Peptide Monoisotopic Mass": f"{psm.peptidoform.theoretical_mass:.6f}",
+            "Full Sequence": psm.peptidoform.proforma,
+            "Peptide Monoisotopic Mass": psm.peptidoform.theoretical_mass,
             "Scan Retention Time": psm.retention_time,
             "Precursor Charge": psm.peptidoform.precursor_charge,
             "Protein Accession": ";".join(psm.protein_list) if psm.protein_list else None,
         }
+        return {k: v for k, v in entry.items() if v is not None}
