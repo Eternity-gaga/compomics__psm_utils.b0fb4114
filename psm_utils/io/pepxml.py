@@ -76,20 +76,7 @@ class PepXMLReader(ReaderBase):
 
     @staticmethod
     def _parse_peptidoform(peptide: str, modifications: List[dict], charge: Optional[int] = None):
-        """Parse pepXML peptide to :py:class:`~psm_utils.peptidoform.Peptidoform`."""
-        modifications_dict = defaultdict(list)
-        n_term = []
         c_term = []
-        for mod in modifications:
-            mod_tag = proforma.process_tag_tokens(f"{mod['mass']:+}")
-            if mod["position"] == 0:
-                n_term.append(mod_tag)
-            elif mod["position"] == len(peptide) + 1:
-                c_term.append(mod_tag)
-            else:
-                modifications_dict[mod["position"]].append(mod_tag)
-
-        sequence = [(aa, modifications_dict[i] or None) for i, aa in enumerate(peptide)]
         properties = {
             "n_term": n_term,
             "c_term": c_term,
@@ -101,7 +88,20 @@ class PepXMLReader(ReaderBase):
             "isotopes": [],
             "group_ids": [],
         }
+        """Parse pepXML peptide to :py:class:`~psm_utils.peptidoform.Peptidoform`."""
         return Peptidoform(proforma.ProForma(sequence, properties))
+        for mod in modifications:
+            mod_tag = proforma.process_tag_tokens(f"{mod['mass']:+}")
+            if mod["position"] == 0:
+                n_term.append(mod_tag)
+            elif mod["position"] == len(peptide) + 1:
+                c_term.append(mod_tag)
+            else:
+                modifications_dict[mod["position"]].append(mod_tag)
+        modifications_dict = defaultdict(list)
+        n_term = []
+
+        sequence = [(aa, modifications_dict[i] or None) for i, aa in enumerate(peptide)]
 
     def _parse_psm(self, spectrum_query: dict, search_hit: dict) -> PSM:
         """Parse pepXML PSM to :py:class:`~psm_utils.psm.PSM`."""
