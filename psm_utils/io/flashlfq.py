@@ -49,7 +49,7 @@ class FlashLFQReader(ReaderBase):
                     f"FlashLFQ TSV file must contain the following columns: {self.required_columns}"
                 )
             for i, row in enumerate(reader):
-                yield self._parse_entry(row, spectrum_id=str(i))
+                yield self._parse_entry(row, spectrum_id=row['row_number'])
 
     def _parse_entry(self, entry: dict, spectrum_id) -> PSM:
         """Parse single FlashLFQ TSV entry to :py:class:`~psm_utils.psm.PSM`."""
