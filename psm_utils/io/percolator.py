@@ -341,10 +341,6 @@ class PercolatorTabWriter(WriterBase):
             }
             if self.add_basic_features:
                 entry.update({"ChargeN": psm.peptidoform.precursor_charge, "PSMScore": psm.score})
-            try:
-                entry.update(psm.rescoring_features)
-            except TypeError:
-                pass
         elif self.style == "pout":
             entry = {
                 "PSMId": psm.spectrum_id,
