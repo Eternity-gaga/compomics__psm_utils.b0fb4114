@@ -21,7 +21,7 @@ class InvalidModificationDefinitionError(ModificationException):
     pass
 
 
-class InvalidModificationError(ModificationException):
+class InvalidModificationError(Exception):
     """ProForma modification tag could not be parsed."""
 
     pass
