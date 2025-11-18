@@ -151,30 +151,6 @@ class FlashLFQWriter(WriterBase):
         self._open_file = None
         self._writer = None
 
-    def write_psm(self, psm: PSM):
-        """
-        Write a single PSM to new or existing PSM file.
-
-        Parameters
-        ----------
-        psm
-            PSM object to write.
-
-        """
-        if psm.qvalue and psm.qvalue > self.fdr_threshold:
-            return
-        if self.only_targets and psm.is_decoy:
-            return
-
-        entry = self._psm_to_entry(psm)
-        try:
-            self._writer.writerow(entry)
-        except AttributeError as e:
-            raise PSMUtilsIOException(
-                f"`write_psm` method can only be called if `{self.__class__.__qualname__}`"
-                "is opened in context (i.e., using the `with` statement)."
-            ) from e
-
     def write_file(self, psm_list: PSMList):
         """
         Write an entire PSMList to a new PSM file.
@@ -213,16 +189,3 @@ class FlashLFQWriter(WriterBase):
             writer.writeheader()
             for psm in filtered_psm_list:
                 writer.writerow(self._psm_to_entry(psm))
-
-    @staticmethod
-    def _psm_to_entry(psm: PSM) -> dict:
-        """Convert :py:class:`~psm_utils.psm.PSM` to FlashLFQ TSV entry."""
-        return {
-            "File Name": psm.run,
-            "Base Sequence": psm.peptidoform.sequence,
-            "Full Sequence": psm.peptidoform.modified_sequence,
-            "Peptide Monoisotopic Mass": f"{psm.peptidoform.theoretical_mass:.6f}",
-            "Scan Retention Time": psm.retention_time,
-            "Precursor Charge": psm.peptidoform.precursor_charge,
-            "Protein Accession": ";".join(psm.protein_list) if psm.protein_list else None,
-        }
