@@ -55,14 +55,15 @@ class ProteoScapeReader(ReaderBase):
                         raise PSMUtilsIOException(f"Error while parsing row {row}:\n{e}") from e
 
     @classmethod
-    def from_dataframe(cls, dataframe: pd.DataFrame) -> PSMList:
+    def from_dataframe(cls, dataframe: pd.DataFrame) ->PSMList:
         """Create a PSMList from a ProteoScape Pandas DataFrame."""
-        return PSMList(
-            psm_list=[
-                cls._get_peptide_spectrum_match(cls(""), entry)
-                for entry in dataframe.to_dict(orient="records")
-            ]
-        )
+        psm_list = []
+        for _, row in dataframe.iterrows():
+            try:
+                psm_list.append(_parse_entry(row.to_dict()))
+            except Exception as e:
+                raise PSMUtilsIOException(f"Error while parsing row {row.to_dict()}:\n{e}") from e
+        return PSMList(psm_list)
 
 
 def _parse_peptidoform(
