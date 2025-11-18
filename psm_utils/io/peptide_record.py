@@ -202,7 +202,7 @@ class PeptideRecordReader(ReaderBase):
         # Define named tuple for single Peptide Record entries, based on
         # configured columns
         columns = self._peprec.required_columns + self._peprec.optional_columns
-        self.PeprecEntry = namedtuple("PeprecEntry", columns, defaults=[None for _ in columns])
+        self.PeprecEntry = namedtuple("PeprecEntry", columns, defaults=[None for _ in self._peprec.optional_columns])
 
     def __iter__(self) -> Iterable[PSM]:
         """Iterate over file and return PSMs one-by-one."""
