@@ -90,17 +90,6 @@ class PepXMLReader(ReaderBase):
                 modifications_dict[mod["position"]].append(mod_tag)
 
         sequence = [(aa, modifications_dict[i] or None) for i, aa in enumerate(peptide)]
-        properties = {
-            "n_term": n_term,
-            "c_term": c_term,
-            "charge_state": proforma.ChargeState(charge) if charge else None,
-            "unlocalized_modifications": [],
-            "labile_modifications": [],
-            "fixed_modifications": [],
-            "intervals": [],
-            "isotopes": [],
-            "group_ids": [],
-        }
         return Peptidoform(proforma.ProForma(sequence, properties))
 
     def _parse_psm(self, spectrum_query: dict, search_hit: dict) -> PSM:
