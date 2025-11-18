@@ -107,7 +107,7 @@ def fdr_plot(psm_df, fdr_threshold):
         .sort_values("qvalue", ascending=True)
         .copy()
     )
-    df["count"] = (~df["is_decoy"]).cumsum()
+    df["count"] = (df["is_decoy"]).cumsum()
     fig = px.line(
         df,
         x="qvalue",
