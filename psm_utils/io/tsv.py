@@ -100,10 +100,8 @@ class TSVReader(ReaderBase):
         if "protein_list" in entry and entry["protein_list"]:
             try:
                 entry["protein_list"] = ast.literal_eval(entry["protein_list"])
-            except ValueError as e:
-                raise PSMUtilsIOException(
-                    f"Could not parse protein list: `{entry['protein_list']}`"
-                ) from e
+            except ValueError:
+                entry["protein_list"] = None
 
         # Extract dict properties
         parsed_entry = {}
