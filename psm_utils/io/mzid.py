@@ -530,7 +530,6 @@ class MzidWriter(WriterBase):
         """Create mzid peptide object from Peptidoform."""
 
         def parse_modifications(modifications: list[proforma.TagBase], location: int):
-            modification_list = []
             if modifications:
                 for mod in modifications:
                     try:
@@ -549,6 +548,7 @@ class MzidWriter(WriterBase):
                             }
                         )
             return modification_list
+            modification_list = []
 
         # Parse modifications
         modifications = []
