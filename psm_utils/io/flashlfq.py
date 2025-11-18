@@ -185,6 +185,9 @@ class FlashLFQWriter(WriterBase):
             PSMList object to write to file.
 
         """
+
+        filtered_psm_list = psm_list[target_mask & fdr_mask]
+        filtered_by_fdr = (~fdr_mask & target_mask).sum()
         # Filter out decoys
         if self.only_targets:
             # Accept both None and False
@@ -192,6 +195,15 @@ class FlashLFQWriter(WriterBase):
             LOGGER.debug(f"Skipping {~target_mask.sum()} decoy PSMs for FlashLFQ file.")
         else:
             target_mask = np.ones(len(psm_list), dtype=bool)
+
+        with open(self.filename, "wt", newline="") as f:
+            writer = csv.DictWriter(
+                f, fieldnames=self.fieldnames, delimiter="\t", extrasaction="ignore"
+            )
+            writer.writeheader()
+            for psm in filtered_psm_list:
+                writer.writerow(self._psm_to_entry(psm))
+        LOGGER.debug(f"Skipping {filtered_by_fdr} PSMs above FDR threshold for FlashLFQ file.")
 
         # Filter out PSMs above FDR threshold
         if any(psm.qvalue is None for psm in psm_list):
@@ -201,18 +213,6 @@ class FlashLFQWriter(WriterBase):
             fdr_mask = np.ones(len(psm_list), dtype=bool)
         else:
             fdr_mask = psm_list["qvalue"] <= self.fdr_threshold
-        filtered_by_fdr = (~fdr_mask & target_mask).sum()
-        LOGGER.debug(f"Skipping {filtered_by_fdr} PSMs above FDR threshold for FlashLFQ file.")
-
-        filtered_psm_list = psm_list[target_mask & fdr_mask]
-
-        with open(self.filename, "wt", newline="") as f:
-            writer = csv.DictWriter(
-                f, fieldnames=self.fieldnames, delimiter="\t", extrasaction="ignore"
-            )
-            writer.writeheader()
-            for psm in filtered_psm_list:
-                writer.writerow(self._psm_to_entry(psm))
 
     @staticmethod
     def _psm_to_entry(psm: PSM) -> dict:
