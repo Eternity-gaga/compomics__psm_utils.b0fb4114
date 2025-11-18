@@ -96,7 +96,7 @@ class PSM(BaseModel):
             )
 
     def __getitem__(self, item) -> any:
-        return getattr(self, item)
+        return getattr(self, item, None)
 
     def __setitem__(self, item, value: any) -> None:
         setattr(self, item, value)
