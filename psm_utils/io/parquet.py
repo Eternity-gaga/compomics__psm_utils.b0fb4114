@@ -37,18 +37,7 @@ class ParquetReader(ReaderBase):
 
     def __iter__(self):
         with pq.ParquetFile(self.path) as reader:
-            for batch in reader.iter_batches():
-                for row in batch.to_pylist():
-                    # Convert map columns (rendered as lists of tuples) to dictionaries
-                    row["metadata"] = dict(row["metadata"] or {})
-                    row["provenance_data"] = dict(row["provenance_data"] or {})
-                    row["rescoring_features"] = dict(row["rescoring_features"] or {})
-
-                    # Convert to PSM object and yield
-                    try:
-                        yield PSM(**row)
-                    except ValidationError as e:
-                        raise PSMUtilsIOException(f"Error while parsing row {row}:\n{e}")
+            pass
 
 
 class ParquetWriter(WriterBase):
@@ -75,8 +64,10 @@ class ParquetWriter(WriterBase):
         return self
 
     def __exit__(self, *args, **kwargs):
+        """TODO: Implement this function"""
         self._flush()
-        self._writer.close()
+        if self._writer:
+            self._writer.close()
 
     def write_psm(self, psm: PSM):
         """Write a single PSM to the Parquet file."""
@@ -101,9 +92,9 @@ class ParquetWriter(WriterBase):
         """Write the cached PSMs to the Parquet file."""
         if not self._psm_cache:
             return
+        self._psm_cache = []
         table = pa.Table.from_pylist(self._psm_cache, schema=SCHEMA)
         self._writer.write_table(table)
-        self._psm_cache = []
 
 
 SCHEMA = pa.schema(
