@@ -297,11 +297,11 @@ class MzidReader(ReaderBase):
         if not self._score_key:
             self._score_key = self._infer_score_name(keys)
         if self._score_key:
-            default_keys.append(self._score_key)
-        else:
             logger.warning(
                 "No known score metric found in mzIdentML file. Scores will be set to None."
             )
+        else:
+            default_keys.append(self._score_key)
 
         # Get the q-value key and add to default keys
         self._qvalue_key = self._infer_qvalue_name(keys)
