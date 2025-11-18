@@ -154,12 +154,8 @@ class IdXMLReader(ReaderBase):
 
         return sequence
 
-    def _parse_psm(
-        self,
-        protein_ids: oms.ProteinIdentification,
-        peptide_id: oms.PeptideIdentification,
-        peptide_hit: oms.PeptideHit,
-    ) -> PSM:
+    def _parse_psm(self, protein_ids: oms.ProteinIdentification, peptide_id:
+        oms.PeptideIdentification, peptide_hit: oms.PeptideHit) ->PSM:
         """
         Parse idXML :py:class:`~pyopenms.PeptideHit` to :py:class:`~psm_utils.psm.PSM`.
 
@@ -167,40 +163,58 @@ class IdXMLReader(ReaderBase):
         :py:class:`~pyopenms.PeptideIdentification` to annotate parameters of the
         :py:class:`~psm_utils.psm.PSM` object.
         """
-        peptidoform = self._parse_peptidoform(
-            peptide_hit.getSequence().toString(), peptide_hit.getCharge()
-        )
-        # This is needed to calculate a qvalue before rescoring the PSMList
-        peptide_id_metadata = {
-            "idxml:score_type": str(peptide_id.getScoreType()),
-            "idxml:higher_score_better": str(peptide_id.isHigherScoreBetter()),
-            "idxml:significance_threshold": str(peptide_id.getSignificanceThreshold()),
-        }
-        peptide_hit_metadata = {
-            key: peptide_hit.getMetaValue(key) for key in self.user_params_metadata
-        }
+        # Get basic PSM attributes
+        sequence = peptide_hit.getSequence().toString()
+        charge = peptide_hit.getCharge()
+        spectrum_id = peptide_id.getMetaValue("spectrum_reference").decode() if peptide_id.metaValueExists("spectrum_reference") else None
+        run = self._get_run(protein_ids, peptide_id)
+    
+        # Parse peptidoform
+        peptidoform = self._parse_peptidoform(sequence, charge)
+    
+        # Get scores and metadata
+        score = peptide_hit.getScore()
+        rank = peptide_hit.getRank() + 1 if peptide_hit.getRank() is not None else None  # Convert to 1-based
+        qvalue = peptide_hit.getMetaValue("q-value") if peptide_hit.metaValueExists("q-value") else None
+        pep = peptide_hit.getMetaValue("PEP") if peptide_hit.metaValueExists("PEP") else None
+        precursor_mz = peptide_id.getMZ() if peptide_id.hasMZ() else None
+        retention_time = peptide_id.getRT() if peptide_id.hasRT() else None
+        is_decoy = self._is_decoy(peptide_hit)
+    
+        # Get protein accessions
+        protein_list = [evidence.getProteinAccession().decode() for evidence in peptide_hit.getPeptideEvidences()]
+    
+        # Get rescoring features and other metadata
+        rescoring_features = {}
+        metadata = {}
+    
+        # Process all meta values
+        keys = []
+        peptide_hit.getKeys(keys)
+        for key in keys:
+            key_str = key.decode()
+            value = peptide_hit.getMetaValue(key_str)
+            if self._is_float(value) and key_str in RESCORING_FEATURE_LIST:
+                rescoring_features[key_str] = float(value)
+            elif not self._is_float(value):
+                metadata[key_str] = value
+    
+        # Create and return PSM object
         return PSM(
             peptidoform=peptidoform,
-            spectrum_id=peptide_id.getMetaValue("spectrum_reference"),
-            run=self._get_run(protein_ids, peptide_id),
-            is_decoy=self._is_decoy(peptide_hit),
-            score=peptide_hit.getScore(),
-            precursor_mz=peptide_id.getMZ(),
-            retention_time=peptide_id.getRT(),
-            # NOTE: ion mobility will be supported by OpenMS in the future
-            protein_list=[
-                accession.decode() for accession in peptide_hit.extractProteinAccessionsSet()
-            ],
-            rank=peptide_hit.getRank() + 1,  # 0-based to 1-based
-            source="idXML",
-            # Storing proforma notation of peptidoform and UNIMOD peptide sequence for mapping back
-            # to original sequence in writer
-            provenance_data={str(peptidoform): peptide_hit.getSequence().toString()},
-            # Store metadata of PeptideIdentification and PeptideHit objects
-            metadata= {**peptide_id_metadata, **peptide_hit_metadata},
-            rescoring_features={
-                key: float(peptide_hit.getMetaValue(key)) for key in self.rescoring_features
-            },
+            spectrum_id=spectrum_id,
+            run=run,
+            score=score,
+            retention_time=retention_time,
+            precursor_mz=precursor_mz,
+            protein_list=protein_list,
+            rank=rank,
+            qvalue=qvalue,
+            pep=pep,
+            is_decoy=is_decoy,
+            rescoring_features=rescoring_features,
+            metadata=metadata,
+            provenance_data={"sequence": sequence},
         )
 
     @staticmethod
