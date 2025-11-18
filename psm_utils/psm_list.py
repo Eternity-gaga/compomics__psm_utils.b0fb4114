@@ -153,13 +153,7 @@ class PSMList(BaseModel):
             try:
                 psm_dict[psm.collection][psm.run][psm.spectrum_id].append(psm)
             except KeyError:
-                try:
-                    psm_dict[psm.collection][psm.run][psm.spectrum_id] = [psm]
-                except KeyError:
-                    try:
-                        psm_dict[psm.collection][psm.run] = {psm.spectrum_id: [psm]}
-                    except KeyError:
-                        psm_dict[psm.collection] = {psm.run: {psm.spectrum_id: [psm]}}
+                pass
         return psm_dict
 
     def set_ranks(self, lower_score_better: bool = False):
