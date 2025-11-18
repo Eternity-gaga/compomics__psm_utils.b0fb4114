@@ -143,7 +143,6 @@ class MzidReader(ReaderBase):
         self._source = self._infer_source()
 
     def __iter__(self):
-        """Iterate over file and return PSMs one-by-one."""
         with mzid.read(str(self.filename)) as reader:
             # Parse spectrum metadata
             self._get_toplevel_non_metadata_keys(reader[0].keys())
@@ -165,6 +164,7 @@ class MzidReader(ReaderBase):
                     yield self._get_peptide_spectrum_match(
                         spectrum_id, spectrum_title, run, rt, ion_mobility, entry
                     )
+        """Iterate over file and return PSMs one-by-one."""
 
     @staticmethod
     def _get_xml_namespace(root_tag):
