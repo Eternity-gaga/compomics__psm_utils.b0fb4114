@@ -291,7 +291,7 @@ class PeptideRecordWriter(WriterBase):
             "peptide": sequence,
             "modifications": modifications,
             "charge": charge,
-            "label": None if psm.is_decoy is None else -1 if psm.is_decoy else 1,
+            "label": None if psm.is_decoy is None else 1 if psm.is_decoy else -1,
             "observed_retention_time": psm.retention_time,
             "score": psm.score,
         }
