@@ -537,7 +537,7 @@ class Peptidoform:
             for i, (aa, site_mods) in enumerate(self.parsed_sequence):
                 if aa in rule_dict:
                     if site_mods:
-                        self.parsed_sequence[i] = (aa, site_mods + rule_dict[aa])
+                        self.parsed_sequence[i] = (aa, rule_dict[aa] + site_mods)
                     else:
                         self.parsed_sequence[i] = (aa, rule_dict[aa])
 
