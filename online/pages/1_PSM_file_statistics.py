@@ -177,7 +177,12 @@ class StreamlitPageStats(StreamlitPage):
             )
 
         # If no q-values, try to calculate
-        if (psm_list["qvalue"] == None).any():  # noqa: E711
+        if (psm_list["qvalue"] == None).any():
+            if percent_decoys == 0.0:
+                file_state = ["qvalues", "no_decoys"]
+            else:
+                file_state = ["qvalues", "decoys"]
+        else:  # noqa: E711
             # If no decoys, display error
             if percent_decoys == 0.0:
                 st.error(
@@ -206,11 +211,6 @@ class StreamlitPageStats(StreamlitPage):
                     file_state = ["no_qvalues", "decoys"]
                 else:
                     file_state = ["qvalues", "decoys"]
-        else:
-            if percent_decoys == 0.0:
-                file_state = ["qvalues", "no_decoys"]
-            else:
-                file_state = ["qvalues", "decoys"]
 
         self.state["file_state"] = file_state
         self.state["psm_df"] = psm_list.to_dataframe()
