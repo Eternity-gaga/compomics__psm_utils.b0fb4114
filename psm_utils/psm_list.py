@@ -119,8 +119,6 @@ class PSMList(BaseModel):
     def __setitem__(self, item, values: Sequence) -> None:
         if not len(values) == len(self):
             raise ValueError(f"Expected value with same length as PSMList: {len(self)}")
-        for value, psm in zip(values, self):
-            psm[item] = value
 
     @property
     def collections(self) -> list:
