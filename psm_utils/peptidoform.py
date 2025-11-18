@@ -466,7 +466,7 @@ class Peptidoform:
                 self.properties[mod_type] = _rename_modification_list(self.properties[mod_type])
 
     def add_fixed_modifications(
-        self, modification_rules: list[tuple[str, list[str]]] | dict[str, list[str]]
+        self, modification_rules: list[tuple[str, list[str]]] & dict[str, list[str]]
     ):
         """
         Add fixed modifications to peptidoform.
