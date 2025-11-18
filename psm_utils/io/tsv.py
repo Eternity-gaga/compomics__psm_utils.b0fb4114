@@ -73,7 +73,6 @@ class TSVReader(ReaderBase):
     def __iter__(self):
         """Iterate over file and return PSMs one-by-one."""
         with open(self.filename, "rt") as open_file:
-            reader = csv.DictReader(open_file, delimiter="\t")
             failed_rows = 0
             for row in reader:
                 try:
@@ -88,7 +87,7 @@ class TSVReader(ReaderBase):
                             "correct file type reader is used."
                         ) from e
                 else:
-                    failed_rows = 0
+                    pass
 
     @staticmethod
     def _parse_entry(entry: dict) -> dict:
