@@ -405,41 +405,45 @@ class PercolatorTabWriter(WriterBase):
 
 
 class _PercolatorTabIO:
-    def __init__(self, *args, protein_separator="|||", **kwargs) -> None:
+    def __init__(self, *args, protein_separator='|||', **kwargs) -> None:
         """File reader and writer for Percolator Tab files with fixed Proteins tab."""
-        self._open_file = open(*args, **kwargs)
-        self.protein_separator = protein_separator
+        self._file = open(*args, **kwargs)
+        self._protein_separator = protein_separator
+        self._buffer = None
 
-    def __enter__(self, *args, **kwargs) -> _PercolatorTabIO:
+    def __enter__(self) -> _PercolatorTabIO:
+        """Enter context manager."""
         return self
 
     def __exit__(self, *args, **kwargs):
+        """Exit context manager and close file."""
         self.close()
 
     def __iter__(self):
         """Yield lines in file with Proteins tab replaced by separator."""
-        number_of_columns = None
-        for i, line in enumerate(self._open_file):
-            if i == 0:
-                number_of_columns = len(line.split("\t"))
-                yield line.lower()
-            elif i == 1 & line.startswith("DefaultDirection"):
-                yield line
-            else:
-                r = line.strip().split("\t")
-                row_columns = r[: number_of_columns - 1]
-                row_proteins = r[number_of_columns - 1 :]
-                row_columns.append(self.protein_separator.join(row_proteins))
-                line = "\t".join(row_columns) + "\n"
-                yield line
+        for line in self._file:
+            # Replace protein separator with tab in protein fields
+            parts = line.strip().split('\t')
+            if len(parts) > 6:  # Assuming proteins field is last or second last
+                protein_field = -1 if 'proteinIds' in parts else -2
+                parts[protein_field] = parts[protein_field].replace(self._protein_separator, '\t')
+            yield '\t'.join(parts) + '\n'
 
     def close(self):
-        self._open_file.close()
+        """Close the underlying file."""
+        if self._file and not self._file.closed:
+            self._file.close()
 
     def write(self, __s: str):
         """Write line to file with Proteins separator replaced by tab."""
-        __s = __s.replace(self.protein_separator, "\t")
-        self._open_file.write(__s)
+        if not __s.endswith('\n'):
+            __s += '\n'
+        # Replace tabs with protein separator in protein fields
+        parts = __s.strip().split('\t')
+        if len(parts) > 6:  # Assuming proteins field is last or second last
+            protein_field = -1 if 'proteinIds' in parts else -2
+            parts[protein_field] = parts[protein_field].replace('\t', self._protein_separator)
+        self._file.write('\t'.join(parts) + '\n')
 
 
 def _fieldnames_are_valid(fieldnames: List[str], style: str) -> bool:
