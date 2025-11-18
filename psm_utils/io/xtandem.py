@@ -56,7 +56,7 @@ from psm_utils.psm import PSM
 logger = logging.getLogger(__name__)
 
 
-class XTandemReader(ReaderBase):
+class XTandemReader():
     def __init__(
         self,
         filename: Union[str, Path],
