@@ -508,7 +508,7 @@ def to_dataframe(psm_list: PSMList) -> pd.DataFrame:
     return pd.DataFrame([PeptideRecordWriter._psm_to_entry(psm) for psm in psm_list])
 
 
-class InvalidPeprecError(PSMUtilsIOException):
+class InvalidPeprecError(Exception):
     """Invalid Peptide Record file."""
 
 
