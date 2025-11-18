@@ -65,22 +65,52 @@ class ProteoScapeReader(ReaderBase):
         )
 
 
-def _parse_peptidoform(
-    stripped_peptide: str, ptms: np.ndarray, ptm_locations: np.ndarray, precursor_charge: int
-) -> str:
+def _parse_peptidoform(stripped_peptide: str, ptms: np.ndarray,
+    ptm_locations: np.ndarray, precursor_charge: int) ->str:
     """Parse peptide sequence and modifications to ProForma."""
-    peptidoform = list(stripped_peptide)
-    n_term = ""
-    c_term = ""
-    for ptm, ptm_location in zip(ptms, ptm_locations):
-        ptm = format_number_as_string(ptm)
-        if ptm_location == -1:
-            n_term = f"[{ptm}]-"
-        elif ptm_location == len(peptidoform):
-            c_term = f"-[{ptm}]"
+    # Create a dictionary to store modifications at each position
+    mod_dict = {}
+    for ptm, loc in zip(ptms, ptm_locations):
+        if loc not in mod_dict:
+            mod_dict[loc] = []
+        mod_dict[loc].append(ptm)
+    
+    # Build the ProForma string
+    proforma = []
+    for i, aa in enumerate(stripped_peptide, start=1):
+        if i in mod_dict:
+            # Add modifications for this position
+            mods = mod_dict[i]
+            if len(mods) == 1:
+                proforma.append(f"{aa}[{mods[0]}]")
+            else:
+                proforma.append(f"{aa}[{'|'.join(mods)}]")
         else:
-            peptidoform[ptm_location] = f"{peptidoform[ptm_location]}[{ptm}]"
-    return f"{n_term}{''.join(peptidoform)}{c_term}/{precursor_charge}"
+            proforma.append(aa)
+    
+    # Handle N-terminal modifications (position 0)
+    if 0 in mod_dict:
+        mods = mod_dict[0]
+        if len(mods) == 1:
+            proforma.insert(0, f"[{mods[0]}]-")
+        else:
+            proforma.insert(0, f"[{'|'.join(mods)}]-")
+    
+    # Handle C-terminal modifications (position len+1)
+    c_term_pos = len(stripped_peptide) + 1
+    if c_term_pos in mod_dict:
+        mods = mod_dict[c_term_pos]
+        if len(mods) == 1:
+            proforma.append(f"-[{mods[0]}]")
+        else:
+            proforma.append(f"-[{'|'.join(mods)}]")
+    
+    # Combine the sequence and add charge state
+    proforma_str = "".join(proforma)
+    if precursor_charge != 0:
+        proforma_str += f"/{precursor_charge}"
+    
+    return proforma_str
 
 
 def _parse_entry(entry: dict) -> PSM:
