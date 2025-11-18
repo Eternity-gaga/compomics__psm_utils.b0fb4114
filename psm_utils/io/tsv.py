@@ -91,43 +91,32 @@ class TSVReader(ReaderBase):
                     failed_rows = 0
 
     @staticmethod
-    def _parse_entry(entry: dict) -> dict:
+    def _parse_entry(entry: dict) ->dict:
         """Parse single TSV entry to :py:class:`~psm_utils.psm.PSM`."""
-        # Replace empty strings with None
-        entry = {k: v if v else None for k, v in entry.items()}
-
-        # Parse protein list
-        if "protein_list" in entry and entry["protein_list"]:
-            try:
-                entry["protein_list"] = ast.literal_eval(entry["protein_list"])
-            except ValueError as e:
-                raise PSMUtilsIOException(
-                    f"Could not parse protein list: `{entry['protein_list']}`"
-                ) from e
-
-        # Extract dict properties
-        parsed_entry = {}
+        parsed_entry = entry.copy()
+    
+        # Reconstruct provenance_data, metadata, and rescoring_features
         provenance_data = {}
         metadata = {}
         rescoring_features = {}
-        for k, v in entry.items():
-            if k.startswith("provenance:"):
-                provenance_data[k[11:]] = str(v)
-            elif k.startswith("meta:"):
-                metadata[k[5:]] = str(v)
-            elif k.startswith("rescoring:"):
-                rescoring_features[k[10:]] = str(v)
-            else:
-                parsed_entry[k] = v
-
-        parsed_entry.update(
-            {
-                "provenance_data": provenance_data,
-                "metadata": metadata,
-                "rescoring_features": rescoring_features,
-            }
-        )
-
+    
+        for key in list(parsed_entry.keys()):
+            if key.startswith("provenance:"):
+                provenance_data[key[11:]] = parsed_entry.pop(key)
+            elif key.startswith("meta:"):
+                metadata[key[5:]] = parsed_entry.pop(key)
+            elif key.startswith("rescoring:"):
+                rescoring_features[key[10:]] = parsed_entry.pop(key)
+    
+        # Add the reconstructed dictionaries to the entry
+        parsed_entry["provenance_data"] = provenance_data or None
+        parsed_entry["metadata"] = metadata or None
+        parsed_entry["rescoring_features"] = rescoring_features or None
+    
+        # Convert string representations of lists back to actual lists
+        if "protein_list" in parsed_entry and parsed_entry["protein_list"]:
+            parsed_entry["protein_list"] = ast.literal_eval(parsed_entry["protein_list"])
+    
         return parsed_entry
 
 
