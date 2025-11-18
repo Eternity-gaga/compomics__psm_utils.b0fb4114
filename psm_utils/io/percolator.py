@@ -33,15 +33,8 @@ set_csv_field_size_limit()
 
 
 class PercolatorTabReader(ReaderBase):
-    def __init__(
-        self,
-        filename: str | Path,
-        score_column=None,
-        retention_time_column=None,
-        mz_column=None,
-        *args,
-        **kwargs,
-    ) -> None:
+    def __init__(self, filename: (str | Path), score_column=None,
+        retention_time_column=None, mz_column=None, *args, **kwargs) ->None:
         """
         Reader for Percolator Tab PIN/POUT PSM file.
 
@@ -69,39 +62,19 @@ class PercolatorTabReader(ReaderBase):
         self.score_column = score_column
         self.rt_column = retention_time_column
         self.mz_column = mz_column
-
-        # Constant properties
+    
+        # Read header and determine charge columns
+        fieldnames = self._read_header(filename)
+        self.charge_column, self.charge_onehot_columns = self._infer_charge_columns(fieldnames)
+    
+        # Set non-feature columns (used to filter rescoring features)
+        self.non_feature_columns = {
+            "SpecId", "Label", "ScanNr", "Peptide", "Proteins", "proteinids",
+            "PSMId", "score", "q-value", "posterior_error_prob", "peptide",
+            "charge", "Charge"
+        }
         self._protein_separator = "|||"
-        self.non_feature_columns = [
-            "specid",
-            "psmid",
-            "label",
-            "scannr",
-            "peptide",
-            "proteins",
-            "q-value",
-            "posterior_error_prob",
-            "proteinids",
-        ]
-
-        # Properties derived from header
-        self.fieldnames = self._read_header(self.filename)
-        self.id_column = self.fieldnames[0]
-        self.charge_column, self.charge_onehot_columns = self._infer_charge_columns(
-            self.fieldnames
-        )
-
-        # Check if `score` in header if score_column was not defined (default in POUT)
-        if not score_column and "score" in self.fieldnames:
-            self.score_column = "score"
-
-        # Validate column names from parameters
-        for col in [self.score_column, self.rt_column, self.mz_column]:
-            if col and col.lower() not in self.fieldnames:
-                raise PercolatorIOException(
-                    f"Column `{col}` not found in header of Percolator Tab file "
-                    f"`{self.filename}`."
-                )
+        self.id_column = "SpecId" if "SpecId" in fieldnames else "PSMId"
 
     def __iter__(self) -> Iterable[PSM]:
         """Iterate over file and return PSMs one-by-one."""
