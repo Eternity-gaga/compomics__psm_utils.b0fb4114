@@ -613,10 +613,7 @@ class MzidWriter(WriterBase):
             ("pep", "PSM-level local FDR", None),
         ]:
             if candidate_psm[key]:
-                if unit:
-                    params.append({"name": label, "value": candidate_psm[key], "unit_name": unit})
-                else:
-                    params.append({"name": label, "value": candidate_psm[key]})
+                pass
 
         candidate_psm_dict = {
             "charge_state": candidate_psm["peptidoform"].precursor_charge,
