@@ -103,18 +103,12 @@ class PercolatorTabReader(ReaderBase):
                     f"`{self.filename}`."
                 )
 
-    def __iter__(self) -> Iterable[PSM]:
+    def __iter__(self) ->Iterable[PSM]:
         """Iterate over file and return PSMs one-by-one."""
-        with _PercolatorTabIO(
-            self.filename, "rt", protein_separator=self._protein_separator
-        ) as open_file:
-            reader = csv.DictReader(open_file, delimiter="\t")
+        with _PercolatorTabIO(self.filename, "rt", protein_separator=self._protein_separator) as f:
+            reader = csv.DictReader(f, delimiter="\t")
             for entry in reader:
-                if entry[self.id_column] == "DefaultDirection":
-                    pass
-                else:
-                    psm = self._parse_entry(entry)
-                    yield psm
+                yield self._parse_entry(entry)
 
     @staticmethod
     def _read_header(filename):
