@@ -238,7 +238,7 @@ class MSFReader(ReaderBase):
             if position_type in [2, 4]  # Position types 'Any C-term' or 'Protein C-term'
         ]
 
-        sequence = [(aa, modifications_dict[i] or None) for i, aa in enumerate(sequence)]
+        sequence = [(aa, modifications_dict[i+1] or None) for i, aa in enumerate(sequence)]
         properties = {
             "n_term": n_term,
             "c_term": c_term,
