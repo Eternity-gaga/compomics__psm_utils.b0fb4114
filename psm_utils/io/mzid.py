@@ -246,10 +246,6 @@ class MzidReader(ReaderBase):
         except KeyError:
             precursor_mz = None
 
-        # Override spectrum-level RT if present at PSM level
-        if self._rt_key:
-            rt = float(sii[self._rt_key])
-
         metadata = {col: str(sii[col]) for col in sii.keys() if col not in self._non_metadata_keys}
 
         # Prefer spectrum title (identical to titles in MGF), fall back to spectrumID
