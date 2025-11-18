@@ -198,8 +198,7 @@ class CustomDataProcessingNode(Base):
 
 
 class CustomDataProtein(Base):
-    __tablename__ = "CustomDataProteins"
-
+    __tablename__ = 'CustomDataProteins'
     FieldID = Column(Integer, primary_key=True, nullable=False)
     ProteinID = Column(Integer, primary_key=True, nullable=False, index=True)
     FieldValue = Column(String)
@@ -233,8 +232,7 @@ class Enzyme(Base):
 
 
 class EnzymesCleavageSpecificity(Base):
-    __tablename__ = "EnzymesCleavageSpecificities"
-
+    __tablename__ = 'EnzymesCleavageSpecificities'
     EnzymeID = Column(Integer, primary_key=True, nullable=False)
     Specificity = Column(Integer, primary_key=True, nullable=False)
 

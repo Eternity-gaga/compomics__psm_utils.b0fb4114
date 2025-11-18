@@ -5,7 +5,7 @@ from _base import StreamlitPage
 
 class StreamlitPageHome(StreamlitPage):
     def _main_page(self):
-        pass
+        raise NotImplementedError("This page is not implemented")
 
 
 if __name__ == "__main__":
