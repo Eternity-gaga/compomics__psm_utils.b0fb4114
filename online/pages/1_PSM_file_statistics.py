@@ -141,10 +141,6 @@ class StreamlitPageStats(StreamlitPage):
                     )
                 # Write file to disk for psm_utils; then read
                 with NamedTemporaryFile(mode="wb", delete=False) as tmp_file:
-                    if self.state["input_file"].name.lower().endswith(".gz"):
-                        tmp_file.write(gzip.decompress(self.state["input_file"].getvalue()))
-                    else:
-                        tmp_file.write(self.state["input_file"].getvalue())
                     tmp_file.flush()
                     tmp_file.close()
                     psm_list = read_file(
