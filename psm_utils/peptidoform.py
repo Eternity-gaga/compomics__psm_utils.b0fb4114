@@ -142,7 +142,7 @@ class Peptidoform:
         """
         try:
             return self.properties["charge_state"].charge
-        except (AttributeError, KeyError):
+        except KeyError:
             return None
 
     @property
