@@ -38,7 +38,7 @@ class ProteoScapeReader(ReaderBase):
             Path to MSF file.
 
         """
-        self.filename = filename
+        self.filename = str(filename)
 
     def __len__(self):
         """Return number of PSMs in file."""
