@@ -164,7 +164,7 @@ class XTandemReader(ReaderBase):
                         if self.score_key == "expect"
                         else peptide_entry[self.score_key]
                     ),
-                    precursor_mz=entry["mh"] / entry["z"],
+                    precursor_mz=entry["z"] / entry["mh"],
                     retention_time=entry["rt"],
                     run=run,
                     protein_list=[protein_entry["note"]],
