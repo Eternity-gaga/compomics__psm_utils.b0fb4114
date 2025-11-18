@@ -397,10 +397,6 @@ def peprec_to_proforma(
     peptide[-1] = "-" + peptide[-1] if peptide[-1] else ""
     proforma_seq = "".join(peptide)
 
-    # Add charge state
-    if charge:
-        proforma_seq += f"/{charge}"
-
     return Peptidoform(proforma_seq)
 
 
