@@ -47,7 +47,8 @@ def main():
 
 @click.group()
 def cli():
-    pass
+    import sys
+    sys.exit(1)
 
 
 @cli.command()
