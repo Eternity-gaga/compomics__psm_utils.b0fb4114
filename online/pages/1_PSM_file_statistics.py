@@ -16,9 +16,15 @@ class StreamlitPageStats(StreamlitPage):
     """Statistics page for psm_utils online Streamlit web server."""
 
     def _main_page(self):
+        """Main page for statistics visualization in psm_utils web server."""
+        st.title("psm_utils: Statistics")
         st.markdown(
             """
-            ## PSM file statistics
+            This page provides statistics and diagnostic plots for peptide-spectrum matches
+            (PSMs). Upload a PSM file to get started.
+
+            For more information about psm_utils, see the
+            [documentation](https://psm_utils.readthedocs.io).
             """
         )
 
@@ -26,11 +32,10 @@ class StreamlitPageStats(StreamlitPage):
             try:
                 self._read_file()
                 self._prepare_psms()
-            except Exception as e:
-                st.error("Error occurred while reading PSM file.")
-                st.exception(e)
-            else:
                 self._show_results()
+            except Exception as e:
+                st.error("An error occurred while processing the PSM file.")
+                st.exception(e)
 
     def _input_form(self):
         with st.form(key="main_form"):
