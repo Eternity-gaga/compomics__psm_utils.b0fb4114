@@ -283,7 +283,20 @@ class MzidReader(ReaderBase):
         return psm
 
     def _get_non_metadata_keys(self, keys: list):
-        """Gather all the keys at PSM-level that should not be written to metadata."""
+
+        # Get the q-value key and add to default keys
+        self._qvalue_key = self._infer_qvalue_name(keys)
+        if self._score_key:
+            default_keys.append(self._score_key)
+        else:
+            logger.warning(
+                "No known score metric found in mzIdentML file. Scores will be set to None."
+            )
+
+        # Get the PEP key and add to default keys
+        self._pep_key = self._infer_pep_name(keys)
+        if self._pep_key:
+            default_keys.append(self._pep_key)
         # All keys required to create PSM object
         default_keys = [
             "chargeState",
@@ -293,25 +306,12 @@ class MzidReader(ReaderBase):
             "PeptideEvidenceRef",
             "Modification",
         ]
-        # Get the score key and add to default keys
-        if not self._score_key:
-            self._score_key = self._infer_score_name(keys)
-        if self._score_key:
-            default_keys.append(self._score_key)
-        else:
-            logger.warning(
-                "No known score metric found in mzIdentML file. Scores will be set to None."
-            )
-
-        # Get the q-value key and add to default keys
-        self._qvalue_key = self._infer_qvalue_name(keys)
         if self._qvalue_key:
             default_keys.append(self._qvalue_key)
 
-        # Get the PEP key and add to default keys
-        self._pep_key = self._infer_pep_name(keys)
-        if self._pep_key:
-            default_keys.append(self._pep_key)
+        # Keys that are not necessary for metadata
+        self._non_metadata_keys.extend(default_keys)
+        """Gather all the keys at PSM-level that should not be written to metadata."""
 
         # Get retention time key
         for rt_key in ["retention time", "scan start time"]:
@@ -319,9 +319,9 @@ class MzidReader(ReaderBase):
                 self._rt_key = rt_key
                 default_keys.append(rt_key)
                 break
-
-        # Keys that are not necessary for metadata
-        self._non_metadata_keys.extend(default_keys)
+        # Get the score key and add to default keys
+        if not self._score_key:
+            self._score_key = self._infer_score_name(keys)
 
     def _get_toplevel_non_metadata_keys(self, keys: list):
         """Gather all keys at spectrum-level that should not be written to metadata."""
