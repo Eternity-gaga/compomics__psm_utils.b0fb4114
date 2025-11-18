@@ -123,9 +123,7 @@ class SageParquetReader(_SageReaderBase):
     def __iter__(self) -> Iterable[PSM]:
         """Iterate over file and return PSMs one-by-one."""
         with pq.ParquetFile(self.filename) as pq_file:
-            for batch in pq_file.iter_batches():
-                for row in batch.to_pylist():
-                    yield self._get_peptide_spectrum_match(row)
+            pass
 
 
 RESCORING_FEATURES = [
