@@ -99,11 +99,10 @@ class ParquetWriter(WriterBase):
 
     def _flush(self):
         """Write the cached PSMs to the Parquet file."""
-        if not self._psm_cache:
-            return
-        table = pa.Table.from_pylist(self._psm_cache, schema=SCHEMA)
-        self._writer.write_table(table)
-        self._psm_cache = []
+        if self._psm_cache:
+            table = pa.Table.from_pylist(self._psm_cache, schema=SCHEMA)
+            self._writer.write_table(table)
+            self._psm_cache = []
 
 
 SCHEMA = pa.schema(
