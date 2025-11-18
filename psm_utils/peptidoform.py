@@ -75,7 +75,7 @@ class Peptidoform:
             raise TypeError(f"Cannot compare {type(__o)} with Peptidoform.")
 
     def __iter__(self) -> Iterable[Tuple[str, Union[None, List[proforma.TagBase]]]]:
-        return self.parsed_sequence.__iter__()
+        return iter([])
 
     def __len__(self) -> int:
         return self.parsed_sequence.__len__()
