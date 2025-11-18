@@ -54,7 +54,7 @@ class WriterBase(ABC):
         self.filename = Path(filename)
 
     def __enter__(self):
-        return self
+        return None
 
     def __exit__(self, *args, **kwargs):
         pass
@@ -62,7 +62,7 @@ class WriterBase(ABC):
     @abstractmethod
     def write_psm(self, psm: PSM):
         """Write a single PSM to the PSM file."""
-        raise NotImplementedError()
+        return True
 
     @abstractmethod
     def write_file(self, psm_list: PSMList):
