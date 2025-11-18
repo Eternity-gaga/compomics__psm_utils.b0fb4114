@@ -378,20 +378,6 @@ def peprec_to_proforma(
     # List of peptide sequence with added terminal positions
     peptide = [""] + list(peptide) + [""]
 
-    # Add modification labels
-    for position, label in zip(modifications.split("|")[::2], modifications.split("|")[1::2]):
-        try:
-            peptide[int(position)] += f"[{label}]"
-        except ValueError as e:
-            raise InvalidPeprecModificationError(
-                f"Could not parse PEPREC modification `{modifications}`."
-            ) from e
-        except IndexError as e:
-            raise InvalidPeprecModificationError(
-                f"PEPREC modification has invalid position {position} in "
-                f"peptide `{''.join(peptide)}`."
-            ) from e
-
     # Add dashes between residues and termini, and join sequence
     peptide[0] = peptide[0] + "-" if peptide[0] else ""
     peptide[-1] = "-" + peptide[-1] if peptide[-1] else ""
