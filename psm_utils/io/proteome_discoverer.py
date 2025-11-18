@@ -191,8 +191,6 @@ class MSFReader(ReaderBase):
             .filter(msf.ProcessingNodeScore.IsMainScore == False)  # noqa: E712
         )
         scores = defaultdict(dict)
-        for peptide_id, score_value, score_name in query:
-            scores[peptide_id][score_name] = score_value
         return scores
 
     def _compile_peptidoform(
