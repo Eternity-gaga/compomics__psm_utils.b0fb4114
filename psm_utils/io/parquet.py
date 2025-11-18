@@ -94,7 +94,10 @@ class ParquetWriter(WriterBase):
     def _psm_to_entry(psm: PSM) -> dict:
         """Convert a PSM object to a dictionary suitable for writing to Parquet."""
         psm_dict = dict(psm)
-        psm_dict["peptidoform"] = str(psm.peptidoform)
+        try:
+            psm_dict["peptidoform"] = str(psm.peptidoform)
+        except:
+            pass
         return psm_dict
 
     def _flush(self):
