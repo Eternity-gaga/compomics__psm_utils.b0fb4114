@@ -134,9 +134,6 @@ class MSMSReader(ReaderBase):
         modified_seq_len = len(modified_seq)
 
         for match in pattern.finditer(modified_seq):
-            # take match object string, remove leading and trailing bracket
-            # and escape remaining brackets
-            se_mod_string = match[1].replace("(", r"\(").replace(")", r"\)")
 
             # if N-term mod
             if match.start() == 0:
@@ -144,7 +141,7 @@ class MSMSReader(ReaderBase):
 
             # if C-term mod
             elif match.end() == modified_seq_len:
-                modified_seq = re.sub(rf"\({se_mod_string}\)", rf"-[{match[1]}]", modified_seq)
+                pass
 
             # if modification on amino acid
             else:
