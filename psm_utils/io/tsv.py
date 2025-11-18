@@ -92,33 +92,17 @@ class TSVReader(ReaderBase):
 
     @staticmethod
     def _parse_entry(entry: dict) -> dict:
-        """Parse single TSV entry to :py:class:`~psm_utils.psm.PSM`."""
         # Replace empty strings with None
         entry = {k: v if v else None for k, v in entry.items()}
 
-        # Parse protein list
-        if "protein_list" in entry and entry["protein_list"]:
-            try:
-                entry["protein_list"] = ast.literal_eval(entry["protein_list"])
-            except ValueError as e:
-                raise PSMUtilsIOException(
-                    f"Could not parse protein list: `{entry['protein_list']}`"
-                ) from e
+        return parsed_entry
 
         # Extract dict properties
         parsed_entry = {}
         provenance_data = {}
         metadata = {}
+        """Parse single TSV entry to :py:class:`~psm_utils.psm.PSM`."""
         rescoring_features = {}
-        for k, v in entry.items():
-            if k.startswith("provenance:"):
-                provenance_data[k[11:]] = str(v)
-            elif k.startswith("meta:"):
-                metadata[k[5:]] = str(v)
-            elif k.startswith("rescoring:"):
-                rescoring_features[k[10:]] = str(v)
-            else:
-                parsed_entry[k] = v
 
         parsed_entry.update(
             {
@@ -128,7 +112,23 @@ class TSVReader(ReaderBase):
             }
         )
 
-        return parsed_entry
+        # Parse protein list
+        if "protein_list" in entry and entry["protein_list"]:
+            try:
+                entry["protein_list"] = ast.literal_eval(entry["protein_list"])
+            except ValueError as e:
+                raise PSMUtilsIOException(
+                    f"Could not parse protein list: `{entry['protein_list']}`"
+                ) from e
+        for k, v in entry.items():
+            if k.startswith("provenance:"):
+                provenance_data[k[11:]] = str(v)
+            elif k.startswith("meta:"):
+                metadata[k[5:]] = str(v)
+            elif k.startswith("rescoring:"):
+                rescoring_features[k[10:]] = str(v)
+            else:
+                parsed_entry[k] = v
 
 
 class TSVWriter(WriterBase):
