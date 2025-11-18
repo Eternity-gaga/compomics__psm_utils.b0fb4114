@@ -103,25 +103,6 @@ class MSMSReader(ReaderBase):
 
     def _get_peptide_spectrum_match(self, psm_dict: dict[str, str | float]) -> PSM:
         """Return a PSM object from MaxQuant msms.txt PSM file."""
-
-        psm = PSM(
-            peptidoform=self._parse_peptidoform(psm_dict["Modified sequence"], psm_dict["Charge"]),
-            spectrum_id=psm_dict["Scan number"],
-            run=psm_dict["Raw file"],
-            is_decoy=psm_dict["Reverse"] == "+",
-            score=float(psm_dict["Score"]),
-            precursor_mz=float(psm_dict["m/z"]),
-            retention_time=float(psm_dict["Retention time"]),
-            protein_list=psm_dict["Proteins"].split(";") if psm_dict["Proteins"] else None,
-            pep=psm_dict["PEP"],
-            source="msms",
-            provenance_data=({"msms_filename": str(self.filename)}),
-            metadata={
-                col: str(psm_dict[col])
-                for col in psm_dict.keys()
-                if col not in MSMS_REQUIRED_COLUMNS
-            },
-        )
         return psm
 
     @staticmethod
