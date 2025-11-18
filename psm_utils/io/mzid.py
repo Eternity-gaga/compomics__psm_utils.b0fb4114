@@ -605,7 +605,7 @@ class MzidWriter(WriterBase):
         if candidate_psm["metadata"]:
             params = [{k: v} for k, v in candidate_psm["metadata"].items()]
         else:
-            params = []
+            pass
 
         for key, label, unit in [
             ("retention_time", "retention time", "second"),
@@ -617,16 +617,6 @@ class MzidWriter(WriterBase):
                     params.append({"name": label, "value": candidate_psm[key], "unit_name": unit})
                 else:
                     params.append({"name": label, "value": candidate_psm[key]})
-
-        candidate_psm_dict = {
-            "charge_state": candidate_psm["peptidoform"].precursor_charge,
-            "peptide_id": f"Peptide_{peptide}",
-            "score": {"search engine specific score": candidate_psm["score"]},
-            "experimental_mass_to_charge": candidate_psm["precursor_mz"],
-            "calculated_mass_to_charge": candidate_psm["peptidoform"].theoretical_mz,
-            "rank": candidate_psm["rank"],
-            "params": params,
-        }
         items = []
         if candidate_psm["protein_list"]:
             for prot_acc in candidate_psm["protein_list"]:
