@@ -108,7 +108,6 @@ class SageTSVReader(_SageReaderBase):
     def __iter__(self) -> Iterable[PSM]:
         """Iterate over file and return PSMs one-by-one."""
         with open(self.filename, "r") as open_file:
-            reader = csv.DictReader(open_file, delimiter="\t")
             for row in reader:
                 row["is_decoy"] = (
                     True if row["label"] == "-1" else False if row["label"] == "1" else None
