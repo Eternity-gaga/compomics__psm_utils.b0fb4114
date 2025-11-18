@@ -83,31 +83,28 @@ class IonbotReader(ReaderBase):
         """Read full PSM file into a PSMList object."""
         return PSMList(psm_list=[psm for psm in self])
 
-    def _get_peptide_spectrum_match(self, psm_dict: Dict[str, str | float]) -> PSM:
+    def _get_peptide_spectrum_match(self, psm_dict: Dict[str, str | float]) ->PSM:
+        """TODO: Implement this function"""
+        peptidoform = self._parse_peptidoform(
+            psm_dict["database_peptide"],
+            psm_dict["modifications"],
+            psm_dict["charge"],
+        )
+    
         return PSM(
-            peptidoform=self._parse_peptidoform(
-                psm_dict["matched_peptide"],
-                psm_dict["modifications"],
-                psm_dict["charge"],
-            ),
+            peptidoform=peptidoform,
             spectrum_id=psm_dict["spectrum_title"],
             run=psm_dict["spectrum_file"],
-            is_decoy=(
-                True
-                if psm_dict["database"] == "D"
-                else False if psm_dict["database"] == "T" else None
-            ),
+            is_decoy=psm_dict["database"] == "decoy",
             score=float(psm_dict["psm_score"]),
-            precursor_mz=float(psm_dict["m/z"]),
+            precursor_mz=None,  # Not available in ionbot file
             retention_time=float(psm_dict["observed_retention_time"]),
-            protein_list=psm_dict["proteins"].split("||"),
+            protein_list=psm_dict["proteins"].split(";"),
             source="ionbot",
             qvalue=float(psm_dict["q-value"]),
             pep=float(psm_dict["PEP"]),
-            provenance_data=({"ionbot_filename": str(self.filename)}),
-            metadata={
-                col: str(psm_dict[col]) for col in psm_dict.keys() if col not in REQUIRED_COLUMNS
-            },
+            provenance_data={"database": psm_dict["database"]},
+            metadata={},  # No additional metadata available
         )
 
     @staticmethod
