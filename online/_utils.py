@@ -36,8 +36,15 @@ class ECDF:
         self.n = self.x.shape[0]
 
     def __call__(self, time):
-        tind = np.searchsorted(self.x, time, side="right") - 1
-        return self.y[tind]
+        """TODO: Implement this function"""
+        # Find the index where time would be inserted to maintain order
+        idx = np.searchsorted(self.x, time, side='right') - 1
+        # Handle edge cases (time < min x or time > max x)
+        if idx < 0:
+            return 0.0
+        elif idx >= len(self.y) - 1:
+            return 1.0
+        return self.y[idx]
 
 
 def score_histogram(psm_df):
