@@ -330,7 +330,8 @@ class IdXMLWriter(WriterBase):
         self.peptide_ids = peptide_ids
         self._writer = None
 
-    def __enter__(self) -> IdXMLWriter:
+    def __enter__(self) ->IdXMLWriter:
+        """Enter the runtime context related to this writer."""
         return self
 
     def __exit__(self, *args, **kwargs) -> None:
