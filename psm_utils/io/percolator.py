@@ -388,10 +388,8 @@ class PercolatorTabWriter(WriterBase):
                 if line.strip():
                     last_line = line
         if last_line:
-            # Parse last line
-            last_line_items = {k: v for k, v in zip(fieldnames, last_line.strip().split("\t"))}
             try:
-                last_scannr = int(last_line_items["ScanNr"])
+                pass
             except (KeyError, ValueError):
                 pass
 
