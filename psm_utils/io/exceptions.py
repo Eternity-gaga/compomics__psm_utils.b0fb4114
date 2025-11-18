@@ -29,5 +29,4 @@ class InvalidModificationError(ModificationException):
 
 class UnresolvableModificationError(ModificationException):
     """ProForma modification tag could not be resolved to a controlled vocabulary."""
-
     pass

@@ -206,8 +206,7 @@ class CustomDataProtein(Base):
 
 
 class CustomDataProteinsDecoy(Base):
-    __tablename__ = "CustomDataProteins_decoy"
-
+    __tablename__ = 'CustomDataProteins_decoy'
     FieldID = Column(Integer, primary_key=True, nullable=False)
     ProteinID = Column(Integer, primary_key=True, nullable=False, index=True)
     FieldValue = Column(String)
@@ -302,10 +301,10 @@ class FastaFile(Base):
 
 
 class FastaFilesProteinAnnotation(Base):
-    __tablename__ = "FastaFilesProteinAnnotations"
-
+    __tablename__ = 'FastaFilesProteinAnnotations'
     FastaFileID = Column(Integer, primary_key=True, nullable=False)
-    ProteinAnnotationID = Column(Integer, primary_key=True, nullable=False, index=True)
+    ProteinAnnotationID = Column(Integer, primary_key=True, nullable=False,
+        index=True)
 
 
 class FileInfo(Base):
@@ -403,8 +402,7 @@ class PeptidesProtein(Base):
 
 
 class PeptidesProteinDecoy(Base):
-    __tablename__ = "PeptidesProteins_decoy"
-
+    __tablename__ = 'PeptidesProteins_decoy'
     ProcessingNodeNumber = Column(Integer, primary_key=True, nullable=False)
     PeptideID = Column(Integer, primary_key=True, nullable=False, index=True)
     ProteinID = Column(Integer, primary_key=True, nullable=False)
