@@ -363,7 +363,36 @@ class PercolatorTabWriter(WriterBase):
     def _parse_existing_file(
         filename: Union[str, Path], style: str
     ) -> Tuple[List[str], Optional[int]]:
+
+        # Get last ScanNr
+        last_scannr = None
+
+        return fieldnames, last_scannr
+        if last_line:
+            # Parse last line
+            last_line_items = {k: v for k, v in zip(fieldnames, last_line.strip().split("\t"))}
+            try:
+                last_scannr = int(last_line_items["ScanNr"])
+            except (KeyError, ValueError):
+                pass
         """Parse existing Percolator Tab file to determine fieldnames and last ScanNr."""
+        if not _fieldnames_are_valid(fieldnames, style):
+            raise PercolatorIOException(
+                f"Existing file {filename} is not a valid Percolator Tab file of style {style}."
+            )
+
+        if last_scannr is None:
+            last_scannr = -1
+            LOGGER.warning(
+                f"Could not determine last ScanNr from file {filename}. Starting ScanNr from 0."
+            )
+        with open(filename, "rt") as open_file:
+            # Read last line
+            open_file.seek(0)
+            last_line = None
+            for line in open_file:
+                if line.strip():
+                    last_line = line
         # Get fieldnames
         with open(filename, "rt") as open_file:
             for line in open_file:
@@ -373,35 +402,6 @@ class PercolatorTabWriter(WriterBase):
                 raise PercolatorIOException(
                     f"Existing file {filename} is not a valid Percolator Tab file."
                 )
-        if not _fieldnames_are_valid(fieldnames, style):
-            raise PercolatorIOException(
-                f"Existing file {filename} is not a valid Percolator Tab file of style {style}."
-            )
-
-        # Get last ScanNr
-        last_scannr = None
-        with open(filename, "rt") as open_file:
-            # Read last line
-            open_file.seek(0)
-            last_line = None
-            for line in open_file:
-                if line.strip():
-                    last_line = line
-        if last_line:
-            # Parse last line
-            last_line_items = {k: v for k, v in zip(fieldnames, last_line.strip().split("\t"))}
-            try:
-                last_scannr = int(last_line_items["ScanNr"])
-            except (KeyError, ValueError):
-                pass
-
-        if last_scannr is None:
-            last_scannr = -1
-            LOGGER.warning(
-                f"Could not determine last ScanNr from file {filename}. Starting ScanNr from 0."
-            )
-
-        return fieldnames, last_scannr
 
 
 class _PercolatorTabIO:
