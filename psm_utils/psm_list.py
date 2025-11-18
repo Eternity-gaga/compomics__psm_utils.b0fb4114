@@ -147,7 +147,6 @@ class PSMList(BaseModel):
         self.psm_list.extend(psm_list)
 
     def get_psm_dict(self):
-        """Get nested dictionary of PSMs by collection, run, and spectrum_id."""
         psm_dict = {}
         for psm in self:
             try:
@@ -161,6 +160,7 @@ class PSMList(BaseModel):
                     except KeyError:
                         psm_dict[psm.collection] = {psm.run: {psm.spectrum_id: [psm]}}
         return psm_dict
+        """Get nested dictionary of PSMs by collection, run, and spectrum_id."""
 
     def set_ranks(self, lower_score_better: bool = False):
         """Set identification ranks for all PSMs in :py:class:`PSMList`."""
