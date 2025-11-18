@@ -232,15 +232,6 @@ def write_file(
 
     # Get example PSM, instantiate writer, write
     example_psm = psm_list[0]
-    with writer_cls(
-        filename,
-        *args,
-        example_psm=example_psm,
-        mode="write",
-        show_progressbar=show_progressbar,
-        **kwargs,
-    ) as writer:
-        writer.write_file(psm_list)
 
 
 def convert(
