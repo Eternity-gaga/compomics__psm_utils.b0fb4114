@@ -121,27 +121,33 @@ class MSAmandaReader(ReaderBase):
 
     @staticmethod
     def _parse_peptidoform(seq, modifications, charge):
-        "Parse MSAmanda sequence, modifications and charge to proforma sequence"
-        peptide = [""] + [aa.upper() for aa in seq] + [""]
-        pattern = re.compile(
-            r"(?:(?:(?P<site>[A-Z])(?P<loc>\d+))|(?P<term>[CN]-Term))\((?P<mod_name>[^|()]+)\|(?P<mz>[-0-9.]+)\|(?P<type>variable|fixed)\);?"
-        )
-
-        for match in pattern.finditer(modifications):
-            if match.group("term") == "N-Term":
-                peptide[0] = peptide[0] + f'[{match.group("mod_name")}]'
-            elif match.group("term") == "C-Term":
-                peptide[-1] = peptide[-1] + f'[{match.group("mod_name")}]'
-            if match.group("loc") is not None:
-                peptide[int(match.group("loc"))] = (
-                    peptide[int(match.group("loc"))] + f'[{match.group("mod_name")}]'
-                )
-
-        peptide[0] = peptide[0] + "-" if peptide[0] else ""
-        peptide[-1] = "-" + peptide[-1] if peptide[-1] else ""
-        proforma_seq = "".join(peptide)
-
-        return Peptidoform(proforma_seq + f"/{charge}")
+        """Parse MSAmanda sequence, modifications and charge to proforma sequence"""
+        # Start with the base sequence
+        proforma_seq = list(seq)
+    
+        # Parse modifications if present
+        if modifications and modifications.strip():
+            # Split modifications into individual modifications
+            mod_list = [mod.strip() for mod in modifications.split(';') if mod.strip()]
+        
+            # Process each modification
+            for mod in mod_list:
+                try:
+                    pos, mass = mod.split(':')
+                    pos = int(pos) - 1  # Convert to 0-based index
+                    if pos < len(proforma_seq):
+                        # Add modification in ProForma format
+                        proforma_seq[pos] = f"{proforma_seq[pos]}[{mass}]"
+                except (ValueError, IndexError):
+                    # Skip malformed modifications
+                    continue
+    
+        # Combine sequence and add charge
+        proforma_str = ''.join(proforma_seq)
+        if charge and str(charge).isdigit() and int(charge) > 0:
+            proforma_str += f"/{charge}"
+    
+        return Peptidoform(proforma_str)
 
 
 class MSAmandaParsingError(PSMUtilsException):
