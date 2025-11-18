@@ -432,11 +432,15 @@ def proforma_to_peprec(peptidoform: Peptidoform) -> tuple(str, str, Optional[int
 
     def _mod_to_ms2pip(mod_list: list, location: int):
         """Proforma modification site (list) to MS²PIP modification."""
-        if len(mod_list) > 1:
-            raise InvalidPeprecModificationError(
-                "Multiple modifications per site not supported in Peptide Record format."
-            )
-        return "|".join([str(location), str(mod_list[0].value)])
+        mod_names = []
+        for mod in mod_list:
+            # Extract modification name from ProForma format (removing brackets if present)
+            if mod.startswith("[") and mod.endswith("]"):
+                mod_names.append(mod[1:-1])
+            else:
+                mod_names.append(mod)
+        # Join all modifications at this location with pipes
+        return f"{location}|{'|'.join(mod_names)}"
 
     ms2pip_mods = []
     if peptidoform.properties["n_term"]:
