@@ -273,7 +273,7 @@ class PeptideRecordWriter(WriterBase):
                 self._open_file,
                 fieldnames=_PeptideRecord.required_columns + _PeptideRecord.optional_columns,
                 extrasaction="ignore",
-                delimiter=" ",
+                delimiter="\t",
             )
             self._writer.writeheader()
         return self
