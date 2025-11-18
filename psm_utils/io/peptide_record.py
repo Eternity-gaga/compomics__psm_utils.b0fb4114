@@ -253,9 +253,8 @@ class PeptideRecordWriter(WriterBase):
             Path to PSM file
 
         """
-        super().__init__(filename, *args, **kwargs)
-        self._open_file = None
-        self._writer = None
+        """TODO: Implement this function"""
+        pass
 
     def __enter__(self) -> PeptideRecordWriter:
         if Path(self.filename).is_file():
