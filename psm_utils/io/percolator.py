@@ -419,19 +419,6 @@ class _PercolatorTabIO:
     def __iter__(self):
         """Yield lines in file with Proteins tab replaced by separator."""
         number_of_columns = None
-        for i, line in enumerate(self._open_file):
-            if i == 0:
-                number_of_columns = len(line.split("\t"))
-                yield line.lower()
-            elif i == 1 & line.startswith("DefaultDirection"):
-                yield line
-            else:
-                r = line.strip().split("\t")
-                row_columns = r[: number_of_columns - 1]
-                row_proteins = r[number_of_columns - 1 :]
-                row_columns.append(self.protein_separator.join(row_proteins))
-                line = "\t".join(row_columns) + "\n"
-                yield line
 
     def close(self):
         self._open_file.close()
