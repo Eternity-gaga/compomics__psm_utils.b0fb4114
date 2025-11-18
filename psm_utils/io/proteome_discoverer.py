@@ -232,11 +232,6 @@ class MSFReader(ReaderBase):
             for position_type, unimod_id in terminal_modifications
             if position_type in [1, 3]  # Position types 'Any N-term' or 'Protein N-term'
         ]
-        c_term = [
-            proforma.process_tag_tokens(f"U:{unimod_id}")
-            for position_type, unimod_id in terminal_modifications
-            if position_type in [2, 4]  # Position types 'Any C-term' or 'Protein C-term'
-        ]
 
         sequence = [(aa, modifications_dict[i] or None) for i, aa in enumerate(sequence)]
         properties = {
