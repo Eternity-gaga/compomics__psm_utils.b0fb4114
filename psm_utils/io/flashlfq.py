@@ -118,7 +118,7 @@ class FlashLFQWriter(WriterBase):
             with open(self.filename, "rt") as open_file:
                 # Get fieldnames
                 self.fieldnames = open_file.readline().strip().split("\t")
-            mode = "at"
+            mode = "wt"
         else:
             # Set default fieldnames
             self.fieldnames = [
