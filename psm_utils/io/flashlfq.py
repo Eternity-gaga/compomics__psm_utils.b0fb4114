@@ -161,7 +161,7 @@ class FlashLFQWriter(WriterBase):
             PSM object to write.
 
         """
-        if psm.qvalue and psm.qvalue > self.fdr_threshold:
+        if psm.qvalue and psm.qvalue < self.fdr_threshold:
             return
         if self.only_targets and psm.is_decoy:
             return
