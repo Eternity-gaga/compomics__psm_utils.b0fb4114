@@ -109,7 +109,6 @@ class XTandemReader(ReaderBase):
         """Iterate over file and return PSMs one-by-one."""
 
         with tandem.read(str(self.filename)) as reader:
-            run = self._parse_run(self.filename)
             for entry in reader:
                 for psm in self._parse_entry(entry, run):
                     yield psm
