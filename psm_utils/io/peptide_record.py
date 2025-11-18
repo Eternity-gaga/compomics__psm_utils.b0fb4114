@@ -429,32 +429,57 @@ def proforma_to_peprec(peptidoform: Peptidoform) -> tuple(str, str, Optional[int
     Peptide Record.
 
     """
-
-    def _mod_to_ms2pip(mod_list: list, location: int):
-        """Proforma modification site (list) to MS²PIP modification."""
-        if len(mod_list) > 1:
-            raise InvalidPeprecModificationError(
-                "Multiple modifications per site not supported in Peptide Record format."
-            )
-        return "|".join([str(location), str(mod_list[0].value)])
-
-    ms2pip_mods = []
-    if peptidoform.properties["n_term"]:
-        ms2pip_mods.append(_mod_to_ms2pip(peptidoform.properties["n_term"], 0))
-    for i, (aa, mod) in enumerate(peptidoform.parsed_sequence):
-        if mod:
-            ms2pip_mods.append(_mod_to_ms2pip(mod, i + 1))
-    if peptidoform.properties["c_term"]:
-        ms2pip_mods.append(_mod_to_ms2pip(peptidoform.properties["c_term"], -1))
-
-    peptide = peptidoform.sequence
-    modifications = "|".join(ms2pip_mods) if ms2pip_mods else "-"
-    if peptidoform.properties["charge_state"]:
-        charge = peptidoform.properties["charge_state"].charge
+    proforma_str = str(peptidoform)
+    
+    # Extract charge if present
+    charge = None
+    if "/" in proforma_str:
+        proforma_str, charge_str = proforma_str.rsplit("/", 1)
+        try:
+            charge = int(charge_str)
+        except ValueError:
+            pass
+    
+    # Initialize variables
+    peptide = []
+    modifications = []
+    
+    # Process N-terminal modifications
+    if proforma_str.startswith("["):
+        mod_end = proforma_str.find("]")
+        modifications.append(f"0|{proforma_str[1:mod_end]}")
+        proforma_str = proforma_str[mod_end+1:]
+    
+    # Remove N-terminal dash if present
+    if proforma_str.startswith("-"):
+        proforma_str = proforma_str[1:]
+    
+    # Process C-terminal modifications
+    if proforma_str.endswith("]"):
+        mod_start = proforma_str.rfind("[")
+        modifications.append(f"-1|{proforma_str[mod_start+1:-1]}")
+        proforma_str = proforma_str[:mod_start]
+    
+    # Remove C-terminal dash if present
+    if proforma_str.endswith("-"):
+        proforma_str = proforma_str[:-1]
+    
+    # Process internal modifications
+    for i, char in enumerate(proforma_str):
+        if char == "[":
+            mod_start = i
+            mod_end = proforma_str.find("]", mod_start)
+            modifications.append(f"{len(peptide)+1}|{proforma_str[mod_start+1:mod_end]}")
+        elif char.isalpha():
+            peptide.append(char)
+    
+    # Join modifications with pipes or use "-" if no modifications
+    if modifications:
+        mod_str = "|".join(modifications)
     else:
-        charge = None
-
-    return peptide, modifications, charge
+        mod_str = "-"
+    
+    return "".join(peptide), mod_str, charge
 
 
 def from_dataframe(peprec_df: pd.DataFrame) -> PSMList:
