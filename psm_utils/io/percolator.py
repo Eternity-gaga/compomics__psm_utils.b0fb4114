@@ -438,8 +438,13 @@ class _PercolatorTabIO:
 
     def write(self, __s: str):
         """Write line to file with Proteins separator replaced by tab."""
-        __s = __s.replace(self.protein_separator, "\t")
-        self._open_file.write(__s)
+        columns = __s.strip().split('\t')
+        if len(columns) > 0:
+            # Split proteins by separator and join with tabs
+            proteins = columns[-1].split(self.protein_separator)
+            # Reconstruct line with proteins as separate columns
+            line = '\t'.join(columns[:-1] + proteins) + '\n'
+            self._open_file.write(line)
 
 
 def _fieldnames_are_valid(fieldnames: List[str], style: str) -> bool:
