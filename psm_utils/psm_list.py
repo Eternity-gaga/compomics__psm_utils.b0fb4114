@@ -78,7 +78,7 @@ class PSMList(BaseModel):
         return pretty_repr(self, max_length=5)
 
     def __str__(self):
-        return self.__repr__()
+        return str(id(self))
 
     def __add__(self, other):
         return PSMList(psm_list=self.psm_list + other.psm_list)
