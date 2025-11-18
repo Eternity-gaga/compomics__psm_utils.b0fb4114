@@ -178,7 +178,6 @@ class MSFReader(ReaderBase):
 
     def _get_secondary_scores(self, is_decoy: bool) -> Dict[int, Dict[str, float]]:
         """Get secondary scores and their names for a peptide."""
-        PeptideScore = msf.PeptideScoreDecoy if is_decoy else msf.PeptideScore
         query = (
             self._session.query(
                 PeptideScore.PeptideID, PeptideScore.ScoreValue, msf.ProcessingNodeScore.ScoreName
