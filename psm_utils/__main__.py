@@ -85,7 +85,6 @@ def convert(
         output_filename,
         input_filetype=input_filetype,
         output_filetype=output_filetype,
-        show_progressbar=True,
     )
     logger.info("Finished file conversion! ✅")
 
