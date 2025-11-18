@@ -313,13 +313,6 @@ class MzidReader(ReaderBase):
         if self._pep_key:
             default_keys.append(self._pep_key)
 
-        # Get retention time key
-        for rt_key in ["retention time", "scan start time"]:
-            if rt_key in keys:
-                self._rt_key = rt_key
-                default_keys.append(rt_key)
-                break
-
         # Keys that are not necessary for metadata
         self._non_metadata_keys.extend(default_keys)
 
