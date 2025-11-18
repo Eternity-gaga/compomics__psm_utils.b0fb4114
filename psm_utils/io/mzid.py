@@ -369,59 +369,47 @@ class MzidReader(ReaderBase):
 class MzidWriter(WriterBase):
     """Writer for MzIdentMl files."""
 
-    def __init__(
-        self,
-        filename: str | Path,
-        *args,
-        show_progressbar: bool = False,
-        **kwargs,
-    ):
-        """
-        Writer for mzIdentML PSM files.
+    @staticmethod
+    def _create_peptide_object(peptidoform):
+        """Create mzid peptide object from Peptidoform."""
 
-        Parameters
-        ----------
-        filename: str, Pathlib.Path
-            Path to PSM file.
-        show_progressbar: bool, optional
-            Show progress bar for conversion process. (default: False)
+        def parse_modifications(modifications: list[proforma.TagBase], location: int):
+            modification_list = []
+            if modifications:
+                for mod in modifications:
+                    try:
+                        modification_list.append(
+                            {
+                                "location": location,
+                                "name": mod.name,
+                                "monoisotopic_mass_delta": mod.mass,
+                            }
+                        )
+                    except AttributeError:
+                        modification_list.append(
+                            {
+                                "location": location,
+                                "monoisotopic_mass_delta": mod.mass,
+                            }
+                        )
+            return modification_list
 
-        Notes
-        -----
-        - Unlike other psm_utils.io writer classes, :py:class:`MzidWriter` does not support writing
-          a single PSM to a file with the :py:meth:`write_psm` method. Only writing a full PSMList
-          to a file at once with the :py:meth:`write_file` method is currently supported.
-        - While not required according to the mzIdentML specification document (v1.1.1), the
-          retention time is written as cvParam ``retention time`` to the
-          SpectrumIdentificationItem element. As the actual unit is not known in psm_utils,
-          the unit is written as seconds.
-        - As the actual PSM score type is not known in psm_utils, the score is written as cvParam
-          ``MS:1001153`` to the SpectrumIdentificationItem element.
+        # Parse modifications
+        modifications = []
+        for loc, (aa, mods) in enumerate(peptidoform.parsed_sequence, start=1):
+            modifications.extend(parse_modifications(mods, loc))
+        modifications.extend(parse_modifications(peptidoform.properties["n_term"], 0))
+        modifications.extend(
+            parse_modifications(peptidoform.properties["c_term"], len(peptidoform.sequence) + 1)
+        )
 
-        """
-        super().__init__(filename, *args, **kwargs)
-        self.show_progressbar = show_progressbar
-        self._writer = None
+        peptide_object = {
+            "id": "Peptide_" + peptidoform.proforma,
+            "peptide_sequence": peptidoform.sequence,
+            "modifications": modifications,
+        }
 
-    def __enter__(self) -> MzidWriter:
-        return self
-
-    def __exit__(self, *args, **kwargs) -> None:
-        pass
-
-    def write_psm(self, psm: PSM):
-        """
-        Write a single PSM to the PSM file.
-
-        This method is currently not supported (see Notes).
-
-        Raises
-        ------
-        NotImplementedError
-            MzidWriter currently does not support write_psm.
-
-        """
-        raise NotImplementedError("MzidWriter currently does not support write_psm.")
+        return peptide_object
 
     def write_file(self, psm_list: PSMList):
         """Write entire PSMList to mzid file."""
@@ -526,79 +514,6 @@ class MzidWriter(WriterBase):
                                     )
 
     @staticmethod
-    def _create_peptide_object(peptidoform):
-        """Create mzid peptide object from Peptidoform."""
-
-        def parse_modifications(modifications: list[proforma.TagBase], location: int):
-            modification_list = []
-            if modifications:
-                for mod in modifications:
-                    try:
-                        modification_list.append(
-                            {
-                                "location": location,
-                                "name": mod.name,
-                                "monoisotopic_mass_delta": mod.mass,
-                            }
-                        )
-                    except AttributeError:
-                        modification_list.append(
-                            {
-                                "location": location,
-                                "monoisotopic_mass_delta": mod.mass,
-                            }
-                        )
-            return modification_list
-
-        # Parse modifications
-        modifications = []
-        for loc, (aa, mods) in enumerate(peptidoform.parsed_sequence, start=1):
-            modifications.extend(parse_modifications(mods, loc))
-        modifications.extend(parse_modifications(peptidoform.properties["n_term"], 0))
-        modifications.extend(
-            parse_modifications(peptidoform.properties["c_term"], len(peptidoform.sequence) + 1)
-        )
-
-        peptide_object = {
-            "id": "Peptide_" + peptidoform.proforma,
-            "peptide_sequence": peptidoform.sequence,
-            "modifications": modifications,
-        }
-
-        return peptide_object
-
-    def _transform_search_database(self):
-        """Create mzid database object."""
-        # TODO: Create this and link with protein object when fasta file is provided
-        return {
-            "file_format": "fasta format",
-            "name": "",
-            "id": 1,
-            "location": "",
-            "params": [],
-        }
-
-    @staticmethod
-    def _transform_spectra_data(spec_id_dict: dict):
-        """Get all the unique spectra data from PSMList spectrum id dict."""
-        collection_run_id_dict = {}
-        spectra_data = []
-        i = 1
-        for collection in spec_id_dict.keys():
-            for run in spec_id_dict[collection].keys():
-                collection_run_id = "/".join(filter(None, [collection, run]))
-                if collection_run_id not in collection_run_id_dict.keys():
-                    collection_run_id_dict[collection_run_id] = i
-                    spectra_data_object = {
-                        "id": i,
-                        "location": collection_run_id,
-                        "spectrum_id_format": "multiple peak list nativeID format",
-                        # 'file_format': #TODO can we infer this?
-                    }
-                spectra_data.append(spectra_data_object)
-        return spectra_data, collection_run_id_dict
-
-    @staticmethod
     def _transform_spectrum_identification_item(candidate_psm):
         """Create SpectrumIdentificationItem for each candidate PSM."""
         peptide = candidate_psm["peptidoform"].proforma
@@ -637,6 +552,71 @@ class MzidWriter(WriterBase):
                 items.append(dict(candidate_psm_dict, **protein_specific_items))
         return items
 
+    def write_psm(self, psm: PSM):
+        """
+        Write a single PSM to the PSM file.
+
+        This method is currently not supported (see Notes).
+
+        Raises
+        ------
+        NotImplementedError
+            MzidWriter currently does not support write_psm.
+
+        """
+        raise NotImplementedError("MzidWriter currently does not support write_psm.")
+
+    def __exit__(self, *args, **kwargs) -> None:
+        pass
+
+    def _transform_search_database(self):
+        """Create mzid database object."""
+        # TODO: Create this and link with protein object when fasta file is provided
+        return {
+            "file_format": "fasta format",
+            "name": "",
+            "id": 1,
+            "location": "",
+            "params": [],
+        }
+
+    def __init__(
+        self,
+        filename: str | Path,
+        *args,
+        show_progressbar: bool = False,
+        **kwargs,
+    ):
+        """
+        Writer for mzIdentML PSM files.
+
+        Parameters
+        ----------
+        filename: str, Pathlib.Path
+            Path to PSM file.
+        show_progressbar: bool, optional
+            Show progress bar for conversion process. (default: False)
+
+        Notes
+        -----
+        - Unlike other psm_utils.io writer classes, :py:class:`MzidWriter` does not support writing
+          a single PSM to a file with the :py:meth:`write_psm` method. Only writing a full PSMList
+          to a file at once with the :py:meth:`write_file` method is currently supported.
+        - While not required according to the mzIdentML specification document (v1.1.1), the
+          retention time is written as cvParam ``retention time`` to the
+          SpectrumIdentificationItem element. As the actual unit is not known in psm_utils,
+          the unit is written as seconds.
+        - As the actual PSM score type is not known in psm_utils, the score is written as cvParam
+          ``MS:1001153`` to the SpectrumIdentificationItem element.
+
+        """
+        super().__init__(filename, *args, **kwargs)
+        self.show_progressbar = show_progressbar
+        self._writer = None
+
+    def __enter__(self) -> MzidWriter:
+        return self
+
     def _transform_spectrum_identification_result(self, spec_id, identified_psms, spectra_data_id):
         """Create mzid SpectrumIdentificationResult object for PSMs that match the same spectrum."""
         spectrum_id_result = {
@@ -649,6 +629,26 @@ class MzidWriter(WriterBase):
             identifications.extend(self._transform_spectrum_identification_item(candidate))
         spectrum_id_result["identifications"] = identifications
         return spectrum_id_result
+
+    @staticmethod
+    def _transform_spectra_data(spec_id_dict: dict):
+        """Get all the unique spectra data from PSMList spectrum id dict."""
+        collection_run_id_dict = {}
+        spectra_data = []
+        i = 1
+        for collection in spec_id_dict.keys():
+            for run in spec_id_dict[collection].keys():
+                collection_run_id = "/".join(filter(None, [collection, run]))
+                if collection_run_id not in collection_run_id_dict.keys():
+                    collection_run_id_dict[collection_run_id] = i
+                    spectra_data_object = {
+                        "id": i,
+                        "location": collection_run_id,
+                        "spectrum_id_format": "multiple peak list nativeID format",
+                        # 'file_format': #TODO can we infer this?
+                    }
+                spectra_data.append(spectra_data_object)
+        return spectra_data, collection_run_id_dict
 
 
 class UnknownMzidScore(PSMUtilsIOException):
