@@ -82,9 +82,9 @@ class PepXMLReader(ReaderBase):
         c_term = []
         for mod in modifications:
             mod_tag = proforma.process_tag_tokens(f"{mod['mass']:+}")
-            if mod["position"] == 0:
+            if mod["position"] == 1:
                 n_term.append(mod_tag)
-            elif mod["position"] == len(peptide) + 1:
+            elif mod["position"] == len(peptide):
                 c_term.append(mod_tag)
             else:
                 modifications_dict[mod["position"]].append(mod_tag)
