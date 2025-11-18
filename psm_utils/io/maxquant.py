@@ -92,14 +92,14 @@ class MSMSReader(ReaderBase):
             self._evaluate_columns(msms_reader.fieldnames)
 
     @staticmethod
-    def _evaluate_columns(columns) -> bool:
+    def _evaluate_columns(columns) ->bool:
         """Case insensitive column evaluation msms file."""
-        columns = list(map(lambda col: col.lower(), columns))
-        column_check = [True if col.lower() in columns else False for col in MSMS_REQUIRED_COLUMNS]
-        if not all(column_check):
-            raise MSMSParsingError(
-                f"Missing columns: {list(compress(MSMS_REQUIRED_COLUMNS, list(~np.array(column_check))))}"
-            )
+        """TODO: Implement this function"""
+        if columns is None:
+            return False
+        provided_columns = {col.lower() for col in columns}
+        required_columns = {col.lower() for col in MSMS_REQUIRED_COLUMNS}
+        return required_columns.issubset(provided_columns)
 
     def _get_peptide_spectrum_match(self, psm_dict: dict[str, str | float]) -> PSM:
         """Return a PSM object from MaxQuant msms.txt PSM file."""
