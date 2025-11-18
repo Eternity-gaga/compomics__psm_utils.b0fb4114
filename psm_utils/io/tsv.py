@@ -168,28 +168,6 @@ class TSVWriter(WriterBase):
             self.fieldnames = None
 
     def __enter__(self) -> TSVWriter:
-        if Path(self.filename).is_file():
-            with open(self.filename, "rt") as open_file:
-                # Get fieldnames
-                self.fieldnames = open_file.readline().strip().split("\t")
-            self._open_file = open(self.filename, "at", newline="")
-            self._writer = csv.DictWriter(
-                self._open_file,
-                fieldnames=self.fieldnames,
-                extrasaction="ignore",
-                delimiter="\t",
-            )
-        else:
-            if not self.fieldnames:
-                raise ValueError("`example_psm` required when writing to new file.")
-            self._open_file = open(self.filename, "wt", newline="")
-            self._writer = csv.DictWriter(
-                self._open_file,
-                fieldnames=self.fieldnames,
-                extrasaction="ignore",
-                delimiter="\t",
-            )
-            self._writer.writeheader()
         return self
 
     def __exit__(self, *args, **kwargs) -> None:
