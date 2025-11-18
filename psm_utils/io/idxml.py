@@ -333,7 +333,8 @@ class IdXMLWriter(WriterBase):
     def __enter__(self) -> IdXMLWriter:
         return self
 
-    def __exit__(self, *args, **kwargs) -> None:
+    def __exit__(self, *args, **kwargs) ->None:
+        """Context manager exit method. Performs cleanup when exiting the 'with' block."""
         pass
 
     def write_psm(self, psm: PSM):
