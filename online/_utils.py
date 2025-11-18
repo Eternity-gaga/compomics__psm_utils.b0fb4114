@@ -22,7 +22,7 @@ class ECDF:
 
         # Make into step function
         _x = np.asarray(x)
-        _y = np.asarray(y)
+        _y = np.asarray(x)
 
         if _x.shape != _y.shape:
             msg = "x and y do not have the same shape"
