@@ -28,51 +28,6 @@ STANDARD_SEARCHENGINE_SCORES = [
 
 
 class PepXMLReader(ReaderBase):
-    def __init__(self, filename: Union[str, Path], *args, score_key: str = None, **kwargs) -> None:
-        """
-        Reader for pepXML PSM files.
-
-        Parameters
-        ----------
-        filename: str, pathlib.Path
-            Path to PSM file.
-        score_key: str, optional
-            Name of the score metric to use as PSM score. If not provided, the score metric is
-            inferred from a list of known search engine scores.
-
-        """
-        super().__init__(filename, *args, **kwargs)
-        self.score_key = score_key or self._infer_score_name()
-
-    def __iter__(self):
-        """Iterate over file and return PSMs one-by-one."""
-        with pepxml.read(str(self.filename)) as reader:
-            for spectrum_query in reader:
-                if "search_hit" not in spectrum_query:
-                    continue
-                for search_hit in spectrum_query["search_hit"]:
-                    yield self._parse_psm(spectrum_query, search_hit)
-
-    def _infer_score_name(self) -> str:
-        """Infer the score from the list of known PSM scores."""
-        # Get scores from first PSM
-        with pepxml.read(str(self.filename)) as reader:
-            for spectrum_query in reader:
-                score_keys = spectrum_query["search_hit"][0]["search_score"].keys()
-                break
-
-        # Infer score name
-        if not score_keys:
-            logger.warning("No pepXML scores found.")
-            return None
-        else:
-            for score in STANDARD_SEARCHENGINE_SCORES:  # Check for known scores
-                if score in score_keys:
-                    logger.debug(f"Using known pepXML score `{score}`.")
-                    return score
-            else:
-                logger.warning(f"No known pepXML scores found. Defaulting to `{score_keys[0]}`.")
-                return score_keys[0]  # Default to the first one if nothing found
 
     @staticmethod
     def _parse_peptidoform(peptide: str, modifications: List[dict], charge: Optional[int] = None):
@@ -102,6 +57,51 @@ class PepXMLReader(ReaderBase):
             "group_ids": [],
         }
         return Peptidoform(proforma.ProForma(sequence, properties))
+    def __init__(self, filename: Union[str, Path], *args, score_key: str = None, **kwargs) -> None:
+        """
+        Reader for pepXML PSM files.
+
+        Parameters
+        ----------
+        filename: str, pathlib.Path
+            Path to PSM file.
+        score_key: str, optional
+            Name of the score metric to use as PSM score. If not provided, the score metric is
+            inferred from a list of known search engine scores.
+
+        """
+        super().__init__(filename, *args, **kwargs)
+        self.score_key = score_key or self._infer_score_name()
+
+    def _infer_score_name(self) -> str:
+        """Infer the score from the list of known PSM scores."""
+        # Get scores from first PSM
+        with pepxml.read(str(self.filename)) as reader:
+            for spectrum_query in reader:
+                score_keys = spectrum_query["search_hit"][0]["search_score"].keys()
+                break
+
+        # Infer score name
+        if not score_keys:
+            logger.warning("No pepXML scores found.")
+            return None
+        else:
+            for score in STANDARD_SEARCHENGINE_SCORES:  # Check for known scores
+                if score in score_keys:
+                    logger.debug(f"Using known pepXML score `{score}`.")
+                    return score
+            else:
+                logger.warning(f"No known pepXML scores found. Defaulting to `{score_keys[0]}`.")
+                return score_keys[0]  # Default to the first one if nothing found
+
+    def __iter__(self):
+        """Iterate over file and return PSMs one-by-one."""
+        with pepxml.read(str(self.filename)) as reader:
+            for spectrum_query in reader:
+                if "search_hit" not in spectrum_query:
+                    continue
+                for search_hit in spectrum_query["search_hit"]:
+                    yield self._parse_psm(spectrum_query, search_hit)
 
     def _parse_psm(self, spectrum_query: dict, search_hit: dict) -> PSM:
         """Parse pepXML PSM to :py:class:`~psm_utils.psm.PSM`."""
