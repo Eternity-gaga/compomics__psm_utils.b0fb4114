@@ -213,16 +213,6 @@ class IdXMLReader(ReaderBase):
         If the idXML file contains a merge index, use it to annotate the run name without file
         extension.
         """
-        if peptide_id.metaValueExists("id_merge_index"):
-            run = Path(
-                protein_ids[0]
-                .getMetaValue("spectra_data")[peptide_id.getMetaValue("id_merge_index")]
-                .decode()
-            ).stem
-        elif protein_ids[0].metaValueExists("spectra_data"):
-            run = Path(protein_ids[0].getMetaValue("spectra_data")[0].decode()).stem
-        else:
-            run = None
 
         # Convert back to None value (see writer)
         if run == "None":
