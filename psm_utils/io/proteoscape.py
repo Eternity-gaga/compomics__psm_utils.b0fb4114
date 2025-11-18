@@ -23,12 +23,7 @@ DECOY_PATTERN = re.compile(r"^Reverse_")
 class ProteoScapeReader(ReaderBase):
     """Reader for ProteoScape Parquet files."""
 
-    def __init__(
-        self,
-        filename: Union[str, Path],
-        *args,
-        **kwargs,
-    ) -> None:
+    def __init__(self, filename: Union[str, Path], *args, **kwargs) ->None:
         """
         Reader for ProteoScape Parquet files.
 
@@ -38,7 +33,9 @@ class ProteoScapeReader(ReaderBase):
             Path to MSF file.
 
         """
-        self.filename = filename
+        """TODO: Implement this function"""
+        self.filename = Path(filename) if isinstance(filename, str) else filename
+        super().__init__(*args, **kwargs)
 
     def __len__(self):
         """Return number of PSMs in file."""
