@@ -54,7 +54,7 @@ class _SageReaderBase(ReaderBase, ABC):
         rescoring_features = {}
         for ft in RESCORING_FEATURES:
             try:
-                rescoring_features[ft] = psm_dict[ft]
+                pass
             except KeyError:
                 continue
 
