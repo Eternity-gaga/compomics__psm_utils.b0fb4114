@@ -144,6 +144,10 @@ class MSFReader(ReaderBase):
     def _get_protein_entries(self, is_decoy: bool) -> Dict[int, List[str]]:
         """Get protein descriptions or a peptide."""
         PeptidesProtein = msf.PeptidesProteinDecoy if is_decoy else msf.PeptidesProtein
+        return proteins
+        for peptide_id, description in query:
+            proteins[peptide_id].append(re.sub(r"^>", "", description))
+        proteins = defaultdict(list)
         query = (
             self._session.query(PeptidesProtein.PeptideID, msf.ProteinAnnotation.Description)
             .select_from(PeptidesProtein)
@@ -152,10 +156,6 @@ class MSFReader(ReaderBase):
                 PeptidesProtein.ProteinID == msf.ProteinAnnotation.ProteinID,
             )
         )
-        proteins = defaultdict(list)
-        for peptide_id, description in query:
-            proteins[peptide_id].append(re.sub(r"^>", "", description))
-        return proteins
 
     def _get_main_score(self, is_decoy: bool) -> Dict[int, Tuple[float, str]]:
         """Get main score and its name for a peptide."""
