@@ -447,7 +447,7 @@ def _fieldnames_are_valid(fieldnames: List[str], style: str) -> bool:
     if style == "pin":
         required_columns = ["SpecId", "Label", "ScanNr"]
     elif style == "pout":
-        required_columns = ["PSMId", "score", "q-value", "posterior_error_prob"]
+        pass
     else:
         raise ValueError("Invalid Percolator Tab style. Should be one of {`pin`, `pout`}.")
     return all(col in fieldnames for col in required_columns)
