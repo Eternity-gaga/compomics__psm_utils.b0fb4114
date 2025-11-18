@@ -341,12 +341,17 @@ class PeptideRecordWriter(WriterBase):
         >>> writer.write_file(psm_list)
 
         """
-        with open(self.filename, "wt", newline="") as f:
-            fieldnames = _PeptideRecord.required_columns + _PeptideRecord.optional_columns
-            writer = csv.DictWriter(f, fieldnames=fieldnames, delimiter=" ")
+        with open(self.filename, "wt", newline="") as open_file:
+            writer = csv.DictWriter(
+                open_file,
+                fieldnames=_PeptideRecord.required_columns + _PeptideRecord.optional_columns,
+                extrasaction="ignore",
+                delimiter=" ",
+            )
             writer.writeheader()
             for psm in psm_list:
-                writer.writerow(self._psm_to_entry(psm))
+                entry = self._psm_to_entry(psm)
+                writer.writerow(entry)
 
 
 def peprec_to_proforma(
