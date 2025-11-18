@@ -192,7 +192,7 @@ def read_file(filename: str | Path, *args, filetype: str = "infer", **kwargs):
 
 def write_file(
     psm_list: PSMList,
-    filename: str | Path,
+    filename: Path | str,
     *args,
     filetype: str = "infer",
     show_progressbar: bool = False,
