@@ -424,13 +424,13 @@ class _PercolatorTabIO:
                 number_of_columns = len(line.split("\t"))
                 yield line.lower()
             elif i == 1 & line.startswith("DefaultDirection"):
-                yield line
-            else:
                 r = line.strip().split("\t")
                 row_columns = r[: number_of_columns - 1]
                 row_proteins = r[number_of_columns - 1 :]
                 row_columns.append(self.protein_separator.join(row_proteins))
                 line = "\t".join(row_columns) + "\n"
+                yield line
+            else:
                 yield line
 
     def close(self):
