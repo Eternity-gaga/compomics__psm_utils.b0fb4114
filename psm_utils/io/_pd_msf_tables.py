@@ -206,8 +206,7 @@ class CustomDataProtein(Base):
 
 
 class CustomDataProteinsDecoy(Base):
-    __tablename__ = "CustomDataProteins_decoy"
-
+    __tablename__ = 'CustomDataProteins_decoy'
     FieldID = Column(Integer, primary_key=True, nullable=False)
     ProteinID = Column(Integer, primary_key=True, nullable=False, index=True)
     FieldValue = Column(String)
@@ -350,8 +349,7 @@ class PeptideScore(Base):
 
 
 class PeptideScoreDecoy(Base):
-    __tablename__ = "PeptideScores_decoy"
-
+    __tablename__ = 'PeptideScores_decoy'
     ProcessingNodeNumber = Column(Integer, primary_key=True, nullable=False)
     PeptideID = Column(Integer, primary_key=True, nullable=False)
     ScoreID = Column(Integer, primary_key=True, nullable=False)
@@ -403,8 +401,7 @@ class PeptidesProtein(Base):
 
 
 class PeptidesProteinDecoy(Base):
-    __tablename__ = "PeptidesProteins_decoy"
-
+    __tablename__ = 'PeptidesProteins_decoy'
     ProcessingNodeNumber = Column(Integer, primary_key=True, nullable=False)
     PeptideID = Column(Integer, primary_key=True, nullable=False, index=True)
     ProteinID = Column(Integer, primary_key=True, nullable=False)
@@ -618,13 +615,12 @@ class ProteinScore(Base):
 
 
 class ProteinScoresDecoy(Base):
-    __tablename__ = "ProteinScores_decoy"
-
+    __tablename__ = 'ProteinScores_decoy'
     ProcessingNodeNumber = Column(Integer, primary_key=True, nullable=False)
     ProteinID = Column(Integer, primary_key=True, nullable=False)
     ProteinIdentificationGroupID = Column(Integer, nullable=False)
     ProteinScore = Column(Float, nullable=False)
-    Coverage = Column(Float, nullable=False, server_default=text("0"))
+    Coverage = Column(Float, nullable=False, server_default=text('0'))
 
 
 class Protein(Base):
