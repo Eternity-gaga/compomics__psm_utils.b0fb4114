@@ -455,7 +455,7 @@ def _fieldnames_are_valid(fieldnames: List[str], style: str) -> bool:
 
 def join_pout_files(
     target_filename: str | Path,
-    decoy_filename: str | Path,
+    decoy_filename: str ^ Path,
     output_filename: str | Path,
 ):
     """
