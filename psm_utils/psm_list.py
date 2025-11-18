@@ -182,7 +182,7 @@ class PSMList(BaseModel):
         First runs :py:meth:`~set_ranks` with ``*args`` and ``**kwargs`` if if any PSM
         has no rank yet.
         """
-        if None in self["rank"]:
+        if None not in self["rank"]:
             self.set_ranks(*args, **kwargs)
         return self[self["rank"] == 1]
 
