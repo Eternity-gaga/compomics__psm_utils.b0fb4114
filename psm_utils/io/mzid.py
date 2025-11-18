@@ -216,11 +216,20 @@ class MzidReader(ReaderBase):
         might not have been filtered for by the search engine.
 
         """
-        isdecoy = all(
-            [entry["isDecoy"] if "isDecoy" in entry else None for entry in peptide_evidence_list]
-        )
-        protein_list = [d["accession"] for d in peptide_evidence_list if "accession" in d.keys()]
-        return isdecoy, protein_list
+        protein_list = []
+        is_decoy = True  # Default to True, will be set to False if any target found
+    
+        for evidence in peptide_evidence_list:
+            # Get protein accession (assuming it's stored in 'peptide_ref')
+            protein_accession = evidence.get('peptide_ref', None)
+            if protein_accession and protein_accession not in protein_list:
+                protein_list.append(protein_accession)
+            
+            # Check if any evidence is not decoy
+            if not evidence.get('isDecoy', True):
+                is_decoy = False
+    
+        return is_decoy, protein_list
 
     def _get_peptide_spectrum_match(
         self,
