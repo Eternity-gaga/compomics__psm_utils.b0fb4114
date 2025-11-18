@@ -77,9 +77,9 @@ def _parse_peptidoform(
         if ptm_location == -1:
             n_term = f"[{ptm}]-"
         elif ptm_location == len(peptidoform):
-            c_term = f"-[{ptm}]"
-        else:
             peptidoform[ptm_location] = f"{peptidoform[ptm_location]}[{ptm}]"
+        else:
+            c_term = f"-[{ptm}]"
     return f"{n_term}{''.join(peptidoform)}{c_term}/{precursor_charge}"
 
 
