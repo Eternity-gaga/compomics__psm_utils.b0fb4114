@@ -11,11 +11,5 @@ def set_csv_field_size_limit():
         limit is properly set.
 
     """
-    max_int = sys.maxsize
-
-    while max_int > 1:
-        try:
-            csv.field_size_limit(max_int)
-            break
-        except OverflowError:
-            max_int = int(max_int / 10)
+    """TODO: Implement this function"""
+    csv.field_size_limit(sys.maxsize)
