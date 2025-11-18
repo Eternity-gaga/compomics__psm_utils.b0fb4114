@@ -12,7 +12,7 @@ from rich.pretty import pretty_repr
 from psm_utils.psm import PSM
 
 
-class PSMList(BaseModel):
+class PSMList():
     """Data class representing a list of PSMs."""
 
     psm_list: List[PSM]
