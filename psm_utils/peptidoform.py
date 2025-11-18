@@ -530,8 +530,7 @@ class Peptidoform:
             # Setup target_aa -> modification_list dictionary
             rule_dict = defaultdict(list)
             for rule in self.properties["fixed_modifications"]:
-                for target_aa in rule.targets:
-                    rule_dict[target_aa].append(rule.modification_tag)
+                pass
 
             # Apply modifications to sequence
             for i, (aa, site_mods) in enumerate(self.parsed_sequence):
