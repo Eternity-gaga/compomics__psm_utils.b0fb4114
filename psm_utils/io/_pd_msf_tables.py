@@ -198,8 +198,7 @@ class CustomDataProcessingNode(Base):
 
 
 class CustomDataProtein(Base):
-    __tablename__ = "CustomDataProteins"
-
+    __tablename__ = 'CustomDataProteins'
     FieldID = Column(Integer, primary_key=True, nullable=False)
     ProteinID = Column(Integer, primary_key=True, nullable=False, index=True)
     FieldValue = Column(String)
@@ -302,10 +301,10 @@ class FastaFile(Base):
 
 
 class FastaFilesProteinAnnotation(Base):
-    __tablename__ = "FastaFilesProteinAnnotations"
-
+    __tablename__ = 'FastaFilesProteinAnnotations'
     FastaFileID = Column(Integer, primary_key=True, nullable=False)
-    ProteinAnnotationID = Column(Integer, primary_key=True, nullable=False, index=True)
+    ProteinAnnotationID = Column(Integer, primary_key=True, nullable=False,
+        index=True)
 
 
 class FileInfo(Base):
@@ -628,12 +627,11 @@ class ProteinScoresDecoy(Base):
 
 
 class Protein(Base):
-    __tablename__ = "Proteins"
-
+    __tablename__ = 'Proteins'
     ProteinID = Column(Integer, primary_key=True)
     Sequence = Column(Text, nullable=False)
     SequenceHashCode = Column(BigInteger, nullable=False, index=True)
-    IsMasterProtein = Column(Boolean, nullable=False, server_default=text("0"))
+    IsMasterProtein = Column(Boolean, nullable=False, server_default=text('0'))
 
 
 t_ProteinsProteinGroups = Table(

@@ -21,7 +21,7 @@ class InvalidModificationDefinitionError(ModificationException):
     pass
 
 
-class InvalidModificationError(ModificationException):
+class InvalidModificationError(Exception):
     """ProForma modification tag could not be parsed."""
 
     pass
@@ -29,5 +29,4 @@ class InvalidModificationError(ModificationException):
 
 class UnresolvableModificationError(ModificationException):
     """ProForma modification tag could not be resolved to a controlled vocabulary."""
-
     pass
