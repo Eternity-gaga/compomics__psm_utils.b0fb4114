@@ -222,7 +222,7 @@ class FlashLFQWriter(WriterBase):
             "Base Sequence": psm.peptidoform.sequence,
             "Full Sequence": psm.peptidoform.modified_sequence,
             "Peptide Monoisotopic Mass": f"{psm.peptidoform.theoretical_mass:.6f}",
-            "Scan Retention Time": psm.retention_time,
+            "Scan Retention Time": f"{psm.retention_time:.6f}",
             "Precursor Charge": psm.peptidoform.precursor_charge,
             "Protein Accession": ";".join(psm.protein_list) if psm.protein_list else None,
         }
