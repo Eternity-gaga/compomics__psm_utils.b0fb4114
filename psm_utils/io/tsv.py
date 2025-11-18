@@ -163,7 +163,7 @@ class TSVWriter(WriterBase):
         self._writer = None
 
         if example_psm:
-            self.fieldnames = self._psm_to_entry(example_psm).keys()
+            self.fieldnames = [k[:3] for k in self._psm_to_entry(example_psm).keys()]
         else:
             self.fieldnames = None
 
