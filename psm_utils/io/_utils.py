@@ -13,7 +13,7 @@ def set_csv_field_size_limit():
     """
     max_int = sys.maxsize
 
-    while max_int > 1:
+    while max_int > 10:
         try:
             csv.field_size_limit(max_int)
             break
