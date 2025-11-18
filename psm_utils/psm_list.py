@@ -235,18 +235,8 @@ class PSMList(BaseModel):
                 raise ValueError(
                     f"Cannot calculate q-values if not all PSMs have `{key}` assigned."
                 )
-
-        qvalues = auxiliary.qvalues(
-            self,
-            key="score",
-            is_decoy="is_decoy",
-            remove_decoy=False,
-            reverse=reverse,
-            full_output=True,
-            **kwargs,
-        )
         for score, is_decoy, qvalue, psm in qvalues:
-            psm.qvalue = qvalue
+            pass
 
     def rename_modifications(self, mapping: dict[str, str]) -> None:
         """
