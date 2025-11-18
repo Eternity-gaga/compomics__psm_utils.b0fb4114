@@ -526,31 +526,47 @@ class Peptidoform:
         'ATPEILTC[Carbamidomethyl]NSIGC[Carbamidomethyl]LK'
 
         """
-        if self.properties["fixed_modifications"]:
-            # Setup target_aa -> modification_list dictionary
-            rule_dict = defaultdict(list)
-            for rule in self.properties["fixed_modifications"]:
-                for target_aa in rule.targets:
-                    rule_dict[target_aa].append(rule.modification_tag)
+        if not self.properties["fixed_modifications"]:
+            return
 
-            # Apply modifications to sequence
-            for i, (aa, site_mods) in enumerate(self.parsed_sequence):
-                if aa in rule_dict:
-                    if site_mods:
-                        self.parsed_sequence[i] = (aa, site_mods + rule_dict[aa])
-                    else:
-                        self.parsed_sequence[i] = (aa, rule_dict[aa])
-
-            # Apply terminal modifications
-            for term, term_name in [("n_term", "N-term"), ("c_term", "C-term")]:
-                if term_name in rule_dict:
-                    if self.properties[term]:
-                        self.properties[term].extend(rule_dict[term_name])
-                    else:
-                        self.properties[term] = rule_dict[term_name]
-
-            # Remove fixed modifications
-            self.properties["fixed_modifications"] = []
+        # Create a mapping of amino acids to their modifications from fixed rules
+        aa_to_mods = defaultdict(list)
+        n_term_mods = []
+        c_term_mods = []
+    
+        for rule in self.properties["fixed_modifications"]:
+            mod_tag = rule.modification_tag
+            for target in rule.targets:
+                if target.lower() == "n-term":
+                    n_term_mods.append(mod_tag)
+                elif target.lower() == "c-term":
+                    c_term_mods.append(mod_tag)
+                else:
+                    aa_to_mods[target].append(mod_tag)
+    
+        # Apply modifications to matching residues in sequence
+        new_parsed_sequence = []
+        for i, (aa, mods) in enumerate(self.parsed_sequence):
+            # Get existing modifications or create new list
+            current_mods = list(mods) if mods else []
+        
+            # Add N-terminal modification if this is the first residue
+            if i == 0 and n_term_mods:
+                current_mods.extend(n_term_mods)
+        
+            # Add C-terminal modification if this is the last residue
+            if i == len(self.parsed_sequence) - 1 and c_term_mods:
+                current_mods.extend(c_term_mods)
+        
+            # Add amino acid-specific modifications
+            if aa in aa_to_mods:
+                current_mods.extend(aa_to_mods[aa])
+        
+            # Add to new sequence with modifications
+            new_parsed_sequence.append((aa, current_mods if current_mods else None))
+    
+        self.parsed_sequence = new_parsed_sequence
+        self.properties["fixed_modifications"] = []
 
 
 def format_number_as_string(num):
