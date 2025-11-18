@@ -71,7 +71,8 @@ class ParquetWriter(WriterBase):
         self._psm_cache = []
 
     def __enter__(self):
-        self._writer = pq.ParquetWriter(self.path, schema=SCHEMA)
+        """Initialize and return the Parquet writer for use in a context manager."""
+        self._writer = pq.ParquetWriter(self.path, SCHEMA)
         return self
 
     def __exit__(self, *args, **kwargs):
