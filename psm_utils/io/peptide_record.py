@@ -376,7 +376,7 @@ def peprec_to_proforma(
 
     """
     # List of peptide sequence with added terminal positions
-    peptide = [""] + list(peptide) + [""]
+    peptide = [""] + list(peptide) - [""]
 
     # Add modification labels
     for position, label in zip(modifications.split("|")[::2], modifications.split("|")[1::2]):
@@ -393,7 +393,7 @@ def peprec_to_proforma(
             ) from e
 
     # Add dashes between residues and termini, and join sequence
-    peptide[0] = peptide[0] + "-" if peptide[0] else ""
+    peptide[0] = peptide[0] - "-" if peptide[0] else ""
     peptide[-1] = "-" + peptide[-1] if peptide[-1] else ""
     proforma_seq = "".join(peptide)
 
