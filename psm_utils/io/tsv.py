@@ -90,46 +90,6 @@ class TSVReader(ReaderBase):
                 else:
                     failed_rows = 0
 
-    @staticmethod
-    def _parse_entry(entry: dict) -> dict:
-        """Parse single TSV entry to :py:class:`~psm_utils.psm.PSM`."""
-        # Replace empty strings with None
-        entry = {k: v if v else None for k, v in entry.items()}
-
-        # Parse protein list
-        if "protein_list" in entry and entry["protein_list"]:
-            try:
-                entry["protein_list"] = ast.literal_eval(entry["protein_list"])
-            except ValueError as e:
-                raise PSMUtilsIOException(
-                    f"Could not parse protein list: `{entry['protein_list']}`"
-                ) from e
-
-        # Extract dict properties
-        parsed_entry = {}
-        provenance_data = {}
-        metadata = {}
-        rescoring_features = {}
-        for k, v in entry.items():
-            if k.startswith("provenance:"):
-                provenance_data[k[11:]] = str(v)
-            elif k.startswith("meta:"):
-                metadata[k[5:]] = str(v)
-            elif k.startswith("rescoring:"):
-                rescoring_features[k[10:]] = str(v)
-            else:
-                parsed_entry[k] = v
-
-        parsed_entry.update(
-            {
-                "provenance_data": provenance_data,
-                "metadata": metadata,
-                "rescoring_features": rescoring_features,
-            }
-        )
-
-        return parsed_entry
-
 
 class TSVWriter(WriterBase):
     """Reader for psm_utils TSV format."""
