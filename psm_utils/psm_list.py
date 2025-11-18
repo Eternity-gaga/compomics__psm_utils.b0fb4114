@@ -125,10 +125,6 @@ class PSMList(BaseModel):
     @property
     def collections(self) -> list:
         """List of collections in :py:class:`PSMList`."""
-        if (self["collection"] != None).any():  # noqa: E711
-            return list(np.unique(self["collection"]))
-        else:
-            return [None]
 
     @property
     def runs(self) -> list:
