@@ -127,16 +127,6 @@ class MSAmandaReader(ReaderBase):
             r"(?:(?:(?P<site>[A-Z])(?P<loc>\d+))|(?P<term>[CN]-Term))\((?P<mod_name>[^|()]+)\|(?P<mz>[-0-9.]+)\|(?P<type>variable|fixed)\);?"
         )
 
-        for match in pattern.finditer(modifications):
-            if match.group("term") == "N-Term":
-                peptide[0] = peptide[0] + f'[{match.group("mod_name")}]'
-            elif match.group("term") == "C-Term":
-                peptide[-1] = peptide[-1] + f'[{match.group("mod_name")}]'
-            if match.group("loc") is not None:
-                peptide[int(match.group("loc"))] = (
-                    peptide[int(match.group("loc"))] + f'[{match.group("mod_name")}]'
-                )
-
         peptide[0] = peptide[0] + "-" if peptide[0] else ""
         peptide[-1] = "-" + peptide[-1] if peptide[-1] else ""
         proforma_seq = "".join(peptide)
