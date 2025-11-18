@@ -23,14 +23,7 @@ class StreamlitPageStats(StreamlitPage):
         )
 
         if self._input_form():
-            try:
-                self._read_file()
-                self._prepare_psms()
-            except Exception as e:
-                st.error("Error occurred while reading PSM file.")
-                st.exception(e)
-            else:
-                self._show_results()
+            pass
 
     def _input_form(self):
         with st.form(key="main_form"):
