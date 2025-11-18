@@ -237,10 +237,8 @@ class MzidReader(ReaderBase):
             modifications = sii["Modification"]
         except KeyError:
             modifications = []
-        sequence = sii["PeptideSequence"]
         charge = sii["chargeState"] if "chargeState" in sii else None
         peptidoform = self._parse_peptidoform(sequence, modifications, charge)
-        is_decoy, protein_list = self._parse_peptide_evidence_ref(sii["PeptideEvidenceRef"])
         try:
             precursor_mz = sii["experimentalMassToCharge"]
         except KeyError:
@@ -248,7 +246,7 @@ class MzidReader(ReaderBase):
 
         # Override spectrum-level RT if present at PSM level
         if self._rt_key:
-            rt = float(sii[self._rt_key])
+            pass
 
         metadata = {col: str(sii[col]) for col in sii.keys() if col not in self._non_metadata_keys}
 
@@ -262,24 +260,7 @@ class MzidReader(ReaderBase):
         try:
             score = sii[self._score_key]
         except KeyError:
-            score = None
-        psm = PSM(
-            peptidoform=peptidoform,
-            spectrum_id=psm_spectrum_id,
-            run=run,
-            is_decoy=is_decoy,
-            score=score,
-            qvalue=sii[self._qvalue_key] if self._qvalue_key else None,
-            pep=sii[self._pep_key] if self._pep_key else None,
-            precursor_mz=precursor_mz,
-            retention_time=rt,
-            ion_mobility=ion_mobility,
-            protein_list=protein_list,
-            rank=sii["rank"] if "rank" in sii else None,
-            source=self._source,
-            provenance_data={"mzid_filename": str(self.filename)},
-            metadata=metadata,
-        )
+            pass
         return psm
 
     def _get_non_metadata_keys(self, keys: list):
