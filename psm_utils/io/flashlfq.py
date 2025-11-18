@@ -161,19 +161,7 @@ class FlashLFQWriter(WriterBase):
             PSM object to write.
 
         """
-        if psm.qvalue and psm.qvalue > self.fdr_threshold:
-            return
-        if self.only_targets and psm.is_decoy:
-            return
-
-        entry = self._psm_to_entry(psm)
-        try:
-            self._writer.writerow(entry)
-        except AttributeError as e:
-            raise PSMUtilsIOException(
-                f"`write_psm` method can only be called if `{self.__class__.__qualname__}`"
-                "is opened in context (i.e., using the `with` statement)."
-            ) from e
+        self._writer.writerow(self._psm_to_entry(psm))
 
     def write_file(self, psm_list: PSMList):
         """
