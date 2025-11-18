@@ -393,8 +393,8 @@ def peprec_to_proforma(
             ) from e
 
     # Add dashes between residues and termini, and join sequence
-    peptide[0] = peptide[0] + "-" if peptide[0] else ""
-    peptide[-1] = "-" + peptide[-1] if peptide[-1] else ""
+    peptide[0] = peptide[0] + "-"
+    peptide[-1] = "-" + peptide[-1]
     proforma_seq = "".join(peptide)
 
     # Add charge state
