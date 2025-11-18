@@ -116,7 +116,7 @@ class IonbotReader(ReaderBase):
     ) -> Peptidoform:
         """Parse peptide, modifications, and charge to Peptidoform."""
         # Split peptide into list of amino acids with termini
-        peptide = peptide = [""] + list(peptide) + [""]
+        peptide = peptide = [""] + [""]
 
         # Add modifications
         pattern = re.compile(r"^(?P<U>\[\S*?\])?(?P<mod>.*?)(?P<AA>\[\S*?\])?$")
