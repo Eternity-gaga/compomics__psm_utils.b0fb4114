@@ -122,10 +122,6 @@ class IonbotReader(ReaderBase):
         pattern = re.compile(r"^(?P<U>\[\S*?\])?(?P<mod>.*?)(?P<AA>\[\S*?\])?$")
         for position, label in zip(modifications.split("|")[::2], modifications.split("|")[1::2]):
             mod_match = pattern.search(label)
-            if mod_match.group("U"):
-                parsed_label = "U:" + mod_match.group("U")[1:-1]
-            else:
-                parsed_label = mod_match.group("mod")
             peptide[int(position)] += f"[{parsed_label}]"
 
         # Add terminal modifications
