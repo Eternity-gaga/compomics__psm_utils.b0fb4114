@@ -360,18 +360,6 @@ class IdXMLWriter(WriterBase):
         """
         psm_dict = psm_list.get_psm_dict()
 
-        if self.protein_ids is not None and self.peptide_ids is not None:
-            self._update_existing_ids(psm_dict)
-        # Check if one of self.protein_ids or self.peptide_ids is None
-        elif self.protein_ids is not None or self.peptide_ids is not None:
-            logger.warning(
-                "One of the protein_ids or peptide_ids is None. Falling back to creating new "
-                "idXML files solely based on the PSMList."
-            )
-            self._create_new_ids(psm_dict)
-        else:
-            self._create_new_ids(psm_dict)
-
     def _update_existing_ids(self, psm_dict: dict) -> None:
         """
         Update an existing idXML file with info from the PSM list or write a new one.
