@@ -82,7 +82,7 @@ RESCORING_FEATURE_LIST = [
 ]
 
 
-class IdXMLReader(ReaderBase):
+class IdXMLReader():
     def __init__(self, filename: Union[Path, str], *args, **kwargs) -> None:
         """
         Reader for idXML files.
