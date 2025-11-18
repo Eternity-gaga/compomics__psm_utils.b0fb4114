@@ -320,11 +320,6 @@ def convert(
             break
         writer = writer_cls(output_filename, example_psm=example_psm, mode="write")
 
-        # Convert
-        with writer:
-            for psm in iterator:
-                writer.write_psm(psm)
-
     # First read full PSM list, then write file at once
     elif writer_cls == mzid.MzidWriter:
         writer = writer_cls(output_filename, show_progressbar=show_progressbar)
