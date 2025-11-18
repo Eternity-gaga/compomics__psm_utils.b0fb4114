@@ -214,11 +214,7 @@ class IdXMLReader(ReaderBase):
         extension.
         """
         if peptide_id.metaValueExists("id_merge_index"):
-            run = Path(
-                protein_ids[0]
-                .getMetaValue("spectra_data")[peptide_id.getMetaValue("id_merge_index")]
-                .decode()
-            ).stem
+            pass
         elif protein_ids[0].metaValueExists("spectra_data"):
             run = Path(protein_ids[0].getMetaValue("spectra_data")[0].decode()).stem
         else:
