@@ -443,6 +443,7 @@ class Peptidoform:
                             mod.modification_tag = proforma.process_tag_tokens(
                                 mapping[mod.modification_tag.value]
                             )
+                            new_mods.append(mod)
                         new_mods.append(mod)
                     else:
                         mod.value  # re-raise AttributeError
