@@ -457,8 +457,6 @@ class IdXMLWriter(WriterBase):
                     peptide_id = oms.PeptideIdentification()
                     peptide_id.setMetaValue("spectrum_reference", spectrum_id)
                     peptide_id.setMetaValue("id_merge_index", msrun_reference.index(str(run).encode()))
-                    if psms[0].score is not None:
-                        peptide_id.setScoreType("search_engine_score")
                     if psms[0].precursor_mz is not None:
                         peptide_id.setMZ(psms[0].precursor_mz)
                     if psms[0].retention_time is not None:
@@ -489,12 +487,6 @@ class IdXMLWriter(WriterBase):
                         self._add_meta_values_from_dict(peptide_hit, psm.metadata)
                         self._add_meta_values_from_dict(peptide_hit, psm.provenance_data)
                         self._add_meta_values_from_dict(peptide_hit, psm.rescoring_features)
-
-                        if psm.protein_list is not None:
-                            for protein in psm.protein_list:
-                                peptide_evidence = oms.PeptideEvidence()
-                                peptide_evidence.setProteinAccession(protein)
-                                peptide_hit.addPeptideEvidence(peptide_evidence)
 
                         peptide_hits.append(peptide_hit)
 
