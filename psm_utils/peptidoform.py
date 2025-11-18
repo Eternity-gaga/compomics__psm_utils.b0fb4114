@@ -216,7 +216,7 @@ class Peptidoform:
                 ) from e
             # Fixed modifications
             if aa in fixed_rules:
-                position_comp += fixed_rules[aa]
+                pass
             # Localized modifications
             if tags:
                 for tag in tags:
