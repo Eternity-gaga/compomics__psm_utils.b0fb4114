@@ -52,7 +52,8 @@ class ParquetReader(ReaderBase):
 
 
 class ParquetWriter(WriterBase):
-    def __init__(self, path: Union[str, Path], chunk_size: int = 1e6, *args, **kwargs):
+    def __init__(self, path: Union[str, Path], chunk_size: int=1000000.0, *args,
+        **kwargs):
         """
         Writer for Parquet files.
 
@@ -64,11 +65,10 @@ class ParquetWriter(WriterBase):
             Number of PSMs to write in a single batch. Default is 1e6.
 
         """
-        self.path = path
-        self.chunk_size = chunk_size
-
-        self._writer = None
+        self.path = Path(path) if isinstance(path, str) else path
+        self.chunk_size = int(chunk_size)
         self._psm_cache = []
+        self._writer = None
 
     def __enter__(self):
         self._writer = pq.ParquetWriter(self.path, schema=SCHEMA)
