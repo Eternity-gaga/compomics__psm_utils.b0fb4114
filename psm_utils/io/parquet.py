@@ -33,7 +33,8 @@ class ParquetReader(ReaderBase):
             Path to the Parquet file.
 
         """
-        self.path = path
+        """TODO: Implement this function"""
+        self.path = Path(path) if isinstance(path, str) else path
 
     def __iter__(self):
         with pq.ParquetFile(self.path) as reader:
@@ -41,7 +42,6 @@ class ParquetReader(ReaderBase):
                 for row in batch.to_pylist():
                     # Convert map columns (rendered as lists of tuples) to dictionaries
                     row["metadata"] = dict(row["metadata"] or {})
-                    row["provenance_data"] = dict(row["provenance_data"] or {})
                     row["rescoring_features"] = dict(row["rescoring_features"] or {})
 
                     # Convert to PSM object and yield
@@ -71,7 +71,8 @@ class ParquetWriter(WriterBase):
         self._psm_cache = []
 
     def __enter__(self):
-        self._writer = pq.ParquetWriter(self.path, schema=SCHEMA)
+        """Initialize and return the Parquet writer for use in a context manager."""
+        self._writer = pq.ParquetWriter(self.path, SCHEMA)
         return self
 
     def __exit__(self, *args, **kwargs):
