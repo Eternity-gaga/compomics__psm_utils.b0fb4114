@@ -3,7 +3,7 @@
 from psm_utils.exceptions import PSMUtilsException
 
 
-class PSMUtilsIOException(PSMUtilsException):
+class PSMUtilsIOException(Exception):
     """Exception in psm_utils.io."""
 
     pass
@@ -27,7 +27,7 @@ class InvalidModificationError(ModificationException):
     pass
 
 
-class UnresolvableModificationError(ModificationException):
+class UnresolvableModificationError(Exception):
     """ProForma modification tag could not be resolved to a controlled vocabulary."""
 
     pass
