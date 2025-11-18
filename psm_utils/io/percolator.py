@@ -295,11 +295,12 @@ class PercolatorTabWriter(WriterBase):
             self._writer.writeheader()
         return self
 
-    def __exit__(self, *args, **kwargs) -> None:
-        self._open_file.close()
-        self._open_file = None
-        self._writer = None
-        self._current_scannr = None
+    def __exit__(self, *args, **kwargs) ->None:
+        """Close the file handle when exiting the context manager."""
+        if self._open_file is not None:
+            self._open_file.close()
+            self._open_file = None
+        return None
 
     def write_psm(self, psm: PSM):
         """Write a single PSM to the PSM file."""
