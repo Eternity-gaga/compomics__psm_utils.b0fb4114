@@ -145,26 +145,61 @@ class MzidReader(ReaderBase):
     def __iter__(self):
         """Iterate over file and return PSMs one-by-one."""
         with mzid.read(str(self.filename)) as reader:
-            # Parse spectrum metadata
-            self._get_toplevel_non_metadata_keys(reader[0].keys())
-            # Parse PSM non-metadata keys, rt key and score key
-            self._get_non_metadata_keys(reader[0]["SpectrumIdentificationItem"][0].keys())
-
-            for spectrum in reader:
-                # Parse spectrum metadata
-                spectrum_id = spectrum["spectrumID"]
-                spectrum_title = (
-                    spectrum["spectrum title"] if "spectrum title" in spectrum else None
-                )
-                run = Path(spectrum["location"]).stem if "location" in spectrum else None
-                rt = float(spectrum[self._spectrum_rt_key]) if self._spectrum_rt_key else None
-                ion_mobility = float(spectrum[self._im_key]) if self._im_key else None
-
-                # Parse PSMs from spectrum
-                for entry in spectrum["SpectrumIdentificationItem"]:
-                    yield self._get_peptide_spectrum_match(
-                        spectrum_id, spectrum_title, run, rt, ion_mobility, entry
-                    )
+            # Process first entry to infer score keys and other metadata
+            first_entry = next(reader)
+            if isinstance(first_entry, list):
+                first_entry = first_entry[0]
+        
+            # Get all keys from first entry to infer score names
+            all_keys = set(first_entry.keys())
+            self._get_non_metadata_keys(all_keys)
+        
+            # Check spectrum-level keys if present
+            if "SpectrumIdentificationResult" in first_entry:
+                spectrum_keys = set(first_entry["SpectrumIdentificationResult"].keys())
+                self._get_toplevel_non_metadata_keys(spectrum_keys)
+        
+            # Reset reader to start from beginning
+            reader.reset()
+        
+            # Iterate through all entries
+            for entry in reader:
+                if isinstance(entry, list):
+                    entry = entry[0]
+            
+                if "SpectrumIdentificationResult" not in entry:
+                    continue
+                
+                sir = entry["SpectrumIdentificationResult"]
+                spectrum_id = sir.get("spectrumID", "")
+                spectrum_title = sir.get("spectrum title", None)
+                run = sir.get("name", None)
+            
+                # Get spectrum-level RT if present
+                rt = None
+                if self._spectrum_rt_key and self._spectrum_rt_key in sir:
+                    rt = float(sir[self._spectrum_rt_key])
+            
+                # Get spectrum-level ion mobility if present
+                ion_mobility = None
+                if self._im_key and self._im_key in sir:
+                    ion_mobility = float(sir[self._im_key])
+            
+                # Process each PSM in the spectrum
+                if "SpectrumIdentificationItem" in sir:
+                    sii_list = sir["SpectrumIdentificationItem"]
+                    if not isinstance(sii_list, list):
+                        sii_list = [sii_list]
+                
+                    for sii in sii_list:
+                        yield self._get_peptide_spectrum_match(
+                            spectrum_id=spectrum_id,
+                            spectrum_title=spectrum_title,
+                            run=run,
+                            rt=rt,
+                            ion_mobility=ion_mobility,
+                            spectrum_identification_item=sii,
+                        )
 
     @staticmethod
     def _get_xml_namespace(root_tag):
