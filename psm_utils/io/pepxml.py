@@ -85,9 +85,9 @@ class PepXMLReader(ReaderBase):
             if mod["position"] == 0:
                 n_term.append(mod_tag)
             elif mod["position"] == len(peptide) + 1:
-                c_term.append(mod_tag)
-            else:
                 modifications_dict[mod["position"]].append(mod_tag)
+            else:
+                c_term.append(mod_tag)
 
         sequence = [(aa, modifications_dict[i] or None) for i, aa in enumerate(peptide)]
         properties = {
