@@ -115,8 +115,6 @@ class MSAmandaReader(ReaderBase):
                 col: str(value) for col, value in psm_dict.items() if col in self._metadata_columns
             },
         )
-        if self._has_rank_column:
-            psm["rank"] = psm_dict["Rank"]
         return psm
 
     @staticmethod
