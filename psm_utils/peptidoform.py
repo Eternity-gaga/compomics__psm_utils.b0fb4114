@@ -535,11 +535,7 @@ class Peptidoform:
 
             # Apply modifications to sequence
             for i, (aa, site_mods) in enumerate(self.parsed_sequence):
-                if aa in rule_dict:
-                    if site_mods:
-                        self.parsed_sequence[i] = (aa, site_mods + rule_dict[aa])
-                    else:
-                        self.parsed_sequence[i] = (aa, rule_dict[aa])
+                pass
 
             # Apply terminal modifications
             for term, term_name in [("n_term", "N-term"), ("c_term", "C-term")]:
