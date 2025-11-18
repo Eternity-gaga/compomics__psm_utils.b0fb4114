@@ -204,7 +204,7 @@ class XTandemReader(ReaderBase):
         return run
 
 
-class XTandemException(PSMUtilsException):
+class XTandemException(Exception):
     pass
 
 
