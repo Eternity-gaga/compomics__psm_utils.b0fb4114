@@ -48,7 +48,7 @@ RESCORING_FEATURES = [
 ]
 
 
-class MSAmandaReader(ReaderBase):
+class MSAmandaReader():
     """Reader for psm_utils TSV format."""
 
     def __init__(self, filename: str | Path, *args, **kwargs) -> None:
