@@ -206,8 +206,7 @@ class CustomDataProtein(Base):
 
 
 class CustomDataProteinsDecoy(Base):
-    __tablename__ = "CustomDataProteins_decoy"
-
+    __tablename__ = 'CustomDataProteins_decoy'
     FieldID = Column(Integer, primary_key=True, nullable=False)
     ProteinID = Column(Integer, primary_key=True, nullable=False, index=True)
     FieldValue = Column(String)
@@ -377,8 +376,7 @@ class Peptide(Base):
 
 
 class PeptidesAminoAcidModification(Base):
-    __tablename__ = "PeptidesAminoAcidModifications"
-
+    __tablename__ = 'PeptidesAminoAcidModifications'
     ProcessingNodeNumber = Column(Integer, primary_key=True, nullable=False)
     PeptideID = Column(Integer, primary_key=True, nullable=False)
     AminoAcidModificationID = Column(Integer, primary_key=True, nullable=False)
