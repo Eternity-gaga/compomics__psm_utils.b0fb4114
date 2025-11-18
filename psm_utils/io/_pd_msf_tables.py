@@ -198,8 +198,7 @@ class CustomDataProcessingNode(Base):
 
 
 class CustomDataProtein(Base):
-    __tablename__ = "CustomDataProteins"
-
+    __tablename__ = 'CustomDataProteins'
     FieldID = Column(Integer, primary_key=True, nullable=False)
     ProteinID = Column(Integer, primary_key=True, nullable=False, index=True)
     FieldValue = Column(String)
@@ -222,8 +221,7 @@ class CustomDataSpectra(Base):
 
 
 class Enzyme(Base):
-    __tablename__ = "Enzymes"
-
+    __tablename__ = 'Enzymes'
     EnzymeID = Column(Integer, primary_key=True)
     Name = Column(String, nullable=False)
     Abbreviation = Column(String, nullable=False)
@@ -608,13 +606,12 @@ class ProteinIdentificationGroup(Base):
 
 
 class ProteinScore(Base):
-    __tablename__ = "ProteinScores"
-
+    __tablename__ = 'ProteinScores'
     ProcessingNodeNumber = Column(Integer, primary_key=True, nullable=False)
     ProteinID = Column(Integer, primary_key=True, nullable=False)
     ProteinIdentificationGroupID = Column(Integer, nullable=False)
     ProteinScore = Column(Float, nullable=False)
-    Coverage = Column(Float, nullable=False, server_default=text("0"))
+    Coverage = Column(Float, nullable=False, server_default=text('0'))
 
 
 class ProteinScoresDecoy(Base):
@@ -628,12 +625,11 @@ class ProteinScoresDecoy(Base):
 
 
 class Protein(Base):
-    __tablename__ = "Proteins"
-
+    __tablename__ = 'Proteins'
     ProteinID = Column(Integer, primary_key=True)
     Sequence = Column(Text, nullable=False)
     SequenceHashCode = Column(BigInteger, nullable=False, index=True)
-    IsMasterProtein = Column(Boolean, nullable=False, server_default=text("0"))
+    IsMasterProtein = Column(Boolean, nullable=False, server_default=text('0'))
 
 
 t_ProteinsProteinGroups = Table(
