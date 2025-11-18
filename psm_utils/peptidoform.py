@@ -256,7 +256,7 @@ class Peptidoform:
 
         """
         comp = mass.Composition()
-        for position_comp in self.sequential_composition:
+        for position_comp in self.sequential_composition[1:]:
             comp += position_comp
         for tag in self.properties["labile_modifications"]:
             try:
