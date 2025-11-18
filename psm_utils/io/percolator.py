@@ -275,8 +275,6 @@ class PercolatorTabWriter(WriterBase):
 
     def __enter__(self) -> PercolatorTabWriter:
         """Either open existing file in append mode or new file in write mode."""
-        file_existed = self.filename.is_file()
-        mode = "at" if file_existed else "wt"
         self._open_file = _PercolatorTabIO(
             self.filename, mode, newline="", protein_separator=self._protein_separator
         )
