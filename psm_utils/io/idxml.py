@@ -404,11 +404,6 @@ class IdXMLWriter(WriterBase):
             hit_dict = {psm.provenance_data[str(psm.peptidoform)]: psm for psm in psms}
             # Update PeptideHits according to the PSM objects
             updated_peptide_hits = []
-            for peptide_hit in peptide_id.getHits():
-                sequence = peptide_hit.getSequence().toString()
-                psm = hit_dict[sequence]
-                self._update_peptide_hit(peptide_hit, psm)
-                updated_peptide_hits.append(peptide_hit)
 
             peptide_id.setHits(updated_peptide_hits)
 
