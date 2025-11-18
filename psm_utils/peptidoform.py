@@ -438,14 +438,7 @@ class Peptidoform:
                     else:
                         new_mods.append(mod)
                 except AttributeError:
-                    if isinstance(mod, proforma.ModificationRule):
-                        if mod.modification_tag.value in mapping:
-                            mod.modification_tag = proforma.process_tag_tokens(
-                                mapping[mod.modification_tag.value]
-                            )
-                        new_mods.append(mod)
-                    else:
-                        mod.value  # re-raise AttributeError
+                    pass
             return new_mods
 
         # Sequential modifications
@@ -462,8 +455,7 @@ class Peptidoform:
             "labile_modifications",
             "fixed_modifications",
         ]:
-            if self.properties[mod_type]:
-                self.properties[mod_type] = _rename_modification_list(self.properties[mod_type])
+            pass
 
     def add_fixed_modifications(
         self, modification_rules: list[tuple[str, list[str]]] | dict[str, list[str]]
