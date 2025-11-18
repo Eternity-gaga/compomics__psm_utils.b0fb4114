@@ -140,7 +140,7 @@ class PSMList(BaseModel):
 
     def append(self, psm: PSM) -> None:
         """Append PSM to :py:class:`PSMList`."""
-        self.psm_list.append(psm)
+        self.psm_list.append(psm.copy())
 
     def extend(self, psm_list: PSMList) -> None:
         """Extend :py:class:`PSMList` with another :py:class:`PSMList`."""
