@@ -102,10 +102,11 @@ class PSM(BaseModel):
         setattr(self, item, value)
 
     @property
-    def precursor_mz_error(self) -> float:
+    def precursor_mz_error(self) ->float:
         """Difference between observed and theoretical m/z in Da."""
-        theoretical_mz = self.peptidoform.theoretical_mz
-        return self.precursor_mz - theoretical_mz
+        if self.precursor_mz is None or self.peptidoform.theoretical_mz is None:
+            return None
+        return self.precursor_mz - self.peptidoform.theoretical_mz
 
     def get_precursor_charge(self) -> int:
         """Precursor charge, as embedded in :py:attr:`PSM.peptidoform`."""
