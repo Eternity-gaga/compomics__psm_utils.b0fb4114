@@ -78,7 +78,7 @@ class FlashLFQReader(ReaderBase):
             return [protein_accession]  # Single protein
 
 
-class FlashLFQWriter(WriterBase):
+class FlashLFQWriter():
     """Reader for FlashLFQ TSV format."""
 
     def __init__(
