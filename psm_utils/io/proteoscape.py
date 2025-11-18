@@ -94,7 +94,7 @@ def _parse_entry(entry: dict) -> PSM:
         ),
         spectrum_id=entry["ms2_id"],
         run=entry.get("run", None),
-        is_decoy=all(DECOY_PATTERN.match(p) for p in entry["locus_name"]),
+        is_decoy=any(DECOY_PATTERN.match(p) for p in entry["locus_name"]),
         score=entry["x_corr_score"],
         precursor_mz=entry["precursor_mz"],
         retention_time=entry["rt"],
