@@ -426,26 +426,19 @@ class Peptidoform:
         """
 
         def _rename_modification_list(mods):
+            """Rename modification tags in list according to mapping."""
             new_mods = []
             for mod in mods:
-                try:
-                    if isinstance(mod, proforma.MassModification):
-                        mod_value = format_number_as_string(mod.value)
-                    else:
-                        mod_value = mod.value
-                    if mod_value in mapping:
-                        new_mods.append(proforma.process_tag_tokens(mapping[mod_value]))
-                    else:
-                        new_mods.append(mod)
-                except AttributeError:
-                    if isinstance(mod, proforma.ModificationRule):
-                        if mod.modification_tag.value in mapping:
-                            mod.modification_tag = proforma.process_tag_tokens(
-                                mapping[mod.modification_tag.value]
-                            )
-                        new_mods.append(mod)
-                    else:
-                        mod.value  # re-raise AttributeError
+                if mod.value in mapping:
+                    # Create new tag with same attributes but new value
+                    new_mod = type(mod)(mapping[mod.value])
+                    # Copy all attributes except value
+                    for attr in mod.__dict__:
+                        if attr != "value":
+                            setattr(new_mod, attr, getattr(mod, attr))
+                    new_mods.append(new_mod)
+                else:
+                    new_mods.append(mod)
             return new_mods
 
         # Sequential modifications
