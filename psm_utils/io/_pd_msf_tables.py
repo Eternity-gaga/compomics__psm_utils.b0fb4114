@@ -61,8 +61,7 @@ class AminoAcidModificationsAminoAcidsNL(Base):
 
 
 class AminoAcidModificationsNeutralLoss(Base):
-    __tablename__ = "AminoAcidModificationsNeutralLosses"
-
+    __tablename__ = 'AminoAcidModificationsNeutralLosses'
     NeutralLossID = Column(Integer, primary_key=True)
     Name = Column(String, nullable=False)
     MonoisotopicMass = Column(Float, nullable=False)
@@ -112,8 +111,7 @@ class AnnotationGroup(Base):
 
 
 class AnnotationType(Base):
-    __tablename__ = "AnnotationTypes"
-
+    __tablename__ = 'AnnotationTypes'
     AnnotationTypeId = Column(Integer, primary_key=True)
     Name = Column(String, nullable=False)
     Description = Column(Text)
@@ -147,8 +145,7 @@ class AnnotationsProtein(Base):
 
 
 class Chromatogram(Base):
-    __tablename__ = "Chromatograms"
-
+    __tablename__ = 'Chromatograms'
     FileID = Column(Integer, primary_key=True, nullable=False)
     TraceType = Column(Integer, primary_key=True, nullable=False)
     Chromatogram = Column(String, nullable=False)
@@ -577,9 +574,9 @@ class ProcessingNode(Base):
 
 
 class ProcessingNodesSpectra(Base):
-    __tablename__ = "ProcessingNodesSpectra"
-
-    SendingProcessingNodeNumber = Column(Integer, primary_key=True, nullable=False)
+    __tablename__ = 'ProcessingNodesSpectra'
+    SendingProcessingNodeNumber = Column(Integer, primary_key=True,
+        nullable=False)
     SpectrumID = Column(Integer, primary_key=True, nullable=False, index=True)
 
 
