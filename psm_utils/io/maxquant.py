@@ -144,11 +144,9 @@ class MSMSReader(ReaderBase):
 
             # if C-term mod
             elif match.end() == modified_seq_len:
-                modified_seq = re.sub(rf"\({se_mod_string}\)", rf"-[{match[1]}]", modified_seq)
-
-            # if modification on amino acid
-            else:
                 modified_seq = re.sub(rf"\({se_mod_string}\)", rf"[{match[1]}]", modified_seq)
+            else:
+                modified_seq = re.sub(rf"\({se_mod_string}\)", rf"-[{match[1]}]", modified_seq)
 
         modified_seq += f"/{charge}"
 
