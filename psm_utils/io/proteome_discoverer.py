@@ -22,6 +22,135 @@ COMPATIBLE_VERSIONS = [79]
 class MSFReader(ReaderBase):
     """Reader for Proteome Discoverer MSF files."""
 
+    def _get_terminal_modifications(self, is_decoy: bool) -> Dict[int, Tuple[int, int]]:
+        """Get terminal modifications for a peptide."""
+        PeptidesTerminalModification = (
+            msf.PeptidesTerminalModification if is_decoy else msf.PeptidesTerminalModificationDecoy
+        )
+        query = (
+            self._session.query(
+                PeptidesTerminalModification.PeptideID,
+                msf.AminoAcidModification.PositionType,
+                msf.AminoAcidModification.UnimodAccession,
+            )
+            .select_from(msf.AminoAcidModification)
+            .join(
+                PeptidesTerminalModification,
+                PeptidesTerminalModification.TerminalModificationID
+                == msf.AminoAcidModification.AminoAcidModificationID,
+            )
+        )
+        terminal_modifications = defaultdict(list)
+        for peptide_id, position_type, unimod_accession in query:
+            terminal_modifications[peptide_id].append((position_type, unimod_accession))
+        return terminal_modifications
+
+    def __iter__(self):
+        """Iterate over file and return PSMs one-by-one."""
+        for is_decoy in [False, True]:
+            modifications = self._get_modifications(is_decoy)
+            terminal_modifications = self._get_terminal_modifications(is_decoy)
+            protein_entries = self._get_protein_entries(is_decoy)
+            main_score = self._get_main_score(is_decoy)
+            secondary_scores = self._get_secondary_scores(is_decoy)
+
+            for entry in self._iter_peptides(is_decoy):
+                peptide_id = entry.PeptideDecoy.PeptideID if is_decoy else entry.Peptide.PeptideID
+                yield self._parse_entry(
+                    entry,
+                    modifications[peptide_id],
+                    terminal_modifications[peptide_id],
+                    protein_entries[peptide_id],
+                    main_score[peptide_id],
+                    secondary_scores[peptide_id],
+                    is_decoy,
+                )
+
+    def _get_modifications(self, is_decoy: bool) -> Dict[int, Tuple[int, int]]:
+        """Get all modifications per peptide ID."""
+        PeptidesAminoAcidModification = (
+            msf.PeptidesAminoAcidModificationsDecoy
+            if is_decoy
+            else msf.PeptidesAminoAcidModification
+        )
+        query = (
+            self._session.query(
+                PeptidesAminoAcidModification.PeptideID,
+                PeptidesAminoAcidModification.Position,
+                msf.AminoAcidModification.UnimodAccession,
+            )
+            .select_from(PeptidesAminoAcidModification)
+            .join(
+                msf.AminoAcidModification,
+                PeptidesAminoAcidModification.AminoAcidModificationID
+                == msf.AminoAcidModification.AminoAcidModificationID,
+            )
+        )
+        modifications_by_peptide = defaultdict(list)
+        for peptide_id, position, unimod_accession in query:
+            modifications_by_peptide[peptide_id].append((position, unimod_accession))
+
+        return modifications_by_peptide
+
+    def _check_version(self):
+        """Check if MSF file version is compatible."""
+        version = self._session.query(msf.SchemaInfo.Version).first()[0]
+        if version not in COMPATIBLE_VERSIONS:
+            logger.warning(
+                f"MSF file version {version} might not be compatible with this reader. "
+                f"Checked versions are: {COMPATIBLE_VERSIONS}."
+            )
+
+    def _parse_entry(
+        self,
+        entry: Tuple[msf.Peptide, msf.SpectrumHeader, msf.MassPeak, msf.FileInfo],
+        modifications: List[Tuple[int, int]],
+        terminal_modifications: List[Tuple[int, int]],
+        protein_entries: List[str],
+        main_score: Tuple[float, str],
+        secondary_scores: Dict[str, float],
+        is_decoy: bool,
+    ) -> PSM:
+        """Parse an entry from the MSF file."""
+        peptide = entry.PeptideDecoy if is_decoy else entry.Peptide
+        return PSM(
+            peptidoform=self._compile_peptidoform(
+                peptide.Sequence,
+                entry.SpectrumHeader.Charge,
+                modifications,
+                terminal_modifications,
+            ),
+            spectrum_id=entry.SpectrumHeader.LastScan,
+            run=Path(entry.FileInfo.FileName).stem,
+            is_decoy=is_decoy,
+            score=main_score[0],
+            qvalue=None,
+            pep=None,
+            precursor_mz=entry.MassPeak.Mass,
+            retention_time=entry.SpectrumHeader.RetentionTime,
+            ion_mobility=None,
+            protein_list=protein_entries,
+            rank=peptide.SearchEngineRank,
+            source="proteome_discoverer",
+            provenance_data={
+                "scan_numbers": entry.SpectrumHeader.ScanNumbers,
+            },
+            metadata={
+                "ms1_intensity": str(entry.MassPeak.Intensity),
+                "ms1_percent_isolation_interference": str(
+                    entry.MassPeak.PercentIsolationInterference
+                ),
+                "ms1_ion_inject_time": str(entry.MassPeak.IonInjectTime),
+                "main_score_name": main_score[1],
+                **secondary_scores,
+            },
+            rescoring_features={
+                "missed_cleavages": peptide.MissedCleavages,
+                "total_ions_count": peptide.TotalIonsCount,
+                "matched_ions_count": peptide.MatchedIonsCount,
+            },
+        )
+
     def __init__(
         self,
         filename: Union[str, Path],
@@ -50,112 +179,24 @@ class MSFReader(ReaderBase):
             self._session.query(peptide).count() for peptide in [msf.Peptide, msf.PeptideDecoy]
         )
 
-    def __iter__(self):
-        """Iterate over file and return PSMs one-by-one."""
-        for is_decoy in [False, True]:
-            modifications = self._get_modifications(is_decoy)
-            terminal_modifications = self._get_terminal_modifications(is_decoy)
-            protein_entries = self._get_protein_entries(is_decoy)
-            main_score = self._get_main_score(is_decoy)
-            secondary_scores = self._get_secondary_scores(is_decoy)
-
-            for entry in self._iter_peptides(is_decoy):
-                peptide_id = entry.PeptideDecoy.PeptideID if is_decoy else entry.Peptide.PeptideID
-                yield self._parse_entry(
-                    entry,
-                    modifications[peptide_id],
-                    terminal_modifications[peptide_id],
-                    protein_entries[peptide_id],
-                    main_score[peptide_id],
-                    secondary_scores[peptide_id],
-                    is_decoy,
-                )
-
-    def _check_version(self):
-        """Check if MSF file version is compatible."""
-        version = self._session.query(msf.SchemaInfo.Version).first()[0]
-        if version not in COMPATIBLE_VERSIONS:
-            logger.warning(
-                f"MSF file version {version} might not be compatible with this reader. "
-                f"Checked versions are: {COMPATIBLE_VERSIONS}."
-            )
-
-    def _iter_peptides(self, is_decoy: bool):
-        """Iterate over peptides in MSF file."""
-        Peptide = msf.PeptideDecoy if is_decoy else msf.Peptide
-        for entry in (
-            self._session.query(Peptide, msf.SpectrumHeader, msf.MassPeak, msf.FileInfo)
-            .select_from(Peptide)
-            .join(msf.SpectrumHeader, Peptide.SpectrumID == msf.SpectrumHeader.SpectrumID)
-            .join(msf.MassPeak, msf.MassPeak.MassPeakID == msf.SpectrumHeader.MassPeakID)
-            .join(msf.FileInfo, msf.FileInfo.FileID == msf.MassPeak.FileID)
-        ):
-            yield entry
-
-    def _get_modifications(self, is_decoy: bool) -> Dict[int, Tuple[int, int]]:
-        """Get all modifications per peptide ID."""
-        PeptidesAminoAcidModification = (
-            msf.PeptidesAminoAcidModificationsDecoy
-            if is_decoy
-            else msf.PeptidesAminoAcidModification
-        )
+    def _get_secondary_scores(self, is_decoy: bool) -> Dict[int, Dict[str, float]]:
+        """Get secondary scores and their names for a peptide."""
+        PeptideScore = msf.PeptideScoreDecoy if is_decoy else msf.PeptideScore
         query = (
             self._session.query(
-                PeptidesAminoAcidModification.PeptideID,
-                PeptidesAminoAcidModification.Position,
-                msf.AminoAcidModification.UnimodAccession,
+                PeptideScore.PeptideID, PeptideScore.ScoreValue, msf.ProcessingNodeScore.ScoreName
             )
-            .select_from(PeptidesAminoAcidModification)
+            .select_from(PeptideScore)
             .join(
-                msf.AminoAcidModification,
-                PeptidesAminoAcidModification.AminoAcidModificationID
-                == msf.AminoAcidModification.AminoAcidModificationID,
+                msf.ProcessingNodeScore,
+                msf.ProcessingNodeScore.ScoreID == PeptideScore.ScoreID,
             )
+            .filter(msf.ProcessingNodeScore.IsMainScore == False)  # noqa: E712
         )
-        modifications_by_peptide = defaultdict(list)
-        for peptide_id, position, unimod_accession in query:
-            modifications_by_peptide[peptide_id].append((position, unimod_accession))
-
-        return modifications_by_peptide
-
-    def _get_terminal_modifications(self, is_decoy: bool) -> Dict[int, Tuple[int, int]]:
-        """Get terminal modifications for a peptide."""
-        PeptidesTerminalModification = (
-            msf.PeptidesTerminalModification if is_decoy else msf.PeptidesTerminalModificationDecoy
-        )
-        query = (
-            self._session.query(
-                PeptidesTerminalModification.PeptideID,
-                msf.AminoAcidModification.PositionType,
-                msf.AminoAcidModification.UnimodAccession,
-            )
-            .select_from(msf.AminoAcidModification)
-            .join(
-                PeptidesTerminalModification,
-                PeptidesTerminalModification.TerminalModificationID
-                == msf.AminoAcidModification.AminoAcidModificationID,
-            )
-        )
-        terminal_modifications = defaultdict(list)
-        for peptide_id, position_type, unimod_accession in query:
-            terminal_modifications[peptide_id].append((position_type, unimod_accession))
-        return terminal_modifications
-
-    def _get_protein_entries(self, is_decoy: bool) -> Dict[int, List[str]]:
-        """Get protein descriptions or a peptide."""
-        PeptidesProtein = msf.PeptidesProteinDecoy if is_decoy else msf.PeptidesProtein
-        query = (
-            self._session.query(PeptidesProtein.PeptideID, msf.ProteinAnnotation.Description)
-            .select_from(PeptidesProtein)
-            .join(
-                msf.ProteinAnnotation,
-                PeptidesProtein.ProteinID == msf.ProteinAnnotation.ProteinID,
-            )
-        )
-        proteins = defaultdict(list)
-        for peptide_id, description in query:
-            proteins[peptide_id].append(re.sub(r"^>", "", description))
-        return proteins
+        scores = defaultdict(dict)
+        for peptide_id, score_value, score_name in query:
+            scores[peptide_id][score_name] = score_value
+        return scores
 
     def _get_main_score(self, is_decoy: bool) -> Dict[int, Tuple[float, str]]:
         """Get main score and its name for a peptide."""
@@ -174,25 +215,6 @@ class MSFReader(ReaderBase):
         scores = dict()
         for peptide_id, score_value, score_name in query:
             scores[peptide_id] = (score_value, score_name)
-        return scores
-
-    def _get_secondary_scores(self, is_decoy: bool) -> Dict[int, Dict[str, float]]:
-        """Get secondary scores and their names for a peptide."""
-        PeptideScore = msf.PeptideScoreDecoy if is_decoy else msf.PeptideScore
-        query = (
-            self._session.query(
-                PeptideScore.PeptideID, PeptideScore.ScoreValue, msf.ProcessingNodeScore.ScoreName
-            )
-            .select_from(PeptideScore)
-            .join(
-                msf.ProcessingNodeScore,
-                msf.ProcessingNodeScore.ScoreID == PeptideScore.ScoreID,
-            )
-            .filter(msf.ProcessingNodeScore.IsMainScore == False)  # noqa: E712
-        )
-        scores = defaultdict(dict)
-        for peptide_id, score_value, score_name in query:
-            scores[peptide_id][score_name] = score_value
         return scores
 
     def _compile_peptidoform(
@@ -253,52 +275,30 @@ class MSFReader(ReaderBase):
 
         return Peptidoform(proforma.ProForma(sequence, properties))
 
-    def _parse_entry(
-        self,
-        entry: Tuple[msf.Peptide, msf.SpectrumHeader, msf.MassPeak, msf.FileInfo],
-        modifications: List[Tuple[int, int]],
-        terminal_modifications: List[Tuple[int, int]],
-        protein_entries: List[str],
-        main_score: Tuple[float, str],
-        secondary_scores: Dict[str, float],
-        is_decoy: bool,
-    ) -> PSM:
-        """Parse an entry from the MSF file."""
-        peptide = entry.PeptideDecoy if is_decoy else entry.Peptide
-        return PSM(
-            peptidoform=self._compile_peptidoform(
-                peptide.Sequence,
-                entry.SpectrumHeader.Charge,
-                modifications,
-                terminal_modifications,
-            ),
-            spectrum_id=entry.SpectrumHeader.LastScan,
-            run=Path(entry.FileInfo.FileName).stem,
-            is_decoy=is_decoy,
-            score=main_score[0],
-            qvalue=None,
-            pep=None,
-            precursor_mz=entry.MassPeak.Mass,
-            retention_time=entry.SpectrumHeader.RetentionTime,
-            ion_mobility=None,
-            protein_list=protein_entries,
-            rank=peptide.SearchEngineRank,
-            source="proteome_discoverer",
-            provenance_data={
-                "scan_numbers": entry.SpectrumHeader.ScanNumbers,
-            },
-            metadata={
-                "ms1_intensity": str(entry.MassPeak.Intensity),
-                "ms1_percent_isolation_interference": str(
-                    entry.MassPeak.PercentIsolationInterference
-                ),
-                "ms1_ion_inject_time": str(entry.MassPeak.IonInjectTime),
-                "main_score_name": main_score[1],
-                **secondary_scores,
-            },
-            rescoring_features={
-                "missed_cleavages": peptide.MissedCleavages,
-                "total_ions_count": peptide.TotalIonsCount,
-                "matched_ions_count": peptide.MatchedIonsCount,
-            },
+    def _iter_peptides(self, is_decoy: bool):
+        """Iterate over peptides in MSF file."""
+        Peptide = msf.PeptideDecoy if is_decoy else msf.Peptide
+        for entry in (
+            self._session.query(Peptide, msf.SpectrumHeader, msf.MassPeak, msf.FileInfo)
+            .select_from(Peptide)
+            .join(msf.SpectrumHeader, Peptide.SpectrumID == msf.SpectrumHeader.SpectrumID)
+            .join(msf.MassPeak, msf.MassPeak.MassPeakID == msf.SpectrumHeader.MassPeakID)
+            .join(msf.FileInfo, msf.FileInfo.FileID == msf.MassPeak.FileID)
+        ):
+            yield entry
+
+    def _get_protein_entries(self, is_decoy: bool) -> Dict[int, List[str]]:
+        """Get protein descriptions or a peptide."""
+        PeptidesProtein = msf.PeptidesProteinDecoy if is_decoy else msf.PeptidesProtein
+        query = (
+            self._session.query(PeptidesProtein.PeptideID, msf.ProteinAnnotation.Description)
+            .select_from(PeptidesProtein)
+            .join(
+                msf.ProteinAnnotation,
+                PeptidesProtein.ProteinID == msf.ProteinAnnotation.ProteinID,
+            )
         )
+        proteins = defaultdict(list)
+        for peptide_id, description in query:
+            proteins[peptide_id].append(re.sub(r"^>", "", description))
+        return proteins
