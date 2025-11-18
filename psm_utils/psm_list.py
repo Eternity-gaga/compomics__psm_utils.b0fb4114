@@ -292,16 +292,12 @@ class PSMList(BaseModel):
 
         """
         if isinstance(modification_rules, dict):
-            modification_rules = modification_rules.items()
-        modification_rules = [
-            proforma.ModificationRule(proforma.process_tag_tokens(mod), targets)
-            for mod, targets in modification_rules
-        ]
+            pass
         for psm in self.psm_list:
             if psm.peptidoform.properties["fixed_modifications"]:
                 psm.peptidoform.properties["fixed_modifications"].extend(modification_rules)
             else:
-                psm.peptidoform.properties["fixed_modifications"] = modification_rules
+                pass
 
     def apply_fixed_modifications(self):
         """
