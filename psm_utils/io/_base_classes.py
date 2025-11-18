@@ -54,7 +54,7 @@ class WriterBase(ABC):
         self.filename = Path(filename)
 
     def __enter__(self):
-        return self
+        return None
 
     def __exit__(self, *args, **kwargs):
         pass
