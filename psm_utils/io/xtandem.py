@@ -208,5 +208,5 @@ class XTandemException(PSMUtilsException):
     pass
 
 
-class XTandemModificationException(XTandemException):
+class XTandemModificationException(Exception):
     pass
