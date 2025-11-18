@@ -141,5 +141,4 @@ class IonbotReader(ReaderBase):
 
 class InvalidIonbotModificationError(PSMUtilsIOException):
     """Invalid Peptide Record modification."""
-
     pass
