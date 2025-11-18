@@ -104,7 +104,6 @@ class PercolatorTabReader(ReaderBase):
                 )
 
     def __iter__(self) -> Iterable[PSM]:
-        """Iterate over file and return PSMs one-by-one."""
         with _PercolatorTabIO(
             self.filename, "rt", protein_separator=self._protein_separator
         ) as open_file:
@@ -115,6 +114,7 @@ class PercolatorTabReader(ReaderBase):
                 else:
                     psm = self._parse_entry(entry)
                     yield psm
+        """Iterate over file and return PSMs one-by-one."""
 
     @staticmethod
     def _read_header(filename):
