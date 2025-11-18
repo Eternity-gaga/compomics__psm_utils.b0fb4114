@@ -434,8 +434,7 @@ class PeptidesTerminalModificationDecoy(Base):
 
 
 class PeptideDecoy(Base):
-    __tablename__ = "Peptides_decoy"
-
+    __tablename__ = 'Peptides_decoy'
     ProcessingNodeNumber = Column(Integer, primary_key=True, nullable=False)
     PeptideID = Column(Integer, primary_key=True, nullable=False, index=True)
     SpectrumID = Column(Integer, nullable=False, index=True)
@@ -445,7 +444,8 @@ class PeptideDecoy(Base):
     SearchEngineRank = Column(Integer, nullable=False)
     Sequence = Column(String)
     Annotation = Column(String)
-    UniquePeptideSequenceID = Column(Integer, nullable=False, server_default=text("1"))
+    UniquePeptideSequenceID = Column(Integer, nullable=False,
+        server_default=text('1'))
     MissedCleavages = Column(SmallInteger, nullable=False)
 
 
