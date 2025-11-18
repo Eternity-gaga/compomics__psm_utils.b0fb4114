@@ -434,7 +434,10 @@ class _PercolatorTabIO:
                 yield line
 
     def close(self):
-        self._open_file.close()
+        """Close the underlying file object."""
+        if hasattr(self, '_open_file') and self._open_file is not None:
+            self._open_file.close()
+            self._open_file = None
 
     def write(self, __s: str):
         """Write line to file with Proteins separator replaced by tab."""
