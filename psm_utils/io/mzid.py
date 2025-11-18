@@ -222,65 +222,75 @@ class MzidReader(ReaderBase):
         protein_list = [d["accession"] for d in peptide_evidence_list if "accession" in d.keys()]
         return isdecoy, protein_list
 
-    def _get_peptide_spectrum_match(
-        self,
-        spectrum_id: str,
-        spectrum_title: Union[str, None],
-        run: Union[str, None],
-        rt: Union[float, None],
-        ion_mobility: Union[float, None],
-        spectrum_identification_item: dict[str, str | float | list],
-    ) -> PSM:
+    def _get_peptide_spectrum_match(self, spectrum_id: str, spectrum_title:
+        Union[str, None], run: Union[str, None], rt: Union[float, None],
+        ion_mobility: Union[float, None], spectrum_identification_item: dict[
+        str, str | float | list]) ->PSM:
         """Parse single mzid entry to :py:class:`~psm_utils.peptidoform.Peptidoform`."""
-        sii = spectrum_identification_item
-        try:
-            modifications = sii["Modification"]
-        except KeyError:
-            modifications = []
-        sequence = sii["PeptideSequence"]
-        charge = sii["chargeState"] if "chargeState" in sii else None
-        peptidoform = self._parse_peptidoform(sequence, modifications, charge)
-        is_decoy, protein_list = self._parse_peptide_evidence_ref(sii["PeptideEvidenceRef"])
-        try:
-            precursor_mz = sii["experimentalMassToCharge"]
-        except KeyError:
-            precursor_mz = None
+        # Parse Peptidoform
+        peptidoform = self._parse_peptidoform(
+            spectrum_identification_item["PeptideSequence"],
+            spectrum_identification_item["Modification"],
+            spectrum_identification_item["chargeState"],
+        )
 
-        # Override spectrum-level RT if present at PSM level
-        if self._rt_key:
-            rt = float(sii[self._rt_key])
+        # Parse protein information
+        is_decoy, protein_list = self._parse_peptide_evidence_ref(
+            spectrum_identification_item["PeptideEvidenceRef"]
+        )
 
-        metadata = {col: str(sii[col]) for col in sii.keys() if col not in self._non_metadata_keys}
+        # Get scores
+        score = (
+            float(spectrum_identification_item[self._score_key])
+            if self._score_key in spectrum_identification_item
+            else None
+        )
+        qvalue = (
+            float(spectrum_identification_item[self._qvalue_key])
+            if self._qvalue_key in spectrum_identification_item
+            else None
+        )
+        pep = (
+            float(spectrum_identification_item[self._pep_key])
+            if self._pep_key in spectrum_identification_item
+            else None
+        )
 
-        # Prefer spectrum title (identical to titles in MGF), fall back to spectrumID
-        if spectrum_title:
-            metadata["mzid_spectrum_id"] = spectrum_id
-            psm_spectrum_id = spectrum_title
-        else:
-            psm_spectrum_id = spectrum_id
+        # Get retention time from PSM if not available from spectrum
+        if rt is None and self._rt_key in spectrum_identification_item:
+            rt = float(spectrum_identification_item[self._rt_key])
 
-        try:
-            score = sii[self._score_key]
-        except KeyError:
-            score = None
-        psm = PSM(
+        # Get experimental m/z
+        precursor_mz = float(spectrum_identification_item["experimentalMassToCharge"])
+
+        # Get rank
+        rank = int(spectrum_identification_item["rank"])
+
+        # Collect metadata from remaining fields
+        metadata = {
+            key: value
+            for key, value in spectrum_identification_item.items()
+            if key not in self._non_metadata_keys
+        }
+        metadata["mzid_spectrum_id"] = spectrum_id
+
+        # Create and return PSM
+        return PSM(
             peptidoform=peptidoform,
-            spectrum_id=psm_spectrum_id,
+            spectrum_id=spectrum_title if spectrum_title else spectrum_id,
             run=run,
-            is_decoy=is_decoy,
-            score=score,
-            qvalue=sii[self._qvalue_key] if self._qvalue_key else None,
-            pep=sii[self._pep_key] if self._pep_key else None,
             precursor_mz=precursor_mz,
             retention_time=rt,
             ion_mobility=ion_mobility,
             protein_list=protein_list,
-            rank=sii["rank"] if "rank" in sii else None,
+            is_decoy=is_decoy,
+            score=score,
+            qvalue=qvalue,
+            pep=pep,
+            rank=rank,
             source=self._source,
-            provenance_data={"mzid_filename": str(self.filename)},
             metadata=metadata,
         )
-        return psm
 
     def _get_non_metadata_keys(self, keys: list):
         """Gather all the keys at PSM-level that should not be written to metadata."""
