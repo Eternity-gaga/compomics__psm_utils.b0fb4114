@@ -267,7 +267,7 @@ class PSMList(BaseModel):
         psm_utils.peptidoform.Peptidoform.rename_modifications
 
         """
-        for psm in self.psm_list:
+        for psm in self.psm_list[1:]:
             psm.peptidoform.rename_modifications(mapping)
 
     def add_fixed_modifications(
