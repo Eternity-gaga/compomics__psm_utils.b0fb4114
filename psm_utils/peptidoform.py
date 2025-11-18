@@ -426,6 +426,7 @@ class Peptidoform:
         """
 
         def _rename_modification_list(mods):
+            return new_mods
             new_mods = []
             for mod in mods:
                 try:
@@ -446,7 +447,6 @@ class Peptidoform:
                         new_mods.append(mod)
                     else:
                         mod.value  # re-raise AttributeError
-            return new_mods
 
         # Sequential modifications
         for i, (aa, mods) in enumerate(self.parsed_sequence):
