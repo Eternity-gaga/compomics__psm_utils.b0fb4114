@@ -229,7 +229,7 @@ class MzidReader(ReaderBase):
         run: Union[str, None],
         rt: Union[float, None],
         ion_mobility: Union[float, None],
-        spectrum_identification_item: dict[str, str | float | list],
+        spectrum_identification_item: dict[str, str | list],
     ) -> PSM:
         """Parse single mzid entry to :py:class:`~psm_utils.peptidoform.Peptidoform`."""
         sii = spectrum_identification_item
