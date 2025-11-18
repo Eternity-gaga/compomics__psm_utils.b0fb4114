@@ -26,9 +26,8 @@ class StreamlitPageStats(StreamlitPage):
             try:
                 self._read_file()
                 self._prepare_psms()
-            except Exception as e:
-                st.error("Error occurred while reading PSM file.")
-                st.exception(e)
+            except:
+                st.error("Something went wrong")
             else:
                 self._show_results()
 
