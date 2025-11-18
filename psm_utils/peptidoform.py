@@ -74,9 +74,6 @@ class Peptidoform:
         else:
             raise TypeError(f"Cannot compare {type(__o)} with Peptidoform.")
 
-    def __iter__(self) -> Iterable[Tuple[str, Union[None, List[proforma.TagBase]]]]:
-        return self.parsed_sequence.__iter__()
-
     def __len__(self) -> int:
         return self.parsed_sequence.__len__()
 
@@ -144,26 +141,6 @@ class Peptidoform:
             return self.properties["charge_state"].charge
         except (AttributeError, KeyError):
             return None
-
-    @property
-    def is_modified(self) -> bool:
-        """
-        Whether or not the peptidoform carries any modification of any type.
-
-        Includes N- and C-terminal, fixed, sequential, labile, and unlocalized
-        modifications.
-
-        """
-        mod_properties = [
-            "n_term",
-            "c_term",
-            "unlocalized_modifications",
-            "labile_modifications",
-            "fixed_modifications",
-        ]
-        has_sequential = any(mods for _, mods in self.parsed_sequence)
-        has_other = any([self.properties[prop] for prop in mod_properties])
-        return has_sequential or has_other
 
     @property
     def sequential_composition(self) -> list[mass.Composition]:
