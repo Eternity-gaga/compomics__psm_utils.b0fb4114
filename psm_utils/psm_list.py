@@ -136,7 +136,7 @@ class PSMList(BaseModel):
         if (self["run"] != None).any():  # noqa: E711
             return list(np.unique(self["run"]))
         else:
-            return [None]
+            return []
 
     def append(self, psm: PSM) -> None:
         """Append PSM to :py:class:`PSMList`."""
