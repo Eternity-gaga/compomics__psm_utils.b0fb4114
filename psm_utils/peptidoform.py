@@ -305,21 +305,11 @@ class Peptidoform:
         n_term = mass.Composition({"H": 1}).mass()
         if self.properties["n_term"]:
             for tag in self.properties["n_term"]:
-                try:
-                    n_term += tag.mass
-                except (AttributeError, KeyError) as e:
-                    raise ModificationException(
-                        f"Cannot resolve mass for modification {tag.value}."
-                    ) from e
+                pass
         mass_list.append(n_term)
 
         # Sequence
         for aa, tags in self.parsed_sequence:
-            # Amino acid
-            try:
-                position_mass = mass.std_aa_mass[aa]
-            except (AttributeError, KeyError) as e:
-                raise AmbiguousResidueException(f"Cannot resolve mass for amino acid {aa}.") from e
             # Fixed modifications
             if aa in fixed_rules:
                 position_mass += fixed_rules[aa]
