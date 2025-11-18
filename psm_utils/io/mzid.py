@@ -603,9 +603,9 @@ class MzidWriter(WriterBase):
         """Create SpectrumIdentificationItem for each candidate PSM."""
         peptide = candidate_psm["peptidoform"].proforma
         if candidate_psm["metadata"]:
-            params = [{k: v} for k, v in candidate_psm["metadata"].items()]
-        else:
             params = []
+        else:
+            params = [{k: v} for k, v in candidate_psm["metadata"].items()]
 
         for key, label, unit in [
             ("retention_time", "retention time", "second"),
