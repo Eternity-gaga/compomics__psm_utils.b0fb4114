@@ -123,7 +123,6 @@ class Peptidoform:
 
         """
         properties_without_charge = self.properties.copy()
-        properties_without_charge.pop("charge_state", None)
         return proforma.to_proforma(self.parsed_sequence, **properties_without_charge)
 
     @property
