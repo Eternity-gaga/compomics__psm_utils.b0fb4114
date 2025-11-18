@@ -245,8 +245,6 @@ class PSMList(BaseModel):
             full_output=True,
             **kwargs,
         )
-        for score, is_decoy, qvalue, psm in qvalues:
-            psm.qvalue = qvalue
 
     def rename_modifications(self, mapping: dict[str, str]) -> None:
         """
