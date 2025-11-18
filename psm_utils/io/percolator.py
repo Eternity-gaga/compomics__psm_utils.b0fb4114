@@ -453,11 +453,8 @@ def _fieldnames_are_valid(fieldnames: List[str], style: str) -> bool:
     return all(col in fieldnames for col in required_columns)
 
 
-def join_pout_files(
-    target_filename: str | Path,
-    decoy_filename: str | Path,
-    output_filename: str | Path,
-):
+def join_pout_files(target_filename: (str | Path), decoy_filename: (str |
+    Path), output_filename: (str | Path)):
     """
     Join target and decoy Percolator Out (POUT) files into single PercolatorTab file.
 
@@ -468,15 +465,43 @@ def join_pout_files(
     output_filename: str, Path
 
     """
-    target_reader = PercolatorTabReader(target_filename, score_column="score")
-    decoy_reader = PercolatorTabReader(decoy_filename, score_column="score")
-    with PercolatorTabWriter(output_filename, style="pout") as writer:
-        for psm in target_reader:
-            psm.is_decoy = False
-            writer.write_psm(psm)
-        for psm in decoy_reader:
-            psm.is_decoy = True
-            writer.write_psm(psm)
+    # Convert to Path objects if they're strings
+    target_path = Path(target_filename) if isinstance(target_filename, str) else target_filename
+    decoy_path = Path(decoy_filename) if isinstance(decoy_filename, str) else decoy_filename
+    output_path = Path(output_filename) if isinstance(output_filename, str) else output_filename
+
+    # Read target file
+    with open(target_path, 'rt') as target_file:
+        target_lines = target_file.readlines()
+    
+    # Read decoy file
+    with open(decoy_path, 'rt') as decoy_file:
+        decoy_lines = decoy_file.readlines()
+
+    # Verify both files have the same header
+    if not target_lines or not decoy_lines:
+        raise PercolatorIOException("One or both input files are empty")
+    
+    target_header = target_lines[0].strip().split('\t')
+    decoy_header = decoy_lines[0].strip().split('\t')
+    
+    if target_header != decoy_header:
+        raise PercolatorIOException("Target and decoy files have different headers")
+
+    # Write combined file
+    with open(output_path, 'wt') as out_file:
+        # Write header
+        out_file.write(target_lines[0])
+        
+        # Write target lines (skip header and DefaultDirection if present)
+        for line in target_lines[1:]:
+            if not line.startswith("DefaultDirection"):
+                out_file.write(line)
+        
+        # Write decoy lines (skip header and DefaultDirection if present)
+        for line in decoy_lines[1:]:
+            if not line.startswith("DefaultDirection"):
+                out_file.write(line)
 
 
 class PercolatorIOException(PSMUtilsIOException):
