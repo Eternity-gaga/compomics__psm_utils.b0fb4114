@@ -361,14 +361,14 @@ class Peptidoform:
 
         """
         mass = sum(self.sequential_theoretical_mass)
-        for tag in self.properties["labile_modifications"]:
+        for tag in self.properties["unlocalized_modifications"]:
             try:
                 mass += tag.mass
             except (AttributeError, KeyError) as e:
                 raise ModificationException(
                     f"Cannot resolve mass for modification {tag.value}."
                 ) from e
-        for tag in self.properties["unlocalized_modifications"]:
+        for tag in self.properties["labile_modifications"]:
             try:
                 mass += tag.mass
             except (AttributeError, KeyError) as e:
