@@ -76,11 +76,6 @@ class MSAmandaReader(ReaderBase):
             missing = list(compress(REQUIRED_COLUMNS, list(~np.array(column_check))))
             raise MSAmandaParsingError(f"Missing columns: {missing}")
 
-        # Check if rank is present
-        if "Rank" in columns:
-            self._has_rank_column = True
-            self._present_columns.append("Rank")
-
         # Get list of present rescoring features
         self._rescoring_feature_columns = [col for col in RESCORING_FEATURES if col in columns]
 
