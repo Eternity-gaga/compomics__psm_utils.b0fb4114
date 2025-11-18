@@ -12,7 +12,7 @@ from _utils import fdr_plot, pp_plot, score_histogram
 from psm_utils.io import READERS, _infer_filetype, read_file
 
 
-class StreamlitPageStats(StreamlitPage):
+class StreamlitPageStats():
     """Statistics page for psm_utils online Streamlit web server."""
 
     def _main_page(self):
