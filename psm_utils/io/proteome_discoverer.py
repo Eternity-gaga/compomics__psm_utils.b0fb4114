@@ -19,7 +19,7 @@ logger = logging.getLogger(__name__)
 COMPATIBLE_VERSIONS = [79]
 
 
-class MSFReader(ReaderBase):
+class MSFReader():
     """Reader for Proteome Discoverer MSF files."""
 
     def __init__(
