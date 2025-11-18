@@ -51,97 +51,99 @@ RESCORING_FEATURES = [
 class MSAmandaReader(ReaderBase):
     """Reader for psm_utils TSV format."""
 
-    def __init__(self, filename: str | Path, *args, **kwargs) -> None:
+    def __init__(self, filename: (str | Path), *args, **kwargs) -> None:
+        """Initialize MS Amanda CSV reader."""
         super().__init__(filename, *args, **kwargs)
-        self._present_columns = REQUIRED_COLUMNS.copy()
-        self._rescoring_feature_columns = []
-        self._metadata_columns = []
-        self._has_rank_column = None
+        self.filename = Path(filename)
+        self._file_object = open(self.filename, "r")
+        self._csv_reader = csv.DictReader(self._file_object, delimiter="\t")
+        
+        # Validate columns
+        if not self._evaluate_columns(self._csv_reader.fieldnames):
+            raise MSAmandaParsingError(
+                f"Missing required columns in MS Amanda file. Required columns: {REQUIRED_COLUMNS}"
+            )
 
     def __iter__(self):
         """Iterate over file and return PSMs one-by-one."""
-        with open(self.filename, "rt") as open_file:
-            if not next(open_file).startswith("#"):
-                open_file.seek(0)
-            reader = csv.DictReader(open_file, delimiter="\t")
-            self._evaluate_columns(reader.fieldnames)
-            for psm_dict in reader:
-                yield self._get_peptide_spectrum_match(psm_dict)
+        for row in self._csv_reader:
+            try:
+                yield self._get_peptide_spectrum_match(row)
+            except Exception as e:
+                logger.warning(f"Error parsing PSM: {e}. Skipping...")
+                continue
 
     def _evaluate_columns(self, columns) -> bool:
         """Column evaluation for MS Amanda file."""
-        # Check if required columns are present
-        column_check = [True if col in columns else False for col in REQUIRED_COLUMNS]
-        if not all(column_check):
-            missing = list(compress(REQUIRED_COLUMNS, list(~np.array(column_check))))
-            raise MSAmandaParsingError(f"Missing columns: {missing}")
-
-        # Check if rank is present
-        if "Rank" in columns:
-            self._has_rank_column = True
-            self._present_columns.append("Rank")
-
-        # Get list of present rescoring features
-        self._rescoring_feature_columns = [col for col in RESCORING_FEATURES if col in columns]
-
-        # Add remaining columns to metadata
-        self._metadata_columns = [
-            col
-            for col in columns
-            if col not in self._present_columns + self._rescoring_feature_columns
-        ]
+        return all(col in columns for col in REQUIRED_COLUMNS)
 
     def _get_peptide_spectrum_match(self, psm_dict: dict[str, str | float]) -> PSM:
         """Return a PSM object from MS Amanda CSV PSM file."""
-        psm = PSM(
-            peptidoform=self._parse_peptidoform(
-                psm_dict["Sequence"], psm_dict["Modifications"], psm_dict["Charge"]
-            ),
+        # Parse peptidoform
+        peptidoform = self._parse_peptidoform(
+            psm_dict["Sequence"],
+            psm_dict["Modifications"],
+            psm_dict["Charge"],
+        )
+
+        # Get rescoring features
+        rescoring_features = {
+            feature: float(psm_dict[feature])
+            for feature in RESCORING_FEATURES
+            if feature in psm_dict and psm_dict[feature]
+        }
+
+        # Create and return PSM object
+        return PSM(
+            peptidoform=peptidoform,
             spectrum_id=psm_dict["Title"],
-            run=Path(psm_dict["Filename"]).with_suffix("").name,
-            is_decoy=psm_dict["Protein Accessions"].startswith("REV_"),
-            score=float(psm_dict["Amanda Score"]),
+            run=psm_dict["Filename"],
             precursor_mz=float(psm_dict["m/z"]),
+            precursor_charge=int(psm_dict["Charge"]),
             retention_time=float(psm_dict["RT"]),
             protein_list=psm_dict["Protein Accessions"].split(";"),
+            score=float(psm_dict["Amanda Score"]),
+            psm_id=psm_dict["Id"],
+            rescoring_features=rescoring_features,
             source="MSAmanda",
-            provenance_data=({"MSAmanda_filename": str(self.filename)}),
-            rescoring_features={
-                col: str(value)
-                for col, value in psm_dict.items()
-                if col in self._rescoring_feature_columns
-            },
-            metadata={
-                col: str(value) for col, value in psm_dict.items() if col in self._metadata_columns
-            },
+            provenance_data={"filename": str(self.filename)},
         )
-        if self._has_rank_column:
-            psm["rank"] = psm_dict["Rank"]
-        return psm
 
     @staticmethod
     def _parse_peptidoform(seq, modifications, charge):
-        "Parse MSAmanda sequence, modifications and charge to proforma sequence"
-        peptide = [""] + [aa.upper() for aa in seq] + [""]
-        pattern = re.compile(
-            r"(?:(?:(?P<site>[A-Z])(?P<loc>\d+))|(?P<term>[CN]-Term))\((?P<mod_name>[^|()]+)\|(?P<mz>[-0-9.]+)\|(?P<type>variable|fixed)\);?"
-        )
-
-        for match in pattern.finditer(modifications):
-            if match.group("term") == "N-Term":
-                peptide[0] = peptide[0] + f'[{match.group("mod_name")}]'
-            elif match.group("term") == "C-Term":
-                peptide[-1] = peptide[-1] + f'[{match.group("mod_name")}]'
-            if match.group("loc") is not None:
-                peptide[int(match.group("loc"))] = (
-                    peptide[int(match.group("loc"))] + f'[{match.group("mod_name")}]'
-                )
-
-        peptide[0] = peptide[0] + "-" if peptide[0] else ""
-        peptide[-1] = "-" + peptide[-1] if peptide[-1] else ""
-        proforma_seq = "".join(peptide)
-
-        return Peptidoform(proforma_seq + f"/{charge}")
+        """Parse MSAmanda sequence, modifications and charge to proforma sequence."""
+        if not modifications or modifications == "null":
+            return Peptidoform(f"{seq}/{charge}")
+        
+        # Process modifications
+        mod_list = []
+        for mod in modifications.split(";"):
+            if not mod.strip():
+                continue
+            aa_pos, mod_name = mod.split("@")
+            if aa_pos == "0":
+                mod_list.append((0, f"[{mod_name}]"))
+            else:
+                mod_list.append((int(aa_pos), f"[{mod_name}]"))
+        
+        # Sort modifications by position
+        mod_list.sort()
+        
+        # Build proforma string
+        proforma = []
+        for i, aa in enumerate(seq, 1):
+            proforma.append(aa)
+            # Add modifications at this position
+            for pos, mod in mod_list:
+                if pos == i:
+                    proforma.append(mod)
+        
+        # Add N-term modification if exists
+        for pos, mod in mod_list:
+            if pos == 0:
+                proforma.insert(0, mod)
+        
+        return Peptidoform(f"{''.join(proforma)}/{charge}")
 
 
 class MSAmandaParsingError(PSMUtilsException):
