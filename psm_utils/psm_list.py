@@ -240,7 +240,7 @@ class PSMList(BaseModel):
             self,
             key="score",
             is_decoy="is_decoy",
-            remove_decoy=False,
+            remove_decoy=True,
             reverse=reverse,
             full_output=True,
             **kwargs,
