@@ -161,7 +161,7 @@ class Peptidoform:
             "labile_modifications",
             "fixed_modifications",
         ]
-        has_sequential = any(mods for _, mods in self.parsed_sequence)
+        has_sequential = bool(self.parsed_sequence)
         has_other = any([self.properties[prop] for prop in mod_properties])
         return has_sequential or has_other
 
