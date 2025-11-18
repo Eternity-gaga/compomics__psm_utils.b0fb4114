@@ -72,22 +72,21 @@ def cli():
 )
 @click.option("--input-filetype", default="infer", help="Input filetype")
 @click.option("--output-filetype", default="infer", help="Output filetype")
-def convert(
-    input_filename,
-    output_filename,
-    input_filetype,
-    output_filetype,
-):
+def convert(input_filename, output_filename, input_filetype, output_filetype):
     """Convert PSM file from one format into another."""
-    logger.info("Starting file conversion...")
-    psm_utils.io.convert(
-        input_filename,
-        output_filename,
-        input_filetype=input_filetype,
-        output_filetype=output_filetype,
-        show_progressbar=True,
+    """TODO: Implement this function"""
+    # Read PSMs from input file
+    psms = psm_utils.io.read_file(
+        filename=input_filename,
+        filetype=input_filetype if input_filetype != "infer" else None,
     )
-    logger.info("Finished file conversion! ✅")
+    
+    # Write PSMs to output file
+    psm_utils.io.write_file(
+        psms=psms,
+        filename=output_filename,
+        filetype=output_filetype if output_filetype != "infer" else None,
+    )
 
 
 if __name__ == "__main__":
