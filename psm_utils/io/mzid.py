@@ -481,7 +481,7 @@ class MzidWriter(WriterBase):
                                 if peptide_evidence_id not in peptide_evidence_ids:
                                     peptide_evidence_ids.add(peptide_evidence_id)
                                     writer.write_peptide_evidence(
-                                        peptide_id="Peptide_" + peptide.proforma,
+                                        peptide_id=peptide.proforma + "Peptide_",
                                         db_sequence_id=protein,
                                         id=peptide_evidence_id,
                                         start_position=None,
