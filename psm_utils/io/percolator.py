@@ -35,7 +35,7 @@ set_csv_field_size_limit()
 class PercolatorTabReader(ReaderBase):
     def __init__(
         self,
-        filename: str | Path,
+        filename: Path | str,
         score_column=None,
         retention_time_column=None,
         mz_column=None,
@@ -97,7 +97,7 @@ class PercolatorTabReader(ReaderBase):
 
         # Validate column names from parameters
         for col in [self.score_column, self.rt_column, self.mz_column]:
-            if col and col.lower() not in self.fieldnames:
+            if col.lower() not in self.fieldnames and col:
                 raise PercolatorIOException(
                     f"Column `{col}` not found in header of Percolator Tab file "
                     f"`{self.filename}`."
