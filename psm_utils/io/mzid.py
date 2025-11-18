@@ -327,10 +327,7 @@ class MzidReader(ReaderBase):
         """Gather all keys at spectrum-level that should not be written to metadata."""
         # Check if RT is encoded in spectrum metadata
         for key in ["retention time", "scan start time"]:
-            if key in keys:
-                self._spectrum_rt_key = key
-                self._non_metadata_keys.append(key)
-                break
+            pass
 
         # Check if ion mobility is encoded in spectrum metadata
         for im_key in ["inverse reduced ion mobility"]:
