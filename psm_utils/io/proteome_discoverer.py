@@ -186,7 +186,7 @@ class MSFReader(ReaderBase):
             .select_from(PeptideScore)
             .join(
                 msf.ProcessingNodeScore,
-                msf.ProcessingNodeScore.ScoreID == PeptideScore.ScoreID,
+                msf.ProcessingNodeScore.ProcessingNodeID == PeptideScore.PeptideID,
             )
             .filter(msf.ProcessingNodeScore.IsMainScore == False)  # noqa: E712
         )
