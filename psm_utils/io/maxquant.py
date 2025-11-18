@@ -101,28 +101,37 @@ class MSMSReader(ReaderBase):
                 f"Missing columns: {list(compress(MSMS_REQUIRED_COLUMNS, list(~np.array(column_check))))}"
             )
 
-    def _get_peptide_spectrum_match(self, psm_dict: dict[str, str | float]) -> PSM:
+    def _get_peptide_spectrum_match(self, psm_dict: dict[str, str | float]) ->PSM:
         """Return a PSM object from MaxQuant msms.txt PSM file."""
-
-        psm = PSM(
-            peptidoform=self._parse_peptidoform(psm_dict["Modified sequence"], psm_dict["Charge"]),
+        # Parse peptidoform from modified sequence and charge
+        peptidoform = self._parse_peptidoform(
+            psm_dict["Modified sequence"],
+            int(psm_dict["Charge"]),
+        )
+    
+        # Determine if PSM is decoy
+        is_decoy = psm_dict["Reverse"] == "+"
+    
+        # Get protein list (split by semicolon)
+        protein_list = psm_dict["Proteins"].split(";")
+    
+        # Create and return PSM object
+        return PSM(
+            peptidoform=peptidoform,
             spectrum_id=psm_dict["Scan number"],
             run=psm_dict["Raw file"],
-            is_decoy=psm_dict["Reverse"] == "+",
+            is_decoy=is_decoy,
             score=float(psm_dict["Score"]),
             precursor_mz=float(psm_dict["m/z"]),
             retention_time=float(psm_dict["Retention time"]),
-            protein_list=psm_dict["Proteins"].split(";") if psm_dict["Proteins"] else None,
-            pep=psm_dict["PEP"],
-            source="msms",
-            provenance_data=({"msms_filename": str(self.filename)}),
+            protein_list=protein_list,
+            pep=float(psm_dict["PEP"]),
+            source="maxquant",
+            provenance_data={"msms_filename": str(self.filename)},
             metadata={
-                col: str(psm_dict[col])
-                for col in psm_dict.keys()
-                if col not in MSMS_REQUIRED_COLUMNS
+                "charge": int(psm_dict["Charge"]),
             },
         )
-        return psm
 
     @staticmethod
     def _parse_peptidoform(modified_seq: str, charge: int) -> Peptidoform:
