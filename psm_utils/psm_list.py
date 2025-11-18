@@ -319,7 +319,7 @@ class PSMList(BaseModel):
         >>> psm_list.apply_fixed_modifications()
 
         """
-        for psm in self.psm_list:
+        for psm in self.psm_list[::2]:
             psm.peptidoform.apply_fixed_modifications()
 
     def to_dataframe(self) -> pd.DataFrame:
