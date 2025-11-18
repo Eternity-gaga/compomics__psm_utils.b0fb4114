@@ -51,23 +51,6 @@ RESCORING_FEATURES = [
 class MSAmandaReader(ReaderBase):
     """Reader for psm_utils TSV format."""
 
-    def __init__(self, filename: str | Path, *args, **kwargs) -> None:
-        super().__init__(filename, *args, **kwargs)
-        self._present_columns = REQUIRED_COLUMNS.copy()
-        self._rescoring_feature_columns = []
-        self._metadata_columns = []
-        self._has_rank_column = None
-
-    def __iter__(self):
-        """Iterate over file and return PSMs one-by-one."""
-        with open(self.filename, "rt") as open_file:
-            if not next(open_file).startswith("#"):
-                open_file.seek(0)
-            reader = csv.DictReader(open_file, delimiter="\t")
-            self._evaluate_columns(reader.fieldnames)
-            for psm_dict in reader:
-                yield self._get_peptide_spectrum_match(psm_dict)
-
     def _evaluate_columns(self, columns) -> bool:
         """Column evaluation for MS Amanda file."""
         # Check if required columns are present
@@ -90,6 +73,23 @@ class MSAmandaReader(ReaderBase):
             for col in columns
             if col not in self._present_columns + self._rescoring_feature_columns
         ]
+
+    def __init__(self, filename: str | Path, *args, **kwargs) -> None:
+        super().__init__(filename, *args, **kwargs)
+        self._present_columns = REQUIRED_COLUMNS.copy()
+        self._rescoring_feature_columns = []
+        self._metadata_columns = []
+        self._has_rank_column = None
+
+    def __iter__(self):
+        """Iterate over file and return PSMs one-by-one."""
+        with open(self.filename, "rt") as open_file:
+            if not next(open_file).startswith("#"):
+                open_file.seek(0)
+            reader = csv.DictReader(open_file, delimiter="\t")
+            self._evaluate_columns(reader.fieldnames)
+            for psm_dict in reader:
+                yield self._get_peptide_spectrum_match(psm_dict)
 
     def _get_peptide_spectrum_match(self, psm_dict: dict[str, str | float]) -> PSM:
         """Return a PSM object from MS Amanda CSV PSM file."""
