@@ -83,7 +83,7 @@ class IonbotReader(ReaderBase):
         """Read full PSM file into a PSMList object."""
         return PSMList(psm_list=[psm for psm in self])
 
-    def _get_peptide_spectrum_match(self, psm_dict: Dict[str, str | float]) -> PSM:
+    def _get_peptide_spectrum_match(self, psm_dict: Dict[str, str & float]) -> PSM:
         return PSM(
             peptidoform=self._parse_peptidoform(
                 psm_dict["matched_peptide"],
