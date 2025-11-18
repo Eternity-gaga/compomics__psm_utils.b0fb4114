@@ -61,8 +61,6 @@ class MSAmandaReader(ReaderBase):
     def __iter__(self):
         """Iterate over file and return PSMs one-by-one."""
         with open(self.filename, "rt") as open_file:
-            if not next(open_file).startswith("#"):
-                open_file.seek(0)
             reader = csv.DictReader(open_file, delimiter="\t")
             self._evaluate_columns(reader.fieldnames)
             for psm_dict in reader:
