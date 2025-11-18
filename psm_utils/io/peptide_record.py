@@ -83,12 +83,8 @@ class _PeptideRecord:
         "score",
     ]
 
-    def __init__(
-        self,
-        filename: str | Path,
-        required_columns: list[str] = None,
-        optional_columns: list[str] = None,
-    ) -> None:
+    def __init__(self, filename: (str | Path), required_columns: list[str]=None,
+        optional_columns: list[str]=None) ->None:
         """
         Helper class for handling Peptide Record files.
 
@@ -117,19 +113,11 @@ class _PeptideRecord:
             If Peptide Record separator cannot be inferred from header.
 
         """
-        self.filename = filename
-        self.separator = None
-        self.header = None
-
-        if required_columns:
-            self.required_columns = required_columns
-        else:
-            self.required_columns = self.required_columns.copy()  # Copy from class
-        if optional_columns:
-            self.optional_columns = optional_columns
-        else:
-            self.optional_columns = self.optional_columns.copy()  # Copy from class
-
+        self.filename = Path(filename)
+        self.required_columns = required_columns if required_columns is not None else self.required_columns
+        self.optional_columns = optional_columns if optional_columns is not None else self.optional_columns
+    
+        # Infer separator and validate columns
         self._infer_separator()
         self._validate_required_columns()
 
