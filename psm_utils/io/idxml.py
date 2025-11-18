@@ -350,7 +350,7 @@ class IdXMLWriter(WriterBase):
         """
         raise NotImplementedError("IdXMLWriter currently does not support write_psm.")
 
-    def write_file(self, psm_list: PSMList) -> None:
+    def write_file(self, psm_list: PSMList) ->None:
         """
         Write the PSMList to the PSM file.
 
@@ -358,17 +358,27 @@ class IdXMLWriter(WriterBase):
         and rescoring features will first be merged with the existing IDs from those objects.
 
         """
-        psm_dict = psm_list.get_psm_dict()
+        if not psm_list:
+            raise IdXMLException("Cannot write empty PSMList to idXML file.")
 
+        # Organize PSMs into nested dict: collection -> run -> spectrum_id -> [PSMs]
+        psm_dict = {}
+        for psm in psm_list:
+            collection = psm.collection if hasattr(psm, 'collection') else None
+            run = psm.run if psm.run is not None else "None"
+        
+            if collection not in psm_dict:
+                psm_dict[collection] = {}
+            if run not in psm_dict[collection]:
+                psm_dict[collection][run] = {}
+            if psm.spectrum_id not in psm_dict[collection][run]:
+                psm_dict[collection][run][psm.spectrum_id] = []
+        
+            psm_dict[collection][run][psm.spectrum_id].append(psm)
+
+        # Update existing IDs or create new ones
         if self.protein_ids is not None and self.peptide_ids is not None:
             self._update_existing_ids(psm_dict)
-        # Check if one of self.protein_ids or self.peptide_ids is None
-        elif self.protein_ids is not None or self.peptide_ids is not None:
-            logger.warning(
-                "One of the protein_ids or peptide_ids is None. Falling back to creating new "
-                "idXML files solely based on the PSMList."
-            )
-            self._create_new_ids(psm_dict)
         else:
             self._create_new_ids(psm_dict)
 
