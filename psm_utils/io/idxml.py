@@ -390,16 +390,6 @@ class IdXMLWriter(WriterBase):
             else:
                 run = spectrum_files[0]
 
-            # Get PSM objects associated from runs since we are writing a merged idXML
-            # NOTE: Collections with multiple protein_ids and peptide_ids is not supported
-            try:
-                psms = psm_dict[None][run][peptide_id.getMetaValue("spectrum_reference")]
-            except KeyError as e:
-                raise IdXMLException(
-                    "Multiple collections are not supported when parsing single pyopenms protein "
-                    "and peptide objects."
-                ) from e
-
             # Dict of UNIMOD peptide sequence and PSM object
             hit_dict = {psm.provenance_data[str(psm.peptidoform)]: psm for psm in psms}
             # Update PeptideHits according to the PSM objects
