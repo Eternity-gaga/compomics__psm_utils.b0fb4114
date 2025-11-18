@@ -324,7 +324,6 @@ class PeptideRecordWriter(WriterBase):
                 "is opened in context (i.e., using the `with` statement)."
             ) from e
 
-    # TODO: Support appending to existing file?
     def write_file(self, psm_list: PSMList):
         """
         Write an entire PSMList to a new Peptide Record PSM file.
