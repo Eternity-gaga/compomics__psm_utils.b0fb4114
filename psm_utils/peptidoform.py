@@ -15,135 +15,55 @@ class Peptidoform:
     Peptide sequence, modifications and charge state represented in ProForma notation.
     """
 
-    def __init__(self, proforma_sequence: Union[str, proforma.ProForma]) -> None:
+    @property
+    def theoretical_mz(self) -> float | None:
         """
-        Peptide sequence, modifications and charge state represented in ProForma notation.
+        Monoisotopic mass-to-charge ratio of the full peptidoform.
 
-        Parameters
-        ----------
-        proforma_sequence
-            Peptidoform sequence in ProForma v2 notation as :py:class:`str` or
-            :py:class:`pyteomics.proforma.ProForma` object.
-
-        Attributes
-        ----------
-        parsed_sequence : list
-            List of tuples with residue and modifications for each location.
-        properties : dict[str, Any]
-            Dict with sequence-wide properties.
+        Includes all modifications, also labile and unlocalized.
 
         Examples
         --------
-        >>> peptidoform = Peptidoform("ACDM[Oxidation]EK")
-        >>> peptidoform.theoretical_mass
-        711.2567622919099
+        >>> Peptidoform("ACDEK/2").theoretical_mz
+        283.11850622153
+
+        >>> Peptidoform("AC[+57.021464]DEK/2").theoretical_mz
+        311.62923822153
 
         """
-        if isinstance(proforma_sequence, str):
-            try:
-                self.parsed_sequence, self.properties = proforma.parse(proforma_sequence)
-            except proforma.ProFormaError as e:
-                raise PeptidoformException(
-                    f"Could not parse ProForma sequence: {proforma_sequence}"
-                ) from e
-        elif isinstance(proforma_sequence, proforma.ProForma):
-            self.parsed_sequence = proforma_sequence.sequence
-            self.properties = proforma_sequence.properties
+        if self.precursor_charge:
+            return mass_to_mz(self.theoretical_mass, self.precursor_charge)
         else:
-            raise TypeError(
-                f"Expected ProForma sequence or ProForma object, got {type(proforma_sequence)}."
-            )
-
-        if self.properties["isotopes"]:
-            raise NotImplementedError("Peptidoforms with isotopes are currently not supported.")
-
-    def __repr__(self) -> str:
-        return f"{self.__class__.__qualname__}('{self.proforma}')"
-
-    def __str__(self) -> str:
-        return self.proforma
-
-    def __hash__(self) -> int:
-        return hash(self.proforma)
-
-    def __eq__(self, __o: Union[Peptidoform, str]) -> bool:
-        if isinstance(__o, str):
-            return self.proforma == __o
-        elif isinstance(__o, Peptidoform):
-            return self.proforma == __o.proforma
-        else:
-            raise TypeError(f"Cannot compare {type(__o)} with Peptidoform.")
-
-    def __iter__(self) -> Iterable[Tuple[str, Union[None, List[proforma.TagBase]]]]:
-        return self.parsed_sequence.__iter__()
-
-    def __len__(self) -> int:
-        return self.parsed_sequence.__len__()
-
-    def __getitem__(self, key: int) -> Tuple[str, Union[None, List[proforma.TagBase]]]:
-        return self.parsed_sequence.__getitem__(key)
-
-    @property
-    def proforma(self) -> str:
-        """
-        Peptidoform sequence in ProForma v2 notation.
-
-        Examples
-        --------
-        >>> Peptidoform("AC[U:4]DEK/2").proforma
-        'AC[UNIMOD:4]DEK/2'
-
-        """
-        return proforma.to_proforma(self.parsed_sequence, **self.properties)
-
-    @property
-    def sequence(self) -> str:
-        """
-        Stripped peptide sequence (modifications removed).
-
-        Examples
-        --------
-        >>> Peptidoform("AC[U:4]DEK/2").sequence
-        'ACDEK'
-
-        """
-        return "".join(pos[0] for pos in self.parsed_sequence)
-
-    @property
-    def modified_sequence(self) -> str:
-        """
-        Peptide sequence with modifications in ProForma format, but without charge state.
-
-        Includes all modifications, including labile, unlocalized, and terminal modifications.
-
-        Examples
-        --------
-        >>> Peptidoform("AC[U:4]DEK/2").modified_sequence
-        'AC[U:4]DEK'
-
-        """
-        properties_without_charge = self.properties.copy()
-        properties_without_charge.pop("charge_state", None)
-        return proforma.to_proforma(self.parsed_sequence, **properties_without_charge)
-
-    @property
-    def precursor_charge(self) -> int | None:
-        """
-        Returns the charge state as integer or :py:const:`None` if no charge assigned.
-
-        Examples
-        --------
-        >>> Peptidoform("ACDEK/2").precursor_charge
-        2
-
-        >>> Peptidoform("ACDEK").precursor_charge
-        None
-
-        """
-        try:
-            return self.properties["charge_state"].charge
-        except (AttributeError, KeyError):
             return None
+
+    @property
+    def theoretical_mass(self) -> float:
+        """Monoisotopic mass of the full uncharged peptidoform.
+
+        Includes all modifications, also labile and unlocalized.
+
+        Examples
+        --------
+        >>> Peptidoform("ACDEK/2").theoretical_mass
+        564.22136237892
+
+        """
+        mass = sum(self.sequential_theoretical_mass)
+        for tag in self.properties["labile_modifications"]:
+            try:
+                mass += tag.mass
+            except (AttributeError, KeyError) as e:
+                raise ModificationException(
+                    f"Cannot resolve mass for modification {tag.value}."
+                ) from e
+        for tag in self.properties["unlocalized_modifications"]:
+            try:
+                mass += tag.mass
+            except (AttributeError, KeyError) as e:
+                raise ModificationException(
+                    f"Cannot resolve mass for modification {tag.value}."
+                ) from e
+        return mass
 
     @property
     def is_modified(self) -> bool:
@@ -242,37 +162,175 @@ class Peptidoform:
 
         return comp_list
 
-    @property
-    def composition(self) -> mass.Composition:
+    def apply_fixed_modifications(self):
         """
-        Atomic composition of the full peptidoform.
+        Apply ProForma fixed modifications as sequential modifications.
 
-        Includes all modifications, also labile and unlocalized.
+        Applies all modifications that are encoded as fixed in the ProForma notation
+        (once at the beginning of the sequence) as modifications throughout the
+        sequence at each affected amino acid residue.
+
+        See also
+        --------
+        psm_utils.peptidoform.Peptidoform.apply_fixed_modifications
 
         Examples
         --------
-        >>> Peptidoform("ACDEK/2").composition
-        Composition({'H': 36, 'C': 21, 'O': 10, 'N': 6, 'S': 1})
+        >>> peptidoform = Peptidoform('<[Carbamidomethyl]@C>ATPEILTCNSIGCLK')
+        >>> peptidoform.apply_fixed_modifications()
+        >>> peptidoform.proforma
+        'ATPEILTC[Carbamidomethyl]NSIGC[Carbamidomethyl]LK'
 
         """
-        comp = mass.Composition()
-        for position_comp in self.sequential_composition:
-            comp += position_comp
-        for tag in self.properties["labile_modifications"]:
-            try:
-                comp += tag.composition
-            except (AttributeError, KeyError) as e:
-                raise ModificationException(
-                    f"Cannot resolve composition for modification {tag.value}."
-                ) from e
-        for tag in self.properties["unlocalized_modifications"]:
-            try:
-                comp += tag.composition
-            except (AttributeError, KeyError) as e:
-                raise ModificationException(
-                    f"Cannot resolve composition for modification {tag.value}."
-                ) from e
-        return comp
+        if self.properties["fixed_modifications"]:
+            # Setup target_aa -> modification_list dictionary
+            rule_dict = defaultdict(list)
+            for rule in self.properties["fixed_modifications"]:
+                for target_aa in rule.targets:
+                    rule_dict[target_aa].append(rule.modification_tag)
+
+            # Apply modifications to sequence
+            for i, (aa, site_mods) in enumerate(self.parsed_sequence):
+                if aa in rule_dict:
+                    if site_mods:
+                        self.parsed_sequence[i] = (aa, site_mods + rule_dict[aa])
+                    else:
+                        self.parsed_sequence[i] = (aa, rule_dict[aa])
+
+            # Apply terminal modifications
+            for term, term_name in [("n_term", "N-term"), ("c_term", "C-term")]:
+                if term_name in rule_dict:
+                    if self.properties[term]:
+                        self.properties[term].extend(rule_dict[term_name])
+                    else:
+                        self.properties[term] = rule_dict[term_name]
+
+            # Remove fixed modifications
+            self.properties["fixed_modifications"] = []
+
+    def add_fixed_modifications(
+        self, modification_rules: list[tuple[str, list[str]]] | dict[str, list[str]]
+    ):
+        """
+        Add fixed modifications to peptidoform.
+
+        Add modification rules for fixed modifications to peptidoform. These will be
+        added in the "fixed modifications" notation, at the front of the ProForma
+        sequence.
+
+        See also
+        --------
+        psm_utils.peptidoform.Peptidoform.apply_fixed_modifications
+
+        Examples
+        --------
+        >>> peptidoform = Peptidoform("ATPEILTCNSIGCLK")
+        >>> peptidoform.add_fixed_modifications([("Carbamidomethyl", ["C"])])
+        >>> peptidoform.proforma
+        '<[Carbamidomethyl]@C>ATPEILTCNSIGCLK'
+
+        Notes
+        -----
+        While globally defined terminal modifications are not explicitly supported in ProForma v2,
+        this function supports adding terminal modifications using the ``N-term`` and ``C-term``
+        targets in place of an amino acid target. These global modifications are supported in the
+        :py:meth:`psm_utils.peptidoform.Peptidoform.apply_fixed_modifications` method through a
+        workaround. See https://github.com/HUPO-PSI/ProForma/issues/6 for discussions on the issue.
+
+        """
+        if isinstance(modification_rules, dict):
+            modification_rules = modification_rules.items()
+        modification_rules = [
+            proforma.ModificationRule(proforma.process_tag_tokens(mod), targets)
+            for mod, targets in modification_rules
+        ]
+        if self.properties["fixed_modifications"]:
+            self.properties["fixed_modifications"].extend(modification_rules)
+        else:
+            self.properties["fixed_modifications"] = modification_rules
+
+    def __hash__(self) -> int:
+        return hash(self.proforma)
+
+    def rename_modifications(self, mapping: dict[str, str]) -> None:
+        """
+        Apply mapping to rename modification tags.
+
+        Parameters
+        ----------
+        mapping : dict[str, str]
+            Mapping of ``old label`` → ``new label`` for each modification that
+            requires renaming. Modification labels that are not in the mapping will not
+            be renamed.
+
+        See also
+        --------
+        psm_utils.psm_list.PSMList.rename_modifications
+
+        Examples
+        --------
+        >>> peptidoform = Peptidoform('[ac]-PEPTC[cmm]IDEK')
+        >>> peptidoform.rename_modifications({
+        ...     "ac": "Acetyl",
+        ...     "cmm": "Carbamidomethyl"
+        ... })
+        >>> peptidoform.proforma
+        '[Acetyl]-PEPTC[Carbamidomethyl]IDEK'
+
+        """
+
+        def _rename_modification_list(mods):
+            new_mods = []
+            for mod in mods:
+                try:
+                    if isinstance(mod, proforma.MassModification):
+                        mod_value = format_number_as_string(mod.value)
+                    else:
+                        mod_value = mod.value
+                    if mod_value in mapping:
+                        new_mods.append(proforma.process_tag_tokens(mapping[mod_value]))
+                    else:
+                        new_mods.append(mod)
+                except AttributeError:
+                    if isinstance(mod, proforma.ModificationRule):
+                        if mod.modification_tag.value in mapping:
+                            mod.modification_tag = proforma.process_tag_tokens(
+                                mapping[mod.modification_tag.value]
+                            )
+                        new_mods.append(mod)
+                    else:
+                        mod.value  # re-raise AttributeError
+            return new_mods
+
+        # Sequential modifications
+        for i, (aa, mods) in enumerate(self.parsed_sequence):
+            if mods:
+                new_mods = _rename_modification_list(mods)
+                self.parsed_sequence[i] = (aa, new_mods)
+
+        # Non-sequence modifications
+        for mod_type in [
+            "n_term",
+            "c_term",
+            "unlocalized_modifications",
+            "labile_modifications",
+            "fixed_modifications",
+        ]:
+            if self.properties[mod_type]:
+                self.properties[mod_type] = _rename_modification_list(self.properties[mod_type])
+
+    @property
+    def proforma(self) -> str:
+        """
+        Peptidoform sequence in ProForma v2 notation.
+
+        Examples
+        --------
+        >>> Peptidoform("AC[U:4]DEK/2").proforma
+        'AC[UNIMOD:4]DEK/2'
+
+        """
+        return proforma.to_proforma(self.parsed_sequence, **self.properties)
 
     @property
     def sequential_theoretical_mass(self) -> float:
@@ -348,209 +406,151 @@ class Peptidoform:
 
         return mass_list
 
+    def __repr__(self) -> str:
+        return f"{self.__class__.__qualname__}('{self.proforma}')"
+
     @property
-    def theoretical_mass(self) -> float:
-        """Monoisotopic mass of the full uncharged peptidoform.
+    def modified_sequence(self) -> str:
+        """
+        Peptide sequence with modifications in ProForma format, but without charge state.
+
+        Includes all modifications, including labile, unlocalized, and terminal modifications.
+
+        Examples
+        --------
+        >>> Peptidoform("AC[U:4]DEK/2").modified_sequence
+        'AC[U:4]DEK'
+
+        """
+        properties_without_charge = self.properties.copy()
+        properties_without_charge.pop("charge_state", None)
+        return proforma.to_proforma(self.parsed_sequence, **properties_without_charge)
+
+    @property
+    def precursor_charge(self) -> int | None:
+        """
+        Returns the charge state as integer or :py:const:`None` if no charge assigned.
+
+        Examples
+        --------
+        >>> Peptidoform("ACDEK/2").precursor_charge
+        2
+
+        >>> Peptidoform("ACDEK").precursor_charge
+        None
+
+        """
+        try:
+            return self.properties["charge_state"].charge
+        except (AttributeError, KeyError):
+            return None
+
+    @property
+    def composition(self) -> mass.Composition:
+        """
+        Atomic composition of the full peptidoform.
 
         Includes all modifications, also labile and unlocalized.
 
         Examples
         --------
-        >>> Peptidoform("ACDEK/2").theoretical_mass
-        564.22136237892
+        >>> Peptidoform("ACDEK/2").composition
+        Composition({'H': 36, 'C': 21, 'O': 10, 'N': 6, 'S': 1})
 
         """
-        mass = sum(self.sequential_theoretical_mass)
+        comp = mass.Composition()
+        for position_comp in self.sequential_composition:
+            comp += position_comp
         for tag in self.properties["labile_modifications"]:
             try:
-                mass += tag.mass
+                comp += tag.composition
             except (AttributeError, KeyError) as e:
                 raise ModificationException(
-                    f"Cannot resolve mass for modification {tag.value}."
+                    f"Cannot resolve composition for modification {tag.value}."
                 ) from e
         for tag in self.properties["unlocalized_modifications"]:
             try:
-                mass += tag.mass
+                comp += tag.composition
             except (AttributeError, KeyError) as e:
                 raise ModificationException(
-                    f"Cannot resolve mass for modification {tag.value}."
+                    f"Cannot resolve composition for modification {tag.value}."
                 ) from e
-        return mass
+        return comp
 
-    @property
-    def theoretical_mz(self) -> float | None:
+    def __getitem__(self, key: int) -> Tuple[str, Union[None, List[proforma.TagBase]]]:
+        return self.parsed_sequence.__getitem__(key)
+
+    def __init__(self, proforma_sequence: Union[str, proforma.ProForma]) -> None:
         """
-        Monoisotopic mass-to-charge ratio of the full peptidoform.
-
-        Includes all modifications, also labile and unlocalized.
-
-        Examples
-        --------
-        >>> Peptidoform("ACDEK/2").theoretical_mz
-        283.11850622153
-
-        >>> Peptidoform("AC[+57.021464]DEK/2").theoretical_mz
-        311.62923822153
-
-        """
-        if self.precursor_charge:
-            return mass_to_mz(self.theoretical_mass, self.precursor_charge)
-        else:
-            return None
-
-    def rename_modifications(self, mapping: dict[str, str]) -> None:
-        """
-        Apply mapping to rename modification tags.
+        Peptide sequence, modifications and charge state represented in ProForma notation.
 
         Parameters
         ----------
-        mapping : dict[str, str]
-            Mapping of ``old label`` → ``new label`` for each modification that
-            requires renaming. Modification labels that are not in the mapping will not
-            be renamed.
+        proforma_sequence
+            Peptidoform sequence in ProForma v2 notation as :py:class:`str` or
+            :py:class:`pyteomics.proforma.ProForma` object.
 
-        See also
-        --------
-        psm_utils.psm_list.PSMList.rename_modifications
-
-        Examples
-        --------
-        >>> peptidoform = Peptidoform('[ac]-PEPTC[cmm]IDEK')
-        >>> peptidoform.rename_modifications({
-        ...     "ac": "Acetyl",
-        ...     "cmm": "Carbamidomethyl"
-        ... })
-        >>> peptidoform.proforma
-        '[Acetyl]-PEPTC[Carbamidomethyl]IDEK'
-
-        """
-
-        def _rename_modification_list(mods):
-            new_mods = []
-            for mod in mods:
-                try:
-                    if isinstance(mod, proforma.MassModification):
-                        mod_value = format_number_as_string(mod.value)
-                    else:
-                        mod_value = mod.value
-                    if mod_value in mapping:
-                        new_mods.append(proforma.process_tag_tokens(mapping[mod_value]))
-                    else:
-                        new_mods.append(mod)
-                except AttributeError:
-                    if isinstance(mod, proforma.ModificationRule):
-                        if mod.modification_tag.value in mapping:
-                            mod.modification_tag = proforma.process_tag_tokens(
-                                mapping[mod.modification_tag.value]
-                            )
-                        new_mods.append(mod)
-                    else:
-                        mod.value  # re-raise AttributeError
-            return new_mods
-
-        # Sequential modifications
-        for i, (aa, mods) in enumerate(self.parsed_sequence):
-            if mods:
-                new_mods = _rename_modification_list(mods)
-                self.parsed_sequence[i] = (aa, new_mods)
-
-        # Non-sequence modifications
-        for mod_type in [
-            "n_term",
-            "c_term",
-            "unlocalized_modifications",
-            "labile_modifications",
-            "fixed_modifications",
-        ]:
-            if self.properties[mod_type]:
-                self.properties[mod_type] = _rename_modification_list(self.properties[mod_type])
-
-    def add_fixed_modifications(
-        self, modification_rules: list[tuple[str, list[str]]] | dict[str, list[str]]
-    ):
-        """
-        Add fixed modifications to peptidoform.
-
-        Add modification rules for fixed modifications to peptidoform. These will be
-        added in the "fixed modifications" notation, at the front of the ProForma
-        sequence.
-
-        See also
-        --------
-        psm_utils.peptidoform.Peptidoform.apply_fixed_modifications
+        Attributes
+        ----------
+        parsed_sequence : list
+            List of tuples with residue and modifications for each location.
+        properties : dict[str, Any]
+            Dict with sequence-wide properties.
 
         Examples
         --------
-        >>> peptidoform = Peptidoform("ATPEILTCNSIGCLK")
-        >>> peptidoform.add_fixed_modifications([("Carbamidomethyl", ["C"])])
-        >>> peptidoform.proforma
-        '<[Carbamidomethyl]@C>ATPEILTCNSIGCLK'
-
-        Notes
-        -----
-        While globally defined terminal modifications are not explicitly supported in ProForma v2,
-        this function supports adding terminal modifications using the ``N-term`` and ``C-term``
-        targets in place of an amino acid target. These global modifications are supported in the
-        :py:meth:`psm_utils.peptidoform.Peptidoform.apply_fixed_modifications` method through a
-        workaround. See https://github.com/HUPO-PSI/ProForma/issues/6 for discussions on the issue.
+        >>> peptidoform = Peptidoform("ACDM[Oxidation]EK")
+        >>> peptidoform.theoretical_mass
+        711.2567622919099
 
         """
-        if isinstance(modification_rules, dict):
-            modification_rules = modification_rules.items()
-        modification_rules = [
-            proforma.ModificationRule(proforma.process_tag_tokens(mod), targets)
-            for mod, targets in modification_rules
-        ]
-        if self.properties["fixed_modifications"]:
-            self.properties["fixed_modifications"].extend(modification_rules)
+        if isinstance(proforma_sequence, str):
+            try:
+                self.parsed_sequence, self.properties = proforma.parse(proforma_sequence)
+            except proforma.ProFormaError as e:
+                raise PeptidoformException(
+                    f"Could not parse ProForma sequence: {proforma_sequence}"
+                ) from e
+        elif isinstance(proforma_sequence, proforma.ProForma):
+            self.parsed_sequence = proforma_sequence.sequence
+            self.properties = proforma_sequence.properties
         else:
-            self.properties["fixed_modifications"] = modification_rules
+            raise TypeError(
+                f"Expected ProForma sequence or ProForma object, got {type(proforma_sequence)}."
+            )
 
-    def apply_fixed_modifications(self):
+        if self.properties["isotopes"]:
+            raise NotImplementedError("Peptidoforms with isotopes are currently not supported.")
+
+    @property
+    def sequence(self) -> str:
         """
-        Apply ProForma fixed modifications as sequential modifications.
-
-        Applies all modifications that are encoded as fixed in the ProForma notation
-        (once at the beginning of the sequence) as modifications throughout the
-        sequence at each affected amino acid residue.
-
-        See also
-        --------
-        psm_utils.peptidoform.Peptidoform.apply_fixed_modifications
+        Stripped peptide sequence (modifications removed).
 
         Examples
         --------
-        >>> peptidoform = Peptidoform('<[Carbamidomethyl]@C>ATPEILTCNSIGCLK')
-        >>> peptidoform.apply_fixed_modifications()
-        >>> peptidoform.proforma
-        'ATPEILTC[Carbamidomethyl]NSIGC[Carbamidomethyl]LK'
+        >>> Peptidoform("AC[U:4]DEK/2").sequence
+        'ACDEK'
 
         """
-        if self.properties["fixed_modifications"]:
-            # Setup target_aa -> modification_list dictionary
-            rule_dict = defaultdict(list)
-            for rule in self.properties["fixed_modifications"]:
-                for target_aa in rule.targets:
-                    rule_dict[target_aa].append(rule.modification_tag)
+        return "".join(pos[0] for pos in self.parsed_sequence)
 
-            # Apply modifications to sequence
-            for i, (aa, site_mods) in enumerate(self.parsed_sequence):
-                if aa in rule_dict:
-                    if site_mods:
-                        self.parsed_sequence[i] = (aa, site_mods + rule_dict[aa])
-                    else:
-                        self.parsed_sequence[i] = (aa, rule_dict[aa])
+    def __eq__(self, __o: Union[Peptidoform, str]) -> bool:
+        if isinstance(__o, str):
+            return self.proforma == __o
+        elif isinstance(__o, Peptidoform):
+            return self.proforma == __o.proforma
+        else:
+            raise TypeError(f"Cannot compare {type(__o)} with Peptidoform.")
 
-            # Apply terminal modifications
-            for term, term_name in [("n_term", "N-term"), ("c_term", "C-term")]:
-                if term_name in rule_dict:
-                    if self.properties[term]:
-                        self.properties[term].extend(rule_dict[term_name])
-                    else:
-                        self.properties[term] = rule_dict[term_name]
+    def __str__(self) -> str:
+        return self.proforma
 
-            # Remove fixed modifications
-            self.properties["fixed_modifications"] = []
+    def __iter__(self) -> Iterable[Tuple[str, Union[None, List[proforma.TagBase]]]]:
+        return self.parsed_sequence.__iter__()
+
+    def __len__(self) -> int:
+        return self.parsed_sequence.__len__()
 
 
 def format_number_as_string(num):
