@@ -186,7 +186,6 @@ def read_file(filename: str | Path, *args, filetype: str = "infer", **kwargs):
             f"Filetype '{filetype}' unknown or not supported for reading."
         ) from e
     reader = reader_cls(filename, *args, **kwargs)
-    psm_list = reader.read_file()
     return psm_list
 
 
