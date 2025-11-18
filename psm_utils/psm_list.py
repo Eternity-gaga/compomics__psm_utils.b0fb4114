@@ -77,12 +77,6 @@ class PSMList(BaseModel):
     def __repr__(self):
         return pretty_repr(self, max_length=5)
 
-    def __str__(self):
-        return self.__repr__()
-
-    def __add__(self, other):
-        return PSMList(psm_list=self.psm_list + other.psm_list)
-
     def __iter__(self) -> Iterable[PSM]:
         return self.psm_list.__iter__()
 
@@ -146,22 +140,6 @@ class PSMList(BaseModel):
         """Extend :py:class:`PSMList` with another :py:class:`PSMList`."""
         self.psm_list.extend(psm_list)
 
-    def get_psm_dict(self):
-        """Get nested dictionary of PSMs by collection, run, and spectrum_id."""
-        psm_dict = {}
-        for psm in self:
-            try:
-                psm_dict[psm.collection][psm.run][psm.spectrum_id].append(psm)
-            except KeyError:
-                try:
-                    psm_dict[psm.collection][psm.run][psm.spectrum_id] = [psm]
-                except KeyError:
-                    try:
-                        psm_dict[psm.collection][psm.run] = {psm.spectrum_id: [psm]}
-                    except KeyError:
-                        psm_dict[psm.collection] = {psm.run: {psm.spectrum_id: [psm]}}
-        return psm_dict
-
     def set_ranks(self, lower_score_better: bool = False):
         """Set identification ranks for all PSMs in :py:class:`PSMList`."""
         columns = ["collection", "run", "spectrum_id", "score"]
@@ -185,33 +163,6 @@ class PSMList(BaseModel):
         if None in self["rank"]:
             self.set_ranks(*args, **kwargs)
         return self[self["rank"] == 1]
-
-    def find_decoys(self, decoy_pattern: str) -> None:
-        """
-        Use regular expression pattern to find decoy PSMs by protein name(s).
-
-        This method allows a regular expression pattern to be applied on
-        :py:obj:`~psm_utils.psm.PSM`
-        :py:attr:`~psm_utils.psm.PSM.protein_list` items to set the
-        :py:attr:`~psm_utils.psm.PSM.is_decoy` attribute.
-        Decoy protein entries are commonly marked with a prefix or suffix, e.g.
-        ``DECOY_``, or ``_REVERSED``. If ``decoy_pattern`` matches to a substring of all
-        entries in :py:attr:`protein_list`, the PSM is interpreted as a decoy. Existing
-        :py:attr:`is_decoy` entries are overwritten.
-
-        Parameters
-        ----------
-        decoy_pattern: str
-            Regular expression pattern to match decoy protein entries.
-
-        Examples
-        --------
-        >>> psm_list.find_decoys(r"^DECOY_")
-
-        """
-        decoy_pattern = re.compile(decoy_pattern)
-        for psm in self:
-            psm.is_decoy = all([decoy_pattern.search(p) is not None for p in psm.protein_list])
 
     def calculate_qvalues(self, reverse: bool = True, **kwargs) -> None:
         """
@@ -302,25 +253,6 @@ class PSMList(BaseModel):
                 psm.peptidoform.properties["fixed_modifications"].extend(modification_rules)
             else:
                 psm.peptidoform.properties["fixed_modifications"] = modification_rules
-
-    def apply_fixed_modifications(self):
-        """
-        Apply ProForma fixed modifications as sequential modifications.
-
-        Applies :py:meth:`psm_utils.peptidoform.Peptidoform.apply_fixed_modifications`
-        on all PSM peptidoforms in the :py:class:`PSMList`.
-
-        See also
-        --------
-        psm_utils.peptidoform.Peptidoform.apply_fixed_modifications
-
-        Examples
-        --------
-        >>> psm_list.apply_fixed_modifications()
-
-        """
-        for psm in self.psm_list:
-            psm.peptidoform.apply_fixed_modifications()
 
     def to_dataframe(self) -> pd.DataFrame:
         """Convert :py:class:`PSMList` to :py:class:`pandas.DataFrame`."""
