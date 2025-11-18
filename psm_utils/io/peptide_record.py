@@ -430,31 +430,31 @@ def proforma_to_peprec(peptidoform: Peptidoform) -> tuple(str, str, Optional[int
 
     """
 
+    ms2pip_mods = []
+    if peptidoform.properties["n_term"]:
+        ms2pip_mods.append(_mod_to_ms2pip(peptidoform.properties["n_term"], 0))
+
     def _mod_to_ms2pip(mod_list: list, location: int):
-        """Proforma modification site (list) to MS²PIP modification."""
         if len(mod_list) > 1:
             raise InvalidPeprecModificationError(
                 "Multiple modifications per site not supported in Peptide Record format."
             )
         return "|".join([str(location), str(mod_list[0].value)])
-
-    ms2pip_mods = []
-    if peptidoform.properties["n_term"]:
-        ms2pip_mods.append(_mod_to_ms2pip(peptidoform.properties["n_term"], 0))
-    for i, (aa, mod) in enumerate(peptidoform.parsed_sequence):
-        if mod:
-            ms2pip_mods.append(_mod_to_ms2pip(mod, i + 1))
-    if peptidoform.properties["c_term"]:
-        ms2pip_mods.append(_mod_to_ms2pip(peptidoform.properties["c_term"], -1))
+        """Proforma modification site (list) to MS²PIP modification."""
 
     peptide = peptidoform.sequence
-    modifications = "|".join(ms2pip_mods) if ms2pip_mods else "-"
     if peptidoform.properties["charge_state"]:
         charge = peptidoform.properties["charge_state"].charge
     else:
         charge = None
+    if peptidoform.properties["c_term"]:
+        ms2pip_mods.append(_mod_to_ms2pip(peptidoform.properties["c_term"], -1))
+    modifications = "|".join(ms2pip_mods) if ms2pip_mods else "-"
 
     return peptide, modifications, charge
+    for i, (aa, mod) in enumerate(peptidoform.parsed_sequence):
+        if mod:
+            ms2pip_mods.append(_mod_to_ms2pip(mod, i + 1))
 
 
 def from_dataframe(peprec_df: pd.DataFrame) -> PSMList:
