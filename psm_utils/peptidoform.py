@@ -195,14 +195,6 @@ class Peptidoform:
 
         # N-terminus
         n_term = mass.Composition({"H": 1})
-        if self.properties["n_term"]:
-            for tag in self.properties["n_term"]:
-                try:
-                    n_term += tag.composition
-                except (AttributeError, KeyError) as e:
-                    raise ModificationException(
-                        f"Cannot resolve composition for modification {tag.value}."
-                    ) from e
         comp_list.append(n_term)
 
         # Sequence
