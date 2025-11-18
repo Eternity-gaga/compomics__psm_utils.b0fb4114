@@ -350,8 +350,7 @@ class PeptideScore(Base):
 
 
 class PeptideScoreDecoy(Base):
-    __tablename__ = "PeptideScores_decoy"
-
+    __tablename__ = 'PeptideScores_decoy'
     ProcessingNodeNumber = Column(Integer, primary_key=True, nullable=False)
     PeptideID = Column(Integer, primary_key=True, nullable=False)
     ScoreID = Column(Integer, primary_key=True, nullable=False)
