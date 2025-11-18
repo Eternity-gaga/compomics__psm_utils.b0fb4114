@@ -406,8 +406,11 @@ class MzidWriter(WriterBase):
     def __enter__(self) -> MzidWriter:
         return self
 
-    def __exit__(self, *args, **kwargs) -> None:
-        pass
+    def __exit__(self, *args, **kwargs) ->None:
+        """Close the writer when exiting the context."""
+        if self._writer is not None:
+            self._writer.close()
+        return None
 
     def write_psm(self, psm: PSM):
         """
