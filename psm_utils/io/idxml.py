@@ -276,14 +276,8 @@ class IdXMLReader(ReaderBase):
 
 
 class IdXMLWriter(WriterBase):
-    def __init__(
-        self,
-        filename: Union[str, Path],
-        protein_ids=None,
-        peptide_ids=None,
-        *args,
-        **kwargs,
-    ) -> None:
+    def __init__(self, filename: Union[str, Path], protein_ids=None,
+        peptide_ids=None, *args, **kwargs) ->None:
         """
         Writer for idXML files.
 
@@ -328,7 +322,6 @@ class IdXMLWriter(WriterBase):
         super().__init__(filename, *args, **kwargs)
         self.protein_ids = protein_ids
         self.peptide_ids = peptide_ids
-        self._writer = None
 
     def __enter__(self) -> IdXMLWriter:
         return self
