@@ -50,39 +50,6 @@ class StreamlitPageConvert(StreamlitPage):
                     st.session_state["convert_input_file"].name
                 )
 
-            try:
-                # Write uploaded file to disk and convert
-                with NamedTemporaryFile(mode="wb", delete=False) as tmp_file:
-                    tmp_file.write(st.session_state["convert_input_file"].getvalue())
-                    tmp_file.flush()
-                    tmp_file.close()
-                    convert(
-                        input_filename=tmp_file.name,
-                        output_filename="output_filename",
-                        input_filetype=st.session_state["convert_input_filetype"],
-                        output_filetype=st.session_state["convert_output_filetype"],
-                    )
-            except Exception as e:
-                st.exception(e)
-            else:
-                st.success("PSM file successfully converted!")
-
-                # Construct output filename with new extension
-                output_filename = (
-                    Path(st.session_state["convert_input_file"].name).stem
-                    + FILETYPES[st.session_state["convert_output_filetype"]]["extension"]
-                )
-
-                # Open converted file in memory for download button
-                with open("output_filename", "rb") as file:
-                    _ = st.download_button(
-                        "Download",
-                        data=file,
-                        file_name=output_filename,
-                        mime="text/plain",
-                    )
-                os.remove("output_filename")
-
 
 if __name__ == "__main__":
     StreamlitPageConvert()
