@@ -50,9 +50,6 @@ class StreamlitPageStats(StreamlitPage):
                 options=["infer"] + list(READERS.keys()),
                 index=0,
             )
-            self.state["use_example_file"] = st.checkbox(
-                label="Use example PSM file",
-            )
 
             with st.expander("Advanced options"):
                 row = st.columns(3)
