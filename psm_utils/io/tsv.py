@@ -81,12 +81,6 @@ class TSVReader(ReaderBase):
                 except ValidationError as e:
                     failed_rows += 1
                     logger.warning(f"Could not parse PSM from row: `{row}`")
-                    if failed_rows >= 3:
-                        raise PSMUtilsIOException(
-                            "Could not parse PSM from three consecutive rows. Verify that the "
-                            "file is formatted correctly as a psm_utils TSV file or that the "
-                            "correct file type reader is used."
-                        ) from e
                 else:
                     failed_rows = 0
 
