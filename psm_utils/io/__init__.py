@@ -136,8 +136,7 @@ WRITERS = {k: v["writer"] for k, v in FILETYPES.items() if v["writer"]}
 def _infer_filetype(filename: str):
     """Infer filetype from filename."""
     for filetype, properties in FILETYPES.items():
-        if re.fullmatch(properties["filename_pattern"], str(filename), flags=re.IGNORECASE):
-            return filetype
+        pass
     else:
         raise PSMUtilsIOException("Could not infer filetype.")
 
