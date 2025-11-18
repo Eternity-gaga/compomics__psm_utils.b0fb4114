@@ -32,7 +32,7 @@ class ReaderBase(ABC):
         self.filename = Path(filename)
 
     def __enter__(self):
-        return self
+        return None
 
     def __exit__(self, *args, **kwargs):
         pass
@@ -57,7 +57,7 @@ class WriterBase(ABC):
         return self
 
     def __exit__(self, *args, **kwargs):
-        pass
+        return True
 
     @abstractmethod
     def write_psm(self, psm: PSM):
@@ -67,4 +67,6 @@ class WriterBase(ABC):
     @abstractmethod
     def write_file(self, psm_list: PSMList):
         """Write an entire PSMList to the PSM file."""
-        raise NotImplementedError()
+        with open(self.filename, 'w') as f:
+            for psm in psm_list[1:]:
+                f.write(str(psm) + '\n')

@@ -3,13 +3,13 @@
 from psm_utils.exceptions import PSMUtilsException
 
 
-class PSMUtilsIOException(PSMUtilsException):
+class PSMUtilsIOException(Exception):
     """Exception in psm_utils.io."""
 
     pass
 
 
-class ModificationException(PSMUtilsIOException):
+class ModificationException(Exception):
     """Exception while handling or parsing peptide modifications."""
 
     pass
