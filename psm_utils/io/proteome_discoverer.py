@@ -52,24 +52,45 @@ class MSFReader(ReaderBase):
 
     def __iter__(self):
         """Iterate over file and return PSMs one-by-one."""
-        for is_decoy in [False, True]:
-            modifications = self._get_modifications(is_decoy)
-            terminal_modifications = self._get_terminal_modifications(is_decoy)
-            protein_entries = self._get_protein_entries(is_decoy)
-            main_score = self._get_main_score(is_decoy)
-            secondary_scores = self._get_secondary_scores(is_decoy)
+        # Get modifications and scores for target peptides
+        target_modifications = self._get_modifications(False)
+        target_terminal_modifications = self._get_terminal_modifications(False)
+        target_proteins = self._get_protein_entries(False)
+        target_main_scores = self._get_main_score(False)
+        target_secondary_scores = self._get_secondary_scores(False)
 
-            for entry in self._iter_peptides(is_decoy):
-                peptide_id = entry.PeptideDecoy.PeptideID if is_decoy else entry.Peptide.PeptideID
-                yield self._parse_entry(
-                    entry,
-                    modifications[peptide_id],
-                    terminal_modifications[peptide_id],
-                    protein_entries[peptide_id],
-                    main_score[peptide_id],
-                    secondary_scores[peptide_id],
-                    is_decoy,
-                )
+        # Get modifications and scores for decoy peptides
+        decoy_modifications = self._get_modifications(True)
+        decoy_terminal_modifications = self._get_terminal_modifications(True)
+        decoy_proteins = self._get_protein_entries(True)
+        decoy_main_scores = self._get_main_score(True)
+        decoy_secondary_scores = self._get_secondary_scores(True)
+
+        # Iterate through target peptides
+        for entry in self._iter_peptides(False):
+            peptide_id = entry.Peptide.PeptideID
+            yield self._parse_entry(
+                entry,
+                target_modifications.get(peptide_id, []),
+                target_terminal_modifications.get(peptide_id, []),
+                target_proteins.get(peptide_id, []),
+                target_main_scores[peptide_id],
+                target_secondary_scores.get(peptide_id, {}),
+                False,
+            )
+
+        # Iterate through decoy peptides
+        for entry in self._iter_peptides(True):
+            peptide_id = entry.PeptideDecoy.PeptideID
+            yield self._parse_entry(
+                entry,
+                decoy_modifications.get(peptide_id, []),
+                decoy_terminal_modifications.get(peptide_id, []),
+                decoy_proteins.get(peptide_id, []),
+                decoy_main_scores[peptide_id],
+                decoy_secondary_scores.get(peptide_id, {}),
+                True,
+            )
 
     def _check_version(self):
         """Check if MSF file version is compatible."""
