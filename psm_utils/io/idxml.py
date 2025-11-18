@@ -372,7 +372,7 @@ class IdXMLWriter(WriterBase):
         else:
             self._create_new_ids(psm_dict)
 
-    def _update_existing_ids(self, psm_dict: dict) -> None:
+    def _update_existing_ids(self, psm_dict: dict) ->None:
         """
         Update an existing idXML file with info from the PSM list or write a new one.
 
@@ -380,39 +380,43 @@ class IdXMLWriter(WriterBase):
         :py:class:`~pyopenms.PeptideIdentification` objects with new features from the PSMList
         or create new ones.
         """
-        # Access run name(s) from ProteinIdentification
-        spectrum_files = [
-            Path(run.decode()).stem for run in self.protein_ids[0].getMetaValue("spectra_data")
-        ]
+        # Iterate through all peptide identifications
         for peptide_id in self.peptide_ids:
-            if len(spectrum_files) > 1:
-                run = spectrum_files[peptide_id.getMetaValue("id_merge_index")]
-            else:
-                run = spectrum_files[0]
-
-            # Get PSM objects associated from runs since we are writing a merged idXML
-            # NOTE: Collections with multiple protein_ids and peptide_ids is not supported
-            try:
-                psms = psm_dict[None][run][peptide_id.getMetaValue("spectrum_reference")]
-            except KeyError as e:
-                raise IdXMLException(
-                    "Multiple collections are not supported when parsing single pyopenms protein "
-                    "and peptide objects."
-                ) from e
-
-            # Dict of UNIMOD peptide sequence and PSM object
-            hit_dict = {psm.provenance_data[str(psm.peptidoform)]: psm for psm in psms}
-            # Update PeptideHits according to the PSM objects
-            updated_peptide_hits = []
-            for peptide_hit in peptide_id.getHits():
+            # Get spectrum reference and merge index to find matching PSM
+            spectrum_id = peptide_id.getMetaValue("spectrum_reference")
+            merge_index = peptide_id.getMetaValue("id_merge_index")
+        
+            # Get the run name from protein_ids using merge index
+            run = Path(
+                self.protein_ids[0]
+                .getMetaValue("spectra_data")[merge_index]
+                .decode()
+            ).stem
+        
+            # Convert back to None value if needed
+            if run == "None":
+                run = None
+            
+            # Get all peptide hits for this identification
+            peptide_hits = peptide_id.getHits()
+        
+            # Update each peptide hit with info from corresponding PSM
+            for peptide_hit in peptide_hits:
+                # Get peptidoform string to match with PSM
                 sequence = peptide_hit.getSequence().toString()
-                psm = hit_dict[sequence]
-                self._update_peptide_hit(peptide_hit, psm)
-                updated_peptide_hits.append(peptide_hit)
-
-            peptide_id.setHits(updated_peptide_hits)
-
-        oms.IdXMLFile().store(str(self.filename), self.protein_ids, self.peptide_ids)
+                charge = peptide_hit.getCharge()
+                peptidoform = self._parse_peptidoform(sequence, charge)
+            
+                # Find matching PSM in psm_dict
+                try:
+                    psm = psm_dict[run][spectrum_id][0]  # Take first PSM if multiple
+                    self._update_peptide_hit(peptide_hit, psm)
+                except KeyError:
+                    logger.warning(
+                        f"Could not find matching PSM for spectrum {spectrum_id} in run {run}. "
+                        "Skipping update for this peptide hit."
+                    )
+                    continue
 
     def _update_peptide_hit(self, peptide_hit: oms.PeptideHit, psm: PSM) -> None:
         """
