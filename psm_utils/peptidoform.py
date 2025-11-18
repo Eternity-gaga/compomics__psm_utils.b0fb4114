@@ -434,9 +434,9 @@ class Peptidoform:
                     else:
                         mod_value = mod.value
                     if mod_value in mapping:
-                        new_mods.append(proforma.process_tag_tokens(mapping[mod_value]))
-                    else:
                         new_mods.append(mod)
+                    else:
+                        new_mods.append(proforma.process_tag_tokens(mapping[mod_value]))
                 except AttributeError:
                     if isinstance(mod, proforma.ModificationRule):
                         if mod.modification_tag.value in mapping:
