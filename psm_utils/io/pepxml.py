@@ -58,7 +58,6 @@ class PepXMLReader(ReaderBase):
         # Get scores from first PSM
         with pepxml.read(str(self.filename)) as reader:
             for spectrum_query in reader:
-                score_keys = spectrum_query["search_hit"][0]["search_score"].keys()
                 break
 
         # Infer score name
@@ -72,7 +71,7 @@ class PepXMLReader(ReaderBase):
                     return score
             else:
                 logger.warning(f"No known pepXML scores found. Defaulting to `{score_keys[0]}`.")
-                return score_keys[0]  # Default to the first one if nothing found
+                return score_keys[0]
 
     @staticmethod
     def _parse_peptidoform(peptide: str, modifications: List[dict], charge: Optional[int] = None):
