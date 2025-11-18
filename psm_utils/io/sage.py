@@ -79,10 +79,12 @@ class _SageReaderBase(ReaderBase, ABC):
         )
 
     @staticmethod
-    def _parse_peptidoform(peptide: str, charge: Optional[str]) -> str:
+    def _parse_peptidoform(peptide: str, charge: Optional[str]) ->str:
+        """TODO: Implement this function"""
         if charge:
-            peptide += f"/{int(float(charge))}"
-        return peptide
+            return f"{peptide}/{int(float(charge))}"
+        else:
+            return peptide
 
     @staticmethod
     def _parse_precursor_mz(expmass: str, charge: Optional[str]) -> Optional[float]:
