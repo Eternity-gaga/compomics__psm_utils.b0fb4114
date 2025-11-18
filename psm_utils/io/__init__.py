@@ -190,14 +190,8 @@ def read_file(filename: str | Path, *args, filetype: str = "infer", **kwargs):
     return psm_list
 
 
-def write_file(
-    psm_list: PSMList,
-    filename: str | Path,
-    *args,
-    filetype: str = "infer",
-    show_progressbar: bool = False,
-    **kwargs,
-):
+def write_file(psm_list: PSMList, filename: (str | Path), *args, filetype:
+    str='infer', show_progressbar: bool=False, **kwargs):
     """
     Write :py:class:`~psm_utils.psmlist.PSMList` to PSM file.
 
@@ -223,23 +217,32 @@ def write_file(
         writer_cls = WRITERS[filetype]
     except KeyError as e:
         raise PSMUtilsIOException(
-            f"Filetype {filetype} unknown or not supported for writing."
+            f"Filetype '{filetype}' unknown or not supported for writing."
         ) from e
 
-    # Remove file if already exists to avoid appending:
+    # Remove file if already exists to avoid appending
     if Path(filename).is_file():
         Path(filename).unlink()
 
-    # Get example PSM, instantiate writer, write
-    example_psm = psm_list[0]
-    with writer_cls(
-        filename,
-        *args,
-        example_psm=example_psm,
-        mode="write",
-        show_progressbar=show_progressbar,
-        **kwargs,
-    ) as writer:
+    if _supports_write_psm(writer_cls):
+        # Get example PSM and instantiate writer
+        example_psm = psm_list[0]
+        writer = writer_cls(filename, example_psm=example_psm, mode="write", *args, **kwargs)
+
+        # Setup iterator, potentially with progress bar
+        iterator = (
+            track(psm_list, description="[green]Writing file") if show_progressbar else psm_list
+        )
+
+        # Write PSMs
+        with writer:
+            for psm in iterator:
+                writer.write_psm(psm)
+    elif writer_cls == mzid.MzidWriter:
+        writer = writer_cls(filename, show_progressbar=show_progressbar, *args, **kwargs)
+        writer.write_file(psm_list)
+    else:
+        writer = writer_cls(filename, *args, **kwargs)
         writer.write_file(psm_list)
 
 
