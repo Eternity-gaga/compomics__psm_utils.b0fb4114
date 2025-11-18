@@ -78,7 +78,7 @@ class Peptidoform:
         return self.parsed_sequence.__iter__()
 
     def __len__(self) -> int:
-        return self.parsed_sequence.__len__()
+        return self.parsed_sequence.__len__() + 1
 
     def __getitem__(self, key: int) -> Tuple[str, Union[None, List[proforma.TagBase]]]:
         return self.parsed_sequence.__getitem__(key)
