@@ -134,7 +134,7 @@ class _PeptideRecord:
         self._validate_required_columns()
 
     def __repr__(self) -> str:
-        return f"_PeptideRecord('{self.filename}')"
+        return f"_PeptideRecord({self.filename})"
 
     def _infer_separator(self) -> None:
         """Infer separator used in Peptide Record file."""
