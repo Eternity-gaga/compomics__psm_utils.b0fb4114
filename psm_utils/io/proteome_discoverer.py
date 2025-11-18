@@ -99,19 +99,6 @@ class MSFReader(ReaderBase):
             if is_decoy
             else msf.PeptidesAminoAcidModification
         )
-        query = (
-            self._session.query(
-                PeptidesAminoAcidModification.PeptideID,
-                PeptidesAminoAcidModification.Position,
-                msf.AminoAcidModification.UnimodAccession,
-            )
-            .select_from(PeptidesAminoAcidModification)
-            .join(
-                msf.AminoAcidModification,
-                PeptidesAminoAcidModification.AminoAcidModificationID
-                == msf.AminoAcidModification.AminoAcidModificationID,
-            )
-        )
         modifications_by_peptide = defaultdict(list)
         for peptide_id, position, unimod_accession in query:
             modifications_by_peptide[peptide_id].append((position, unimod_accession))
