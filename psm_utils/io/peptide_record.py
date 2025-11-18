@@ -73,22 +73,12 @@ set_csv_field_size_limit()
 
 class _PeptideRecord:
     """Helper class for handling Peptide Record files."""
+    required_columns = ['spec_id', 'peptide', 'modifications']
+    optional_columns = ['charge', 'observed_retention_time',
+        'predicted_retention_time', 'label', 'score']
 
-    required_columns = ["spec_id", "peptide", "modifications"]
-    optional_columns = [
-        "charge",
-        "observed_retention_time",
-        "predicted_retention_time",
-        "label",
-        "score",
-    ]
-
-    def __init__(
-        self,
-        filename: str | Path,
-        required_columns: list[str] = None,
-        optional_columns: list[str] = None,
-    ) -> None:
+    def __init__(self, filename: (str | Path), required_columns: list[str]=
+        None, optional_columns: list[str]=None) ->None:
         """
         Helper class for handling Peptide Record files.
 
@@ -117,48 +107,54 @@ class _PeptideRecord:
             If Peptide Record separator cannot be inferred from header.
 
         """
-        self.filename = filename
-        self.separator = None
-        self.header = None
-
-        if required_columns:
+        self.filename = Path(filename)
+        if required_columns is not None:
             self.required_columns = required_columns
-        else:
-            self.required_columns = self.required_columns.copy()  # Copy from class
-        if optional_columns:
+        if optional_columns is not None:
             self.optional_columns = optional_columns
-        else:
-            self.optional_columns = self.optional_columns.copy()  # Copy from class
-
+        
+        # Read header and infer separator
         self._infer_separator()
         self._validate_required_columns()
 
-    def __repr__(self) -> str:
-        return f"_PeptideRecord('{self.filename}')"
+    def __repr__(self) ->str:
+        return f"_PeptideRecord(filename='{self.filename}', separator='{self.separator}')"
 
-    def _infer_separator(self) -> None:
+    def _infer_separator(self) ->None:
         """Infer separator used in Peptide Record file."""
-        with open(self.filename, "rt") as f:
-            line = f.readline().strip()
-            for sep in ["\t", ",", ";", " "]:
-                cols = line.split(sep)
-                if all(rc in cols for rc in self.required_columns):
-                    self.separator = sep
-                    break
-            else:
-                raise InvalidPeprecError(
-                    "Could not infer separator. Please validate the Peptide Record "
-                    "header and/or the `required_columns` setting."
-                )
-
-    def _validate_required_columns(self) -> None:
-        """Raise InvalidPeprecError if not all required columns are present."""
-        with open(self.filename, "rt") as f:
+        with open(self.filename, 'r') as f:
+            first_line = f.readline().strip()
+        
+        # Count occurrences of potential separators
+        sep_counts = {
+            ',': first_line.count(','),
+            '\t': first_line.count('\t'),
+            ' ': first_line.count(' ')
+        }
+        
+        # Get separator with highest count (but at least 1)
+        self.separator = max(sep_counts, key=sep_counts.get)
+        if sep_counts[self.separator] == 0:
+            raise InvalidPeprecError(
+                "Could not infer separator from Peptide Record file header. "
+                "Valid separators are comma (,), tab (\\t), or space ( )."
+            )
+        
+        # Read header with inferred separator
+        with open(self.filename, 'r') as f:
             reader = csv.reader(f, delimiter=self.separator)
             self.header = next(reader)
-            for rc in self.required_columns:
-                if rc not in self.header:
-                    raise InvalidPeprecError(f"Required column missing: `{rc}`")
+
+    def _validate_required_columns(self) ->None:
+        """Raise InvalidPeprecError if not all required columns are present."""
+        missing_columns = [
+            col for col in self.required_columns 
+            if col not in self.header
+        ]
+        if missing_columns:
+            raise InvalidPeprecError(
+                f"Peptide Record file is missing required columns: {', '.join(missing_columns)}"
+            )
 
 
 class PeptideRecordReader(ReaderBase):
