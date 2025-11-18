@@ -428,11 +428,6 @@ class IdXMLWriter(WriterBase):
         if psm.pep is not None:
             peptide_hit.setMetaValue("PEP", psm.pep)
 
-        for feature, value in psm.rescoring_features.items():
-            if feature not in RESCORING_FEATURE_LIST:
-                # Convert numpy objects to floats since pyopenms does not support numpy objects to be added
-                peptide_hit.setMetaValue(feature, float(value))
-
     def _create_new_ids(self, psm_dict: dict) -> None:
         """
         Create new ProteinIdentification and PeptideIdentification objects with new features from
