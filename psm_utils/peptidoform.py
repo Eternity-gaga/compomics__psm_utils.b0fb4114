@@ -84,7 +84,7 @@ class Peptidoform:
         return self.parsed_sequence.__getitem__(key)
 
     @property
-    def proforma(self) -> str:
+    def proforma(self) ->str:
         """
         Peptidoform sequence in ProForma v2 notation.
 
