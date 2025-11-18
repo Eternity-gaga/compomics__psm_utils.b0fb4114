@@ -243,13 +243,9 @@ def write_file(
         writer.write_file(psm_list)
 
 
-def convert(
-    input_filename: str | Path,
-    output_filename: str | Path,
-    input_filetype: str = "infer",
-    output_filetype: str = "infer",
-    show_progressbar: bool = False,
-):
+def convert(input_filename: (str | Path), output_filename: (str | Path),
+    input_filetype: str='infer', output_filetype: str='infer',
+    show_progressbar: bool=False):
     """
     Convert a PSM file from one format into another.
 
@@ -292,43 +288,5 @@ def convert(
     extensions, such as ``msms.txt`` or ``*.peprec``.
 
     """
-
-    # If needed, infer input and output filetypes
-    if input_filetype == "infer":
-        input_filetype = _infer_filetype(input_filename)
-    if output_filetype == "infer":
-        output_filetype = _infer_filetype(output_filename)
-
-    reader_cls = READERS[input_filetype]
-    writer_cls = WRITERS[output_filetype]
-
-    # Remove file if already exists to avoid appending:
-    if Path(output_filename).is_file():
-        Path(output_filename).unlink()
-
-    reader = reader_cls(input_filename)
-
-    if _supports_write_psm(writer_cls):
-        # Setup iterator, potentially with progress bar
-        iterator = (
-            track(reader, description="[green]Converting file") if show_progressbar else reader
-        )
-
-        # Get example PSM and instantiate writer
-        for psm in reader:
-            example_psm = psm
-            break
-        writer = writer_cls(output_filename, example_psm=example_psm, mode="write")
-
-        # Convert
-        with writer:
-            for psm in iterator:
-                writer.write_psm(psm)
-
-    # First read full PSM list, then write file at once
-    elif writer_cls == mzid.MzidWriter:
-        writer = writer_cls(output_filename, show_progressbar=show_progressbar)
-        writer.write_file(reader.read_file())
-    else:
-        writer = writer_cls(output_filename)
-        writer.write_file(reader.read_file())
+    psm_list = read_file(input_filename, filetype=input_filetype)
+    write_file(psm_list, output_filename, filetype=output_filetype, show_progressbar=show_progressbar)
