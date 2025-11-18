@@ -18,7 +18,6 @@ class ECDF:
         x = np.array(x, copy=True)
         x.sort()
         nobs = len(x)
-        y = np.linspace(1.0 / nobs, 1, nobs)
 
         # Make into step function
         _x = np.asarray(x)
@@ -33,7 +32,6 @@ class ECDF:
 
         self.x = np.r_[-np.inf, _x]
         self.y = np.r_[0.0, _y]
-        self.n = self.x.shape[0]
 
     def __call__(self, time):
         tind = np.searchsorted(self.x, time, side="right") - 1
