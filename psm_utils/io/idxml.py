@@ -538,13 +538,13 @@ class IdXMLWriter(WriterBase):
         return sequence
 
     def _add_meta_values_from_dict(self, peptide_hit: oms.PeptideHit, d: dict) -> None:
-        """Add meta values inplace to :py:class:`~pyopenms.PeptideHit` from a dictionary."""
         if d is not None:
             for key, value in d.items():
                 # Convert numpy objects to floats since pyopenms does not support numpy objects to be added
                 if not isinstance(value, str):
                     value = float(value)
                 peptide_hit.setMetaValue(key, value)
+        """Add meta values inplace to :py:class:`~pyopenms.PeptideHit` from a dictionary."""
 
 
 class IdXMLException(PSMUtilsException):
