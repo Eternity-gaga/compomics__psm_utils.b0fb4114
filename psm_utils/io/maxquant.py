@@ -86,10 +86,12 @@ class MSMSReader(ReaderBase):
                 psm = self._get_peptide_spectrum_match(psm_dict)
                 yield psm
 
-    def _validate_msms(self) -> None:
-        with open(self.filename, "r") as msms_file:
-            msms_reader = csv.DictReader(msms_file, delimiter="\t")
-            self._evaluate_columns(msms_reader.fieldnames)
+    def _validate_msms(self) ->None:
+        """Validate that the msms.txt file contains all required columns."""
+        with open(self.filename) as msms_in:
+            reader = csv.reader(msms_in, delimiter="\t")
+            header = next(reader)
+            self._evaluate_columns(header)
 
     @staticmethod
     def _evaluate_columns(columns) -> bool:
