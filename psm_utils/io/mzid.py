@@ -369,13 +369,7 @@ class MzidReader(ReaderBase):
 class MzidWriter(WriterBase):
     """Writer for MzIdentMl files."""
 
-    def __init__(
-        self,
-        filename: str | Path,
-        *args,
-        show_progressbar: bool = False,
-        **kwargs,
-    ):
+    def __init__(self, filename: (str | Path), *args, show_progressbar: bool=False, **kwargs):
         """
         Writer for mzIdentML PSM files.
 
@@ -404,10 +398,16 @@ class MzidWriter(WriterBase):
         self._writer = None
 
     def __enter__(self) -> MzidWriter:
+        """Initialize writer context."""
+        self._writer = MzIdentMLWriter(open(self.filename, "wb"))
+        self._writer.begin()
         return self
 
     def __exit__(self, *args, **kwargs) -> None:
-        pass
+        """Close writer context."""
+        if self._writer:
+            self._writer.end()
+            self._writer.close()
 
     def write_psm(self, psm: PSM):
         """
@@ -421,234 +421,134 @@ class MzidWriter(WriterBase):
             MzidWriter currently does not support write_psm.
 
         """
-        raise NotImplementedError("MzidWriter currently does not support write_psm.")
+        raise NotImplementedError("MzidWriter does not support writing single PSMs")
 
     def write_file(self, psm_list: PSMList):
         """Write entire PSMList to mzid file."""
-        file = open(self.filename, "wb")
-        with Progress(disable=not self.show_progressbar) as progress:
-            with MzIdentMLWriter(file, close=True) as writer:
-                writer.controlled_vocabularies()
-                writer.provenance(
-                    software={
-                        "name": "psm_utils",
-                        "uri": "https://github.com/compomics/psm_utils",
-                        "version": __version__,
-                    }
+        with self as writer:
+            # Create basic mzid structure
+            writer._writer.controlled_vocabularies()
+            writer._writer.providence()
+            writer._writer.software(
+                "psm_utils",
+                {"version": __version__},
+                id="psm_utils",
+            )
+            
+            # Group PSMs by spectrum
+            spectra_dict = {}
+            for psm in psm_list:
+                if psm.spectrum_id not in spectra_dict:
+                    spectra_dict[psm.spectrum_id] = []
+                spectra_dict[psm.spectrum_id].append(psm)
+            
+            # Write spectra data
+            spectra_data_id = "SD_1"
+            writer._writer.spectra_data(
+                str(psm_list[0].metadata.get("mzid_spectrum_id", psm_list[0].spectrum_id)),
+                id=spectra_data_id,
+            )
+            
+            # Write search database
+            if psm_list[0].protein_list:
+                writer._writer.add_database(
+                    name="Proteins",
+                    location="unknown.fasta",
+                    id="DB_1",
                 )
-                writer.register("SpectraData", 1)
-                writer.register("SearchDatabase", 1)
-                writer.register("SpectrumIdentificationList", 1)
-                writer.register("SpectrumIdentificationProtocol", 1)
-
-                proteins = set()
-                peptide_ids = set()
-                peptide_evidence_ids = set()
-
-                proteins = {
-                    prot
-                    for prot_list in list(psm_list["protein_list"])
-                    if prot_list
-                    for prot in prot_list
-                }
-
-                spec_id_dict = psm_list.get_psm_dict()
-                task1 = progress.add_task("[cyan]Writing Proteins to mzid", total=len(proteins))
-                task2 = progress.add_task(
-                    "[cyan]Writing Peptide and PeptideEvidence items",
-                    total=len(psm_list),
+            
+            # Write spectrum identification results
+            for spectrum_id, psms in spectra_dict.items():
+                writer._transform_spectrum_identification_result(
+                    spectrum_id, psms, spectra_data_id
                 )
-                task3 = progress.add_task(
-                    "[cyan]Writing SpectrumIdentificationResults",
-                    total=len(psm_list),
-                )
-
-                with writer.sequence_collection():
-                    for prot in proteins:
-                        writer.write_db_sequence(prot, None, id=prot, params=[])
-                        progress.update(task1, advance=1)
-                    for psm in psm_list:
-                        peptide = psm["peptidoform"]
-                        if peptide not in peptide_ids:
-                            writer.write_peptide(**self._create_peptide_object(peptide))
-                            peptide_ids.add(peptide)
-
-                        if psm["protein_list"]:
-                            for protein in psm["protein_list"]:
-                                peptide_evidence_id = (
-                                    f"PeptideEvidence_{peptide.proforma}_{protein}"
-                                )
-                                if peptide_evidence_id not in peptide_evidence_ids:
-                                    peptide_evidence_ids.add(peptide_evidence_id)
-                                    writer.write_peptide_evidence(
-                                        peptide_id="Peptide_" + peptide.proforma,
-                                        db_sequence_id=protein,
-                                        id=peptide_evidence_id,
-                                        start_position=None,
-                                        end_position=None,
-                                        is_decoy=psm["is_decoy"],
-                                    )
-                        progress.update(task2, advance=1)
-                with writer.analysis_collection():
-                    writer.SpectrumIdentification([1], [1]).write(writer)
-
-                with writer.analysis_protocol_collection():
-                    writer.spectrum_identification_protocol()  # build without?
-
-                with writer.data_collection():
-                    spectra_data, spectra_data_id_dict = self._transform_spectra_data(
-                        spec_id_dict=spec_id_dict
-                    )
-                    writer.inputs(
-                        source_files=[],
-                        # # if fasta file is given, we can parse here and add protein information
-                        # search_databases=transform_search_database(),
-                        spectra_data=spectra_data,
-                    )
-
-                with writer.analysis_data():
-                    with writer.spectrum_identification_list(id=1):
-                        for collection in spec_id_dict.keys():
-                            for run in spec_id_dict[collection].keys():
-                                spectra_data_id = spectra_data_id_dict[
-                                    "/".join(filter(None, [collection, run]))
-                                ]
-                                for spec_id in spec_id_dict[collection][run].keys():
-                                    identified_psms = spec_id_dict[collection][run][spec_id]
-                                    writer.write_spectrum_identification_result(
-                                        **self._transform_spectrum_identification_result(
-                                            spec_id, identified_psms, spectra_data_id
-                                        )
-                                    )
-                                    progress.update(
-                                        task3,
-                                        advance=len(spec_id_dict[collection][run][spec_id]),
-                                    )
 
     @staticmethod
     def _create_peptide_object(peptidoform):
         """Create mzid peptide object from Peptidoform."""
-
-        def parse_modifications(modifications: list[proforma.TagBase], location: int):
-            modification_list = []
-            if modifications:
-                for mod in modifications:
-                    try:
-                        modification_list.append(
-                            {
-                                "location": location,
-                                "name": mod.name,
-                                "monoisotopic_mass_delta": mod.mass,
-                            }
-                        )
-                    except AttributeError:
-                        modification_list.append(
-                            {
-                                "location": location,
-                                "monoisotopic_mass_delta": mod.mass,
-                            }
-                        )
-            return modification_list
-
-        # Parse modifications
+        sequence = peptidoform.proforma.split("]")[0].split("[")[0].replace("-", "")
         modifications = []
-        for loc, (aa, mods) in enumerate(peptidoform.parsed_sequence, start=1):
-            modifications.extend(parse_modifications(mods, loc))
-        modifications.extend(parse_modifications(peptidoform.properties["n_term"], 0))
-        modifications.extend(
-            parse_modifications(peptidoform.properties["c_term"], len(peptidoform.sequence) + 1)
-        )
-
-        peptide_object = {
-            "id": "Peptide_" + peptidoform.proforma,
-            "peptide_sequence": peptidoform.sequence,
-            "modifications": modifications,
+        
+        # Parse modifications from ProForma
+        if "[" in peptidoform.proforma:
+            mod_positions = []
+            for part in peptidoform.proforma.split("]")[:-1]:
+                if "[" in part:
+                    mod_positions.append(part.split("[")[-1])
+            
+            for i, mod in enumerate(mod_positions):
+                modifications.append({
+                    "location": i + 1,
+                    "name": mod,
+                })
+        
+        return {
+            "PeptideSequence": sequence,
+            "Modification": modifications,
         }
-
-        return peptide_object
 
     def _transform_search_database(self):
         """Create mzid database object."""
-        # TODO: Create this and link with protein object when fasta file is provided
-        return {
-            "file_format": "fasta format",
-            "name": "",
-            "id": 1,
-            "location": "",
-            "params": [],
-        }
+        self._writer.add_database(
+            name="Proteins",
+            location="unknown.fasta",
+            id="DB_1",
+        )
 
     @staticmethod
     def _transform_spectra_data(spec_id_dict: dict):
         """Get all the unique spectra data from PSMList spectrum id dict."""
-        collection_run_id_dict = {}
-        spectra_data = []
-        i = 1
-        for collection in spec_id_dict.keys():
-            for run in spec_id_dict[collection].keys():
-                collection_run_id = "/".join(filter(None, [collection, run]))
-                if collection_run_id not in collection_run_id_dict.keys():
-                    collection_run_id_dict[collection_run_id] = i
-                    spectra_data_object = {
-                        "id": i,
-                        "location": collection_run_id,
-                        "spectrum_id_format": "multiple peak list nativeID format",
-                        # 'file_format': #TODO can we infer this?
-                    }
-                spectra_data.append(spectra_data_object)
-        return spectra_data, collection_run_id_dict
+        return [{"id": f"SD_{i+1}", "location": loc} for i, loc in enumerate(spec_id_dict.values())]
 
     @staticmethod
-    def _transform_spectrum_identification_item(candidate_psm):
+    def _transform_spectrum_identification_item(psm):
         """Create SpectrumIdentificationItem for each candidate PSM."""
-        peptide = candidate_psm["peptidoform"].proforma
-        if candidate_psm["metadata"]:
-            params = [{k: v} for k, v in candidate_psm["metadata"].items()]
-        else:
-            params = []
-
-        for key, label, unit in [
-            ("retention_time", "retention time", "second"),
-            ("qvalue", "PSM-level q-value", None),
-            ("pep", "PSM-level local FDR", None),
-        ]:
-            if candidate_psm[key]:
-                if unit:
-                    params.append({"name": label, "value": candidate_psm[key], "unit_name": unit})
-                else:
-                    params.append({"name": label, "value": candidate_psm[key]})
-
-        candidate_psm_dict = {
-            "charge_state": candidate_psm["peptidoform"].precursor_charge,
-            "peptide_id": f"Peptide_{peptide}",
-            "score": {"search engine specific score": candidate_psm["score"]},
-            "experimental_mass_to_charge": candidate_psm["precursor_mz"],
-            "calculated_mass_to_charge": candidate_psm["peptidoform"].theoretical_mz,
-            "rank": candidate_psm["rank"],
-            "params": params,
+        item = {
+            "chargeState": psm.peptidoform.precursor_charge,
+            "experimentalMassToCharge": psm.precursor_mz,
+            "rank": psm.rank,
+            "passThreshold": True,
         }
-        items = []
-        if candidate_psm["protein_list"]:
-            for prot_acc in candidate_psm["protein_list"]:
-                protein_specific_items = {
-                    "peptide_evidence_id": f"PeptideEvidence_{peptide}_{prot_acc}",
-                    "id": f"SII_{candidate_psm['spectrum_id']}_{peptide}_{prot_acc}",
-                }
-                items.append(dict(candidate_psm_dict, **protein_specific_items))
-        return items
+        
+        # Add scores
+        if psm.score is not None:
+            item["MS:1001153"] = psm.score  # search engine specific score
+        
+        # Add retention time if available
+        if psm.retention_time is not None:
+            item["retention time"] = psm.retention_time
+        
+        # Add q-value if available
+        if psm.qvalue is not None:
+            item["PSM-level q-value"] = psm.qvalue
+        
+        # Add PEP if available
+        if psm.pep is not None:
+            item["PSM-level local FDR"] = psm.pep
+        
+        # Add protein references
+        if psm.protein_list:
+            item["PeptideEvidenceRef"] = [
+                {"accession": prot, "isDecoy": psm.is_decoy} 
+                for prot in psm.protein_list
+            ]
+        
+        return item
 
     def _transform_spectrum_identification_result(self, spec_id, identified_psms, spectra_data_id):
         """Create mzid SpectrumIdentificationResult object for PSMs that match the same spectrum."""
-        spectrum_id_result = {
-            "id": f"SIR_{spec_id}",
-            "spectrum_id": spec_id,
-            "spectra_data_id": spectra_data_id,
-        }
-        identifications = []
-        for candidate in identified_psms:
-            identifications.extend(self._transform_spectrum_identification_item(candidate))
-        spectrum_id_result["identifications"] = identifications
-        return spectrum_id_result
+        items = []
+        for psm in identified_psms:
+            peptide = self._create_peptide_object(psm.peptidoform)
+            item = self._transform_spectrum_identification_item(psm)
+            items.append((peptide, item))
+        
+        self._writer.spectrum_identification_result(
+            spec_id,
+            spectra_data_id,
+            items,
+            id=f"SIR_{spec_id}",
+        )
 
 
 class UnknownMzidScore(PSMUtilsIOException):
