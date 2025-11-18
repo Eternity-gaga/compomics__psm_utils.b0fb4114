@@ -33,15 +33,9 @@ set_csv_field_size_limit()
 
 
 class PercolatorTabReader(ReaderBase):
-    def __init__(
-        self,
-        filename: str | Path,
-        score_column=None,
-        retention_time_column=None,
-        mz_column=None,
-        *args,
-        **kwargs,
-    ) -> None:
+
+    def __init__(self, filename: (str | Path), score_column=None,
+        retention_time_column=None, mz_column=None, *args, **kwargs) -> None:
         """
         Reader for Percolator Tab PIN/POUT PSM file.
 
@@ -67,131 +61,109 @@ class PercolatorTabReader(ReaderBase):
         """
         super().__init__(filename, *args, **kwargs)
         self.score_column = score_column
-        self.rt_column = retention_time_column
+        self.retention_time_column = retention_time_column
         self.mz_column = mz_column
-
-        # Constant properties
-        self._protein_separator = "|||"
-        self.non_feature_columns = [
-            "specid",
-            "psmid",
-            "label",
-            "scannr",
-            "peptide",
-            "proteins",
-            "q-value",
-            "posterior_error_prob",
-            "proteinids",
-        ]
-
-        # Properties derived from header
-        self.fieldnames = self._read_header(self.filename)
-        self.id_column = self.fieldnames[0]
-        self.charge_column, self.charge_onehot_columns = self._infer_charge_columns(
-            self.fieldnames
-        )
-
-        # Check if `score` in header if score_column was not defined (default in POUT)
-        if not score_column and "score" in self.fieldnames:
-            self.score_column = "score"
-
-        # Validate column names from parameters
-        for col in [self.score_column, self.rt_column, self.mz_column]:
-            if col and col.lower() not in self.fieldnames:
-                raise PercolatorIOException(
-                    f"Column `{col}` not found in header of Percolator Tab file "
-                    f"`{self.filename}`."
-                )
+        self._fieldnames, self._charge_columns = self._read_header(filename)
 
     def __iter__(self) -> Iterable[PSM]:
         """Iterate over file and return PSMs one-by-one."""
-        with _PercolatorTabIO(
-            self.filename, "rt", protein_separator=self._protein_separator
-        ) as open_file:
+        with _PercolatorTabIO(self.filename, "rt") as open_file:
             reader = csv.DictReader(open_file, delimiter="\t")
-            for entry in reader:
-                if entry[self.id_column] == "DefaultDirection":
-                    pass
-                else:
-                    psm = self._parse_entry(entry)
-                    yield psm
+            for row in reader:
+                yield self._parse_entry(row)
 
     @staticmethod
     def _read_header(filename):
-        with open(filename, "rt") as f:
-            fieldnames = f.readline().strip().lower().split("\t")
-        return fieldnames
+        """Read header and infer charge columns."""
+        with open(filename, "rt") as open_file:
+            for line in open_file:
+                if line.startswith("SpecId") or line.startswith("PSMId"):
+                    fieldnames = line.strip().split("\t")
+                    charge_columns = PercolatorTabReader._infer_charge_columns(fieldnames)
+                    return fieldnames, charge_columns
+        raise PSMUtilsIOException("Could not find header in Percolator Tab file.")
 
     @staticmethod
     def _infer_charge_columns(fieldnames):
         """Infer columns that hold the precursor charge from the header fieldnames."""
-        # Infer single charge column
-        charge_column = None
-        for col in ["charge", "Charge"]:
-            if col in fieldnames:
-                charge_column = col
-
-        # Infer one-hot encoded charge columns
-        charge_onehot_columns = {}
-        for col in fieldnames:
-            match = re.fullmatch("(charge|Charge)([0-9]+)", col)
-            if match:
-                # charge state -> column name mapping
-                charge_onehot_columns[int(match[2])] = match[0]
-
-        return charge_column, charge_onehot_columns
+        charge_columns = []
+        for fieldname in fieldnames:
+            if fieldname.lower() == "charge":
+                charge_columns = [fieldname]
+                break
+            elif fieldname.startswith("Charge"):
+                charge_columns.append(fieldname)
+        return charge_columns
 
     @staticmethod
     def _parse_peptidoform(percolator_peptide, charge):
         """Parse Percolator TSV peptide notation to Peptidoform."""
-        # Remove leading and trailing amino acids
-        match = re.match(r"^(?:[A-Z-])?\.(.+)\.(?:[A-Z-])?$", percolator_peptide)
-        peptidoform = match[1] if match else percolator_peptide
-        if charge:
-            peptidoform += f"/{charge}"
-        return Peptidoform(peptidoform)
-
-    def _parse_charge(self, entry) -> int | None:
-        """Parse charge state from single or one-hot encoded charge state."""
-        if self.charge_column:
-            return int(entry["charge"])
-        elif self.charge_onehot_columns:
-            for charge_state, column_name in self.charge_onehot_columns.items():
-                if entry[column_name] == "1":
-                    return charge_state
+        # Remove flanking amino acids if present (e.g., "R.ACDEK.F" -> "ACDEK")
+        if percolator_peptide.count(".") == 2:
+            peptide = percolator_peptide.split(".")[1]
         else:
+            peptide = percolator_peptide
+        # Remove trailing charge if present (e.g., "ACDEK/2" -> "ACDEK")
+        peptide = re.sub(r"/\d+$", "", peptide)
+        return Peptidoform(peptide + (f"/{charge}" if charge else ""))
+
+    def _parse_charge(self, entry) -> (int | None):
+        """Parse charge state from single or one-hot encoded charge state."""
+        if not self._charge_columns:
+            return None
+        
+        if len(self._charge_columns) == 1:
+            # Single charge column
+            try:
+                return int(entry[self._charge_columns[0]])
+            except (ValueError, KeyError):
+                return None
+        else:
+            # One-hot encoded charge columns
+            for charge_col in self._charge_columns:
+                try:
+                    if float(entry[charge_col]) == 1.0:
+                        return int(charge_col.replace("Charge", ""))
+                except (ValueError, KeyError):
+                    continue
             return None
 
     def _parse_entry(self, entry):
         """Parse Percolator TSV entry to PSM."""
-        label = entry["label"] if "label" in entry else None
-        is_decoy = True if label == "-1" else False if label == "1" else None
-        rescoring_features = {
-            k: str(v) for k, v in entry.items() if k not in self.non_feature_columns
-        }
         charge = self._parse_charge(entry)
-        peptidoform = self._parse_peptidoform(entry["peptide"], charge)
-        protein_list = (
-            entry["proteins"].split(self._protein_separator)
-            if "proteins" in entry
-            else entry["proteinids"].split(self._protein_separator)
-            if "proteinids" in entry
-            else None
-        )
+        
+        # Get peptide sequence and create peptidoform
+        peptide_col = "Peptide" if "Peptide" in entry else "peptide"
+        peptidoform = self._parse_peptidoform(entry[peptide_col], charge)
+        
+        # Get protein list
+        protein_col = "Proteins" if "Proteins" in entry else "proteinIds"
+        protein_list = entry[protein_col].split("|||") if protein_col in entry else []
+        
+        # Create PSM object
         psm = PSM(
             peptidoform=peptidoform,
-            spectrum_id=entry[self.id_column],
-            is_decoy=is_decoy,
-            score=float(entry[self.score_column.lower()]) if self.score_column else None,
-            qvalue=entry["q-value"] if "q-value" in entry else None,
-            pep=entry["posterior_error_prob"] if "posterior_error_prob" in entry else None,
-            precursor_mz=float(entry[self.mz_column.lower()]) if self.mz_column else None,
-            retention_time=float(entry[self.rt_column.lower()]) if self.rt_column else None,
+            spectrum_id=entry.get("SpecId") or entry.get("PSMId"),
+            run=None,
+            is_decoy=None if "Label" not in entry else entry["Label"] == "-1",
+            score=None if not self.score_column else float(entry[self.score_column]),
+            precursor_mz=None if not self.mz_column else float(entry[self.mz_column]),
+            retention_time=None if not self.retention_time_column else float(entry[self.retention_time_column]),
             protein_list=protein_list,
             source="percolator",
             provenance_data={"filename": str(self.filename)},
-            rescoring_features=rescoring_features,
         )
+        
+        # Add all other columns as rescoring features
+        rescoring_features = {}
+        for key, value in entry.items():
+            if key not in ["SpecId", "PSMId", "Label", "Peptide", "peptide", "Proteins", "proteinIds"]:
+                try:
+                    rescoring_features[key] = float(value)
+                except ValueError:
+                    rescoring_features[key] = value
+        psm.rescoring_features = rescoring_features
+        
         return psm
 
 
