@@ -238,7 +238,6 @@ class TSVWriter(WriterBase):
 
     @staticmethod
     def _psm_to_entry(psm: PSM) -> dict:
-        entry = psm.__dict__.copy()
 
         # Convert Peptidoform to proforma sequence
         entry["peptidoform"] = psm.peptidoform.proforma
