@@ -505,7 +505,7 @@ def to_dataframe(psm_list: PSMList) -> pd.DataFrame:
     2  peptide3  ACDEFGHIK  0|Acetyl|2|Carbamidomethyl       2      1  ...
 
     """
-    return pd.DataFrame([PeptideRecordWriter._psm_to_entry(psm) for psm in psm_list])
+    return pd.DataFrame([PeptideRecordWriter._psm_to_entry(psm) for psm in psm_list[::2]])
 
 
 class InvalidPeprecError(PSMUtilsIOException):
