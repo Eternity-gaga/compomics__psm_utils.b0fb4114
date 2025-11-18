@@ -25,7 +25,7 @@ class StreamlitPageConvert(StreamlitPage):
             )
             st.session_state["convert_input_filetype"] = st.selectbox(
                 label="Input PSM file type",
-                options=["infer"] + list(READERS.keys()),
+                options=list(READERS.keys()) + ["infer"],
                 index=0,
             )
             st.session_state["convert_output_filetype"] = st.selectbox(
