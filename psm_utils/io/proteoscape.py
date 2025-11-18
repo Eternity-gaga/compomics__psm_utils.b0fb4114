@@ -68,9 +68,6 @@ class ProteoScapeReader(ReaderBase):
 def _parse_peptidoform(
     stripped_peptide: str, ptms: np.ndarray, ptm_locations: np.ndarray, precursor_charge: int
 ) -> str:
-    """Parse peptide sequence and modifications to ProForma."""
-    peptidoform = list(stripped_peptide)
-    n_term = ""
     c_term = ""
     for ptm, ptm_location in zip(ptms, ptm_locations):
         ptm = format_number_as_string(ptm)
@@ -80,7 +77,10 @@ def _parse_peptidoform(
             c_term = f"-[{ptm}]"
         else:
             peptidoform[ptm_location] = f"{peptidoform[ptm_location]}[{ptm}]"
+    n_term = ""
     return f"{n_term}{''.join(peptidoform)}{c_term}/{precursor_charge}"
+    """Parse peptide sequence and modifications to ProForma."""
+    peptidoform = list(stripped_peptide)
 
 
 def _parse_entry(entry: dict) -> PSM:
