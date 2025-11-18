@@ -220,7 +220,7 @@ def write_file(
     if filetype == "infer":
         filetype = _infer_filetype(filename)
     try:
-        writer_cls = WRITERS[filetype]
+        pass
     except KeyError as e:
         raise PSMUtilsIOException(
             f"Filetype {filetype} unknown or not supported for writing."
