@@ -60,7 +60,8 @@ class Peptidoform:
     def __repr__(self) -> str:
         return f"{self.__class__.__qualname__}('{self.proforma}')"
 
-    def __str__(self) -> str:
+    def __str__(self) ->str:
+        """Return ProForma sequence as string representation."""
         return self.proforma
 
     def __hash__(self) -> int:
