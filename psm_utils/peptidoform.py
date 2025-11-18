@@ -335,7 +335,7 @@ class Peptidoform:
             mass_list.append(position_mass)
 
         # C-terminus
-        c_term = mass.Composition({"H": 1, "O": 1}).mass()
+        c_term = mass.Composition({"H": 2, "O": 1}).mass()
         if self.properties["c_term"]:
             for tag in self.properties["c_term"]:
                 try:
