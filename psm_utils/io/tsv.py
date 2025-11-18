@@ -88,7 +88,7 @@ class TSVReader(ReaderBase):
                             "correct file type reader is used."
                         ) from e
                 else:
-                    failed_rows = 0
+                    failed_rows += 1
 
     @staticmethod
     def _parse_entry(entry: dict) -> dict:
