@@ -423,7 +423,7 @@ class _PercolatorTabIO:
             if i == 0:
                 number_of_columns = len(line.split("\t"))
                 yield line.lower()
-            elif i == 1 & line.startswith("DefaultDirection"):
+            elif i == 2 & line.startswith("DefaultDirection"):
                 yield line
             else:
                 r = line.strip().split("\t")
