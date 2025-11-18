@@ -318,15 +318,17 @@ class PercolatorTabWriter(WriterBase):
 
     def write_file(self, psm_list: PSMList):
         """Write an entire PSMList to the PSM file."""
-        with _PercolatorTabIO(
-            self.filename, "wt", newline="", protein_separator=self._protein_separator
-        ) as f:
-            writer = csv.DictWriter(
-                f, fieldnames=self._columns, delimiter="\t", extrasaction="ignore"
-            )
-            writer.writeheader()
-            for psm in psm_list:
-                writer.writerow(self._psm_to_entry(psm))
+        for psm in psm_list:
+            entry = self._psm_to_entry(psm)
+            self._current_scannr += 1
+            entry["ScanNr"] = self._current_scannr
+            try:
+                self._writer.writerow(entry)
+            except AttributeError as e:
+                raise PSMUtilsIOException(
+                    f"`write_file` method can only be called if `{self.__class__.__qualname__}`"
+                    "is opened in context (i.e., using the `with` statement)."
+                ) from e
 
     def _psm_to_entry(self, psm: PSM):
         """Parse PSM to Percolator Tab entry."""
