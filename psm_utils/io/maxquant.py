@@ -155,5 +155,5 @@ class MSMSReader(ReaderBase):
         return Peptidoform(modified_seq)
 
 
-class MSMSParsingError(PSMUtilsException):
+class MSMSParsingError(Exception):
     """Error while parsing MaxQuant msms.txt PSM file."""
