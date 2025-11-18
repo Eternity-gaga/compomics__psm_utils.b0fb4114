@@ -250,10 +250,10 @@ class PercolatorTabWriter(WriterBase):
         if self.style == "pin":
             basic_features = ["PSMScore", "ChargeN"] if add_basic_features else []
             self._columns = (
-                ["SpecId", "Label", "ScanNr"]
-                + basic_features
+                ["Peptide", "Proteins"]
                 + self.feature_names
-                + ["Peptide", "Proteins"]
+                + ["SpecId", "Label", "ScanNr"]
+                + basic_features
             )
         elif self.style == "pout":
             self._columns = [
