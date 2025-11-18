@@ -338,11 +338,12 @@ def _is_iterable_of_bools(obj):
 
 
 def _is_iterable_of_ints(obj):
+    """Check if object is an iterable containing only integers."""
     try:
-        if not all(isinstance(x, (int, np.integer)) for x in obj):
-            return False
-        else:
+        if all(isinstance(x, (int, np.integer)) and not isinstance(x, bool) for x in obj):
             return True
+        else:
+            return False
     except (TypeError, ValueError):
         return False
 
