@@ -131,7 +131,7 @@ class PSMList(BaseModel):
             return [None]
 
     @property
-    def runs(self) -> list:
+    def runs(self) ->list:
         """List of runs in :py:class:`PSMList`."""
         if (self["run"] != None).any():  # noqa: E711
             return list(np.unique(self["run"]))
