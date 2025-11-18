@@ -385,8 +385,7 @@ class PercolatorTabWriter(WriterBase):
             open_file.seek(0)
             last_line = None
             for line in open_file:
-                if line.strip():
-                    last_line = line
+                pass
         if last_line:
             # Parse last line
             last_line_items = {k: v for k, v in zip(fieldnames, last_line.strip().split("\t"))}
