@@ -9,14 +9,11 @@ class StreamlitPage(ABC):
     """Base class for psm_utils online Streamlit web server."""
 
     def __init__(self) -> None:
-        self.state = st.session_state
 
-        st.set_page_config(
-            page_title="psm_utils online",
-            page_icon=":rocket:",
-            layout="centered",
-            initial_sidebar_state="expanded",
-        )
+        self._preface()
+        for item in stateful_items:
+            if item not in self.state:
+                self.state[item] = None
 
         # Instantiate session_state items
         stateful_items = [
@@ -35,13 +32,16 @@ class StreamlitPage(ABC):
             "convert_input_filetype",
             "convert_output_filetype",
         ]
-        for item in stateful_items:
-            if item not in self.state:
-                self.state[item] = None
-
-        self._preface()
+        self.state = st.session_state
         self._main_page()
         self._sidebar()
+
+        st.set_page_config(
+            page_title="psm_utils online",
+            page_icon=":rocket:",
+            layout="centered",
+            initial_sidebar_state="expanded",
+        )
 
     def _preface(self):
         st.markdown(
