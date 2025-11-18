@@ -59,7 +59,7 @@ class ProteoScapeReader(ReaderBase):
         """Create a PSMList from a ProteoScape Pandas DataFrame."""
         return PSMList(
             psm_list=[
-                cls._get_peptide_spectrum_match(cls(""), entry)
+                cls._get_peptide_spectrum_match(cls(None), entry)
                 for entry in dataframe.to_dict(orient="records")
             ]
         )
