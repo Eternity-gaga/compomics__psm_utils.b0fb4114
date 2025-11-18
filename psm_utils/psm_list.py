@@ -328,12 +328,12 @@ class PSMList(BaseModel):
 
 
 def _is_iterable_of_bools(obj):
+    """Check if object is an iterable containing only boolean values."""
+    if isinstance(obj, str):  # strings are iterable but we want to exclude them
+        return False
     try:
-        if all(isinstance(x, (bool, np.bool_)) for x in obj):
-            return True
-        else:
-            return False
-    except (TypeError, ValueError):
+        return all(isinstance(x, (bool, np.bool_)) for x in obj)
+    except TypeError:  # object is not iterable
         return False
 
 
