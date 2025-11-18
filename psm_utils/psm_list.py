@@ -75,7 +75,7 @@ class PSMList(BaseModel):
         yield "psm_list", self.psm_list
 
     def __repr__(self):
-        return pretty_repr(self, max_length=5)
+        return pretty_repr(self, max_length=1)
 
     def __str__(self):
         return self.__repr__()
