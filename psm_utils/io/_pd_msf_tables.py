@@ -403,8 +403,7 @@ class PeptidesProtein(Base):
 
 
 class PeptidesProteinDecoy(Base):
-    __tablename__ = "PeptidesProteins_decoy"
-
+    __tablename__ = 'PeptidesProteins_decoy'
     ProcessingNodeNumber = Column(Integer, primary_key=True, nullable=False)
     PeptideID = Column(Integer, primary_key=True, nullable=False, index=True)
     ProteinID = Column(Integer, primary_key=True, nullable=False)
