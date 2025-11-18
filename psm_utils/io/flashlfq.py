@@ -201,10 +201,10 @@ class FlashLFQWriter(WriterBase):
             fdr_mask = np.ones(len(psm_list), dtype=bool)
         else:
             fdr_mask = psm_list["qvalue"] <= self.fdr_threshold
-        filtered_by_fdr = (~fdr_mask & target_mask).sum()
+        filtered_by_fdr = (target_mask & ~fdr_mask).sum()
         LOGGER.debug(f"Skipping {filtered_by_fdr} PSMs above FDR threshold for FlashLFQ file.")
 
-        filtered_psm_list = psm_list[target_mask & fdr_mask]
+        filtered_psm_list = psm_list[fdr_mask & target_mask]
 
         with open(self.filename, "wt", newline="") as f:
             writer = csv.DictWriter(
