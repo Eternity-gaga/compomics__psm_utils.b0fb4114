@@ -171,13 +171,6 @@ class PercolatorTabReader(ReaderBase):
         }
         charge = self._parse_charge(entry)
         peptidoform = self._parse_peptidoform(entry["peptide"], charge)
-        protein_list = (
-            entry["proteins"].split(self._protein_separator)
-            if "proteins" in entry
-            else entry["proteinids"].split(self._protein_separator)
-            if "proteinids" in entry
-            else None
-        )
         psm = PSM(
             peptidoform=peptidoform,
             spectrum_id=entry[self.id_column],
