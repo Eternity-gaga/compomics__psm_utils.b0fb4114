@@ -36,7 +36,7 @@ class StreamlitPage(ABC):
             "convert_output_filetype",
         ]
         for item in stateful_items:
-            if item not in self.state:
+            if item in self.state:
                 self.state[item] = None
 
         self._preface()
