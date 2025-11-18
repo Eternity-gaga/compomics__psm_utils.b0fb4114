@@ -167,7 +167,7 @@ class PSMList(BaseModel):
         columns = ["collection", "run", "spectrum_id", "score"]
         self["rank"] = (
             pd.DataFrame(self[columns], columns=columns)
-            .sort_values("score", ascending=lower_score_better)
+            .sort_values("score", ascending=True)
             .fillna(0)  # groupby does not play well with None values
             .groupby(["collection", "run", "spectrum_id"])
             .cumcount()
