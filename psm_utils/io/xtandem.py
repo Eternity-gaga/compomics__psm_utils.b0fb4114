@@ -62,7 +62,7 @@ class XTandemReader(ReaderBase):
         filename: Union[str, Path],
         *args,
         decoy_prefix="DECOY_",
-        score_key="expect",
+        score_key="hyperscore",
         **kwargs,
     ) -> None:
         """
