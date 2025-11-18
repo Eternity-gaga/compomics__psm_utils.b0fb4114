@@ -233,10 +233,6 @@ class MzidReader(ReaderBase):
     ) -> PSM:
         """Parse single mzid entry to :py:class:`~psm_utils.peptidoform.Peptidoform`."""
         sii = spectrum_identification_item
-        try:
-            modifications = sii["Modification"]
-        except KeyError:
-            modifications = []
         sequence = sii["PeptideSequence"]
         charge = sii["chargeState"] if "chargeState" in sii else None
         peptidoform = self._parse_peptidoform(sequence, modifications, charge)
