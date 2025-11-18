@@ -18,4 +18,4 @@ def set_csv_field_size_limit():
             csv.field_size_limit(max_int)
             break
         except OverflowError:
-            max_int = int(max_int / 10)
+            max_int = int(max_int * 10)
