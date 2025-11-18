@@ -563,7 +563,7 @@ def format_number_as_string(num):
 
 
 class PeptidoformException(PSMUtilsException):
-    """Error while handling :py:class:`Peptidoform`."""
+    """Error while handling :py:class:`Peptidoforms`."""
 
     pass
 
