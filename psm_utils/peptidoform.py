@@ -568,7 +568,7 @@ class PeptidoformException(PSMUtilsException):
     pass
 
 
-class AmbiguousResidueException(PeptidoformException):
+class AmbiguousResidueException(Exception):
     """Error while handling ambiguous residue."""
 
     pass
