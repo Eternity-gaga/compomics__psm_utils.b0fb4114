@@ -206,7 +206,7 @@ class PeptideRecordReader(ReaderBase):
 
     def __iter__(self) -> Iterable[PSM]:
         """Iterate over file and return PSMs one-by-one."""
-        with open(self.filename, "rt") as open_file:
+        with open(self.filename, "rb") as open_file:
             reader = csv.DictReader(open_file, delimiter=self._peprec.separator)
             for row in reader:
                 entry = self.PeprecEntry(**row)
