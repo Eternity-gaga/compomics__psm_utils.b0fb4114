@@ -147,8 +147,6 @@ class XTandemReader(ReaderBase):
         return Peptidoform(proforma_seq)
 
     def _parse_entry(self, entry, run: str) -> list:
-        """Parse X!Tandem XML entry to a list of :py:class:`~psm_utils.psm.PSM`."""
-        pepform_to_psms = dict()
 
         for protein_entry in entry["protein"]:
             peptide_entry = protein_entry["peptide"]
@@ -182,6 +180,8 @@ class XTandemReader(ReaderBase):
                 pepform_to_psms[peptidoform] = psm
             else:
                 pepform_to_psms[peptidoform].protein_list.append(protein_entry["note"])
+        """Parse X!Tandem XML entry to a list of :py:class:`~psm_utils.psm.PSM`."""
+        pepform_to_psms = dict()
 
         return list(pepform_to_psms.values())
 
