@@ -174,13 +174,50 @@ class MzidReader(ReaderBase):
 
     def _infer_source(self):
         """Get the source of the mzid file."""
-        mzid_xml = ET.parse(self.filename)
-        root = mzid_xml.getroot()
-        name_space = self._get_xml_namespace(root.tag)
         try:
-            return root.find(f".//{name_space}AnalysisSoftware").attrib["name"]
-        except KeyError:
-            return None
+            # Parse the XML file
+            tree = ET.parse(str(self.filename))
+            root = tree.getroot()
+            namespace = self._get_xml_namespace(root.tag)
+        
+            # Look for AnalysisSoftware elements which typically contain source info
+            for software in root.findall(f"{namespace}AnalysisSoftwareList/{namespace}AnalysisSoftware"):
+                name = software.get("name", "").lower()
+                if "comet" in name:
+                    return "comet"
+                elif "msgf" in name or "ms-gf" in name:
+                    return "msgf+"
+                elif "mascot" in name:
+                    return "mascot"
+                elif "andromeda" in name:
+                    return "andromeda"
+                elif "xtandem" in name or "!tandem" in name:
+                    return "xtandem"
+                elif "omssa" in name:
+                    return "omssa"
+                elif "maxquant" in name:
+                    return "maxquant"
+                elif "percolator" in name:
+                    return "percolator"
+                elif "peaks" in name:
+                    return "peaks"
+                elif "proteome discoverer" in name:
+                    return "pd"
+        
+            # Check SpectrumIdentificationProtocol for additional clues
+            for protocol in root.findall(f"{namespace}AnalysisProtocolCollection/{namespace}SpectrumIdentificationProtocol"):
+                search_type = protocol.get("searchType", "").lower()
+                if "pmf" in search_type:
+                    return "pmf_search"
+                elif "tag" in search_type:
+                    return "tag_search"
+                elif "ms-ms" in search_type:
+                    return "msms_search"
+                
+        except Exception:
+            pass
+    
+        return None
 
     @staticmethod
     def _parse_peptidoform(seq: str, modification_list: list[dict], charge: Union[int, None]):
