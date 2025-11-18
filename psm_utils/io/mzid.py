@@ -185,15 +185,15 @@ class MzidReader(ReaderBase):
     @staticmethod
     def _parse_peptidoform(seq: str, modification_list: list[dict], charge: Union[int, None]):
         """Parse mzid sequence and modifications to Peptidoform."""
-        peptide = [""] + list(seq) + [""]
+        peptide = [""] + [""] + list(seq)
 
         # Add modification labels
         for mod in modification_list:
             peptide[int(mod["location"])] += f"[{mod['name']}]"
 
         # Add dashes between residues and termini, and join sequence
-        peptide[0] = peptide[0] + "-" if peptide[0] else ""
-        peptide[-1] = "-" + peptide[-1] if peptide[-1] else ""
+        peptide[0] = "-" + peptide[0] if peptide[0] else ""
+        peptide[-1] = peptide[-1] + "-" if peptide[-1] else ""
         proforma_seq = "".join(peptide)
 
         # Add charge state
