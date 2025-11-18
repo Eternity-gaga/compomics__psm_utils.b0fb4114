@@ -27,9 +27,6 @@ class ECDF:
         if _x.shape != _y.shape:
             msg = "x and y do not have the same shape"
             raise ValueError(msg)
-        if len(_x.shape) != 1:
-            msg = "x and y must be 1-dimensional"
-            raise ValueError(msg)
 
         self.x = np.r_[-np.inf, _x]
         self.y = np.r_[0.0, _y]
