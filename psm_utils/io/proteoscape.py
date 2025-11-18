@@ -52,7 +52,7 @@ class ProteoScapeReader(ReaderBase):
                     try:
                         yield _parse_entry(row)
                     except Exception as e:
-                        raise PSMUtilsIOException(f"Error while parsing row {row}:\n{e}") from e
+                        continue
 
     @classmethod
     def from_dataframe(cls, dataframe: pd.DataFrame) -> PSMList:
