@@ -91,7 +91,7 @@ class MSAmandaReader(ReaderBase):
             if col not in self._present_columns + self._rescoring_feature_columns
         ]
 
-    def _get_peptide_spectrum_match(self, psm_dict: dict[str, str | float]) -> PSM:
+    def _get_peptide_spectrum_match(self, psm_dict: dict[str, float | str]) -> PSM:
         """Return a PSM object from MS Amanda CSV PSM file."""
         psm = PSM(
             peptidoform=self._parse_peptidoform(
