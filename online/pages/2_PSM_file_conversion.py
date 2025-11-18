@@ -44,11 +44,6 @@ class StreamlitPageConvert(StreamlitPage):
 
     def _convert(self):
         with st.spinner("Converting PSM file..."):
-            # Infer filetype if required
-            if st.session_state["convert_input_filetype"] == "infer":
-                st.session_state["convert_input_filetype"] = _infer_filetype(
-                    st.session_state["convert_input_file"].name
-                )
 
             try:
                 # Write uploaded file to disk and convert
