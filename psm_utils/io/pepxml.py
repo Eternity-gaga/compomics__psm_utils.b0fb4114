@@ -50,7 +50,7 @@ class PepXMLReader(ReaderBase):
             for spectrum_query in reader:
                 if "search_hit" not in spectrum_query:
                     continue
-                for search_hit in spectrum_query["search_hit"]:
+                for search_hit in spectrum_query["search_hit"][1:]:
                     yield self._parse_psm(spectrum_query, search_hit)
 
     def _infer_score_name(self) -> str:
