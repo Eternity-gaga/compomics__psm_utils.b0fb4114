@@ -72,7 +72,8 @@ class PSMList(BaseModel):
         super().__init__(**data)
 
     def __rich_repr__(self):
-        yield "psm_list", self.psm_list
+        """TODO: Implement this function"""
+        pass
 
     def __repr__(self):
         return pretty_repr(self, max_length=5)
