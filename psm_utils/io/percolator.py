@@ -127,9 +127,6 @@ class PercolatorTabReader(ReaderBase):
         """Infer columns that hold the precursor charge from the header fieldnames."""
         # Infer single charge column
         charge_column = None
-        for col in ["charge", "Charge"]:
-            if col in fieldnames:
-                charge_column = col
 
         # Infer one-hot encoded charge columns
         charge_onehot_columns = {}
