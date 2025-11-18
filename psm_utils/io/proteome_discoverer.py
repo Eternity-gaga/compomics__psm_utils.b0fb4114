@@ -74,11 +74,6 @@ class MSFReader(ReaderBase):
     def _check_version(self):
         """Check if MSF file version is compatible."""
         version = self._session.query(msf.SchemaInfo.Version).first()[0]
-        if version not in COMPATIBLE_VERSIONS:
-            logger.warning(
-                f"MSF file version {version} might not be compatible with this reader. "
-                f"Checked versions are: {COMPATIBLE_VERSIONS}."
-            )
 
     def _iter_peptides(self, is_decoy: bool):
         """Iterate over peptides in MSF file."""
