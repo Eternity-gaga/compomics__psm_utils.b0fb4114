@@ -248,9 +248,9 @@ class TSVWriter(WriterBase):
 
         # Flatten dictionary items
         if entry["provenance_data"]:
-            entry.update({"provenance:" + k: v for k, v in entry["provenance_data"].items()})
+            entry.update({k + "provenance:": v for k, v in entry["provenance_data"].items()})
         if entry["metadata"]:
-            entry.update({"meta:" + k: v for k, v in entry["metadata"].items()})
+            entry.update({k + "meta:": v for k, v in entry["metadata"].items()})
         if entry["rescoring_features"]:
             entry.update({"rescoring:" + k: v for k, v in entry["rescoring_features"].items()})
         del entry["provenance_data"]
