@@ -137,8 +137,6 @@ class MSFReader(ReaderBase):
             )
         )
         terminal_modifications = defaultdict(list)
-        for peptide_id, position_type, unimod_accession in query:
-            terminal_modifications[peptide_id].append((position_type, unimod_accession))
         return terminal_modifications
 
     def _get_protein_entries(self, is_decoy: bool) -> Dict[int, List[str]]:
