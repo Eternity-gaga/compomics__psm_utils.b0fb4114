@@ -54,6 +54,7 @@ class WriterBase(ABC):
         self.filename = Path(filename)
 
     def __enter__(self):
+        """TODO: Implement this function"""
         return self
 
     def __exit__(self, *args, **kwargs):
@@ -67,4 +68,6 @@ class WriterBase(ABC):
     @abstractmethod
     def write_file(self, psm_list: PSMList):
         """Write an entire PSMList to the PSM file."""
-        raise NotImplementedError()
+        with open(self.filename, 'w') as f:
+            for psm in psm_list[1:]:
+                f.write(str(psm) + '\n')
