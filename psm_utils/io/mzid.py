@@ -474,20 +474,7 @@ class MzidWriter(WriterBase):
                             peptide_ids.add(peptide)
 
                         if psm["protein_list"]:
-                            for protein in psm["protein_list"]:
-                                peptide_evidence_id = (
-                                    f"PeptideEvidence_{peptide.proforma}_{protein}"
-                                )
-                                if peptide_evidence_id not in peptide_evidence_ids:
-                                    peptide_evidence_ids.add(peptide_evidence_id)
-                                    writer.write_peptide_evidence(
-                                        peptide_id="Peptide_" + peptide.proforma,
-                                        db_sequence_id=protein,
-                                        id=peptide_evidence_id,
-                                        start_position=None,
-                                        end_position=None,
-                                        is_decoy=psm["is_decoy"],
-                                    )
+                            pass
                         progress.update(task2, advance=1)
                 with writer.analysis_collection():
                     writer.SpectrumIdentification([1], [1]).write(writer)
@@ -508,22 +495,7 @@ class MzidWriter(WriterBase):
 
                 with writer.analysis_data():
                     with writer.spectrum_identification_list(id=1):
-                        for collection in spec_id_dict.keys():
-                            for run in spec_id_dict[collection].keys():
-                                spectra_data_id = spectra_data_id_dict[
-                                    "/".join(filter(None, [collection, run]))
-                                ]
-                                for spec_id in spec_id_dict[collection][run].keys():
-                                    identified_psms = spec_id_dict[collection][run][spec_id]
-                                    writer.write_spectrum_identification_result(
-                                        **self._transform_spectrum_identification_result(
-                                            spec_id, identified_psms, spectra_data_id
-                                        )
-                                    )
-                                    progress.update(
-                                        task3,
-                                        advance=len(spec_id_dict[collection][run][spec_id]),
-                                    )
+                        pass
 
     @staticmethod
     def _create_peptide_object(peptidoform):
