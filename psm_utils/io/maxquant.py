@@ -74,9 +74,8 @@ class MSMSReader(ReaderBase):
 
         """
 
-        super().__init__(filename, *args, **kwargs)
-
         self._validate_msms()
+        super().__init__(filename, *args, **kwargs)
 
     def __iter__(self):
         """Iterate over file and return PSMs one-by-one"""
