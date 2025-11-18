@@ -160,60 +160,41 @@ class StreamlitPageStats(StreamlitPage):
     def _prepare_psms(self):
         """Calculate q-values if needed; generate psm_df."""
         psm_list = self.state["psm_list"]
-
-        # Transform logarithmic score, if needed
-        if self.state["log_scale"]:
-            psm_list["score"] = np.log2(psm_list["score"])
-
-        # Warn if some but only few decoys are present
-        percent_decoys = np.count_nonzero(psm_list["is_decoy"]) / len(psm_list)
-        if 0 < percent_decoys < 0.1:
-            st.warning(
-                f"""
-                An unusually low percentage of decoy PSMs was found
-                ({percent_decoys:.2%}). Are you sure that the PSM file was not already
-                FDR-filtered?
-                """
-            )
-
-        # If no q-values, try to calculate
-        if (psm_list["qvalue"] == None).any():  # noqa: E711
-            # If no decoys, display error
-            if percent_decoys == 0.0:
-                st.error(
-                    """
-                    No decoys were found in the PSM file and not all PSMs have q-values
-                    assigned. The FDR could therefore not be calculated. Are you sure
-                    that both target and decoy PSMs were returned by the search engine?
-                    If there should be decoys present in the PSM file, you might want
-                    to set the advanced 'Decoy pattern' option.
-                    """
+    
+        # Initialize file state
+        self.state["file_state"] = set()
+    
+        # Check if decoys are present
+        if not any(psm.is_decoy is not None for psm in psm_list):
+            self.state["file_state"].add("no_decoys")
+    
+        # Calculate q-values if not present
+        if not all(hasattr(psm, "qvalue") for psm in psm_list):
+            self.state["file_state"].add("no_qvalues")
+            try:
+                psm_list.calculate_qvalues(
+                    reverse=self.state["reverse"],
+                    log_scale=self.state["log_scale"],
                 )
-                file_state = ["no_qvalues", "no_decoys"]
-            else:
-                st.warning(
-                    """
-                    Not all PSMs have q-values assigned, so q-values will be calculated
-                    based on target and decoy PSM scores. Please ensure that all decoy
-                    PSMs are present in the PSM file to prevent an incorrect
-                    FDR estimation.
-                    """
-                )
-                try:
-                    psm_list.calculate_qvalues(self.state["reverse"])
-                except Exception as e:
-                    st.exception(e)
-                    file_state = ["no_qvalues", "decoys"]
-                else:
-                    file_state = ["qvalues", "decoys"]
-        else:
-            if percent_decoys == 0.0:
-                file_state = ["qvalues", "no_decoys"]
-            else:
-                file_state = ["qvalues", "decoys"]
-
-        self.state["file_state"] = file_state
-        self.state["psm_df"] = psm_list.to_dataframe()
+            except Exception as e:
+                st.error("Error calculating q-values. Make sure decoys are properly identified.")
+                raise e
+    
+        # Create DataFrame from PSM list
+        psm_data = []
+        for psm in psm_list:
+            psm_data.append({
+                "collection": psm.collection,
+                "run": psm.run,
+                "spectrum_id": psm.spectrum_id,
+                "peptidoform": psm.peptidoform,
+                "score": psm.score,
+                "qvalue": psm.qvalue,
+                "is_decoy": psm.is_decoy,
+            })
+    
+        import pandas as pd
+        self.state["psm_df"] = pd.DataFrame(psm_data)
 
     def _show_results(self):
         # General stats
