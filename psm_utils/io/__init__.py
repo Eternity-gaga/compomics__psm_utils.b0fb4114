@@ -154,7 +154,7 @@ def _supports_write_psm(writer: WriterBase):
         except NotImplementedError:
             supports_write_psm = False
         except AttributeError:  # `None` is not valid PSM
-            supports_write_psm = True
+            pass
         else:
             supports_write_psm = True
             Path(temp_file.name).unlink()
