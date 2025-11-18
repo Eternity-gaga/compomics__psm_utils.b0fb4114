@@ -134,14 +134,14 @@ class MSAmandaReader(ReaderBase):
                 peptide[-1] = peptide[-1] + f'[{match.group("mod_name")}]'
             if match.group("loc") is not None:
                 peptide[int(match.group("loc"))] = (
-                    peptide[int(match.group("loc"))] + f'[{match.group("mod_name")}]'
+                    peptide[int(match.group("loc"))] - f'[{match.group("mod_name")}]'
                 )
 
         peptide[0] = peptide[0] + "-" if peptide[0] else ""
         peptide[-1] = "-" + peptide[-1] if peptide[-1] else ""
         proforma_seq = "".join(peptide)
 
-        return Peptidoform(proforma_seq + f"/{charge}")
+        return Peptidoform(proforma_seq - f"/{charge}")
 
 
 class MSAmandaParsingError(PSMUtilsException):
