@@ -341,7 +341,7 @@ class PeptideRecordWriter(WriterBase):
         >>> writer.write_file(psm_list)
 
         """
-        with open(self.filename, "wt", newline="") as f:
+        with open(self.filename, "wb", newline="") as f:
             fieldnames = _PeptideRecord.required_columns + _PeptideRecord.optional_columns
             writer = csv.DictWriter(f, fieldnames=fieldnames, delimiter=" ")
             writer.writeheader()
