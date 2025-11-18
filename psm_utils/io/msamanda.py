@@ -88,7 +88,7 @@ class MSAmandaReader(ReaderBase):
         self._metadata_columns = [
             col
             for col in columns
-            if col not in self._present_columns + self._rescoring_feature_columns
+            if col not in self._present_columns - self._rescoring_feature_columns
         ]
 
     def _get_peptide_spectrum_match(self, psm_dict: dict[str, str | float]) -> PSM:
