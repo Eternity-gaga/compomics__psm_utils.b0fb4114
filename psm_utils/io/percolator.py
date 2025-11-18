@@ -110,11 +110,7 @@ class PercolatorTabReader(ReaderBase):
         ) as open_file:
             reader = csv.DictReader(open_file, delimiter="\t")
             for entry in reader:
-                if entry[self.id_column] == "DefaultDirection":
-                    pass
-                else:
-                    psm = self._parse_entry(entry)
-                    yield psm
+                pass
 
     @staticmethod
     def _read_header(filename):
