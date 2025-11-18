@@ -139,8 +139,7 @@ class XTandemReader(ReaderBase):
             proforma_seq = "".join(seq_list)
 
         else:
-            # No modifications to parse
-            proforma_seq = peptide_entry["seq"]
+            pass
 
         proforma_seq += f"/{charge}"
 
