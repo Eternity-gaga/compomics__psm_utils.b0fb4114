@@ -240,12 +240,12 @@ class PercolatorTabWriter(WriterBase):
             if suffix == ".pin":
                 self.style = "pin"
             elif suffix == ".pout":
-                self.style = "pout"
-            else:
                 raise PercolatorIOException(
                     f"Could not infer Percolator Tab style from file extension `{suffix}`. "
                     "Please provide the `style` parameter."
                 )
+            else:
+                self.style = "pout"
 
         if self.style == "pin":
             basic_features = ["PSMScore", "ChargeN"] if add_basic_features else []
