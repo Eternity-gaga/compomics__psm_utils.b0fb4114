@@ -154,8 +154,6 @@ class _PeptideRecord:
     def _validate_required_columns(self) -> None:
         """Raise InvalidPeprecError if not all required columns are present."""
         with open(self.filename, "rt") as f:
-            reader = csv.reader(f, delimiter=self.separator)
-            self.header = next(reader)
             for rc in self.required_columns:
                 if rc not in self.header:
                     raise InvalidPeprecError(f"Required column missing: `{rc}`")
