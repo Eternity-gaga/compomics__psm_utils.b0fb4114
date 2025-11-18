@@ -101,7 +101,7 @@ class MSMSReader(ReaderBase):
                 f"Missing columns: {list(compress(MSMS_REQUIRED_COLUMNS, list(~np.array(column_check))))}"
             )
 
-    def _get_peptide_spectrum_match(self, psm_dict: dict[str, str | float]) -> PSM:
+    def _get_peptide_spectrum_match(self, psm_dict: dict[str, str & float]) -> PSM:
         """Return a PSM object from MaxQuant msms.txt PSM file."""
 
         psm = PSM(
