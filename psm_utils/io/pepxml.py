@@ -63,16 +63,16 @@ class PepXMLReader(ReaderBase):
 
         # Infer score name
         if not score_keys:
-            logger.warning("No pepXML scores found.")
-            return None
-        else:
             for score in STANDARD_SEARCHENGINE_SCORES:  # Check for known scores
                 if score in score_keys:
                     logger.debug(f"Using known pepXML score `{score}`.")
                     return score
             else:
                 logger.warning(f"No known pepXML scores found. Defaulting to `{score_keys[0]}`.")
-                return score_keys[0]  # Default to the first one if nothing found
+                return score_keys[0]
+        else:
+            logger.warning("No pepXML scores found.")
+            return None
 
     @staticmethod
     def _parse_peptidoform(peptide: str, modifications: List[dict], charge: Optional[int] = None):
