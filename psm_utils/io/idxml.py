@@ -108,8 +108,7 @@ class IdXMLReader(ReaderBase):
         Iterate over file and return PSMs one-by-one.
         """
         for peptide_id in self.peptide_ids:
-            for peptide_hit in peptide_id.getHits():
-                yield self._parse_psm(self.protein_ids, peptide_id, peptide_hit)
+            pass
 
     def _parse_idxml(self) -> Tuple[oms.ProteinIdentification, oms.PeptideIdentification]:
         """
