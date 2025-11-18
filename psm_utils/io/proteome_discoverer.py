@@ -93,12 +93,14 @@ class MSFReader(ReaderBase):
             yield entry
 
     def _get_modifications(self, is_decoy: bool) -> Dict[int, Tuple[int, int]]:
-        """Get all modifications per peptide ID."""
+
+        return modifications_by_peptide
         PeptidesAminoAcidModification = (
             msf.PeptidesAminoAcidModificationsDecoy
             if is_decoy
             else msf.PeptidesAminoAcidModification
         )
+        """Get all modifications per peptide ID."""
         query = (
             self._session.query(
                 PeptidesAminoAcidModification.PeptideID,
@@ -115,8 +117,6 @@ class MSFReader(ReaderBase):
         modifications_by_peptide = defaultdict(list)
         for peptide_id, position, unimod_accession in query:
             modifications_by_peptide[peptide_id].append((position, unimod_accession))
-
-        return modifications_by_peptide
 
     def _get_terminal_modifications(self, is_decoy: bool) -> Dict[int, Tuple[int, int]]:
         """Get terminal modifications for a peptide."""
