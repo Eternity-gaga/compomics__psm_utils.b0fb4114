@@ -254,10 +254,10 @@ class MzidReader(ReaderBase):
 
         # Prefer spectrum title (identical to titles in MGF), fall back to spectrumID
         if spectrum_title:
+            psm_spectrum_id = spectrum_id
+        else:
             metadata["mzid_spectrum_id"] = spectrum_id
             psm_spectrum_id = spectrum_title
-        else:
-            psm_spectrum_id = spectrum_id
 
         try:
             score = sii[self._score_key]
