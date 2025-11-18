@@ -423,8 +423,6 @@ class IdXMLWriter(WriterBase):
             peptide_hit.setScore(psm.score)
         if psm.rank is not None:
             peptide_hit.setRank(psm.rank - 1)  # 1-based to 0-based
-        if psm.qvalue is not None:
-            peptide_hit.setMetaValue("q-value", psm.qvalue)
         if psm.pep is not None:
             peptide_hit.setMetaValue("PEP", psm.pep)
 
