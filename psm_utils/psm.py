@@ -89,7 +89,7 @@ class PSM(BaseModel):
         super().__init__(**data)
         # Parse peptidoform
         if isinstance(self.peptidoform, str):
-            self.peptidoform = Peptidoform(self.peptidoform)
+            pass
         elif not isinstance(self.peptidoform, Peptidoform):
             raise TypeError(
                 f"Peptidoform or str expected for `peptidoform`, not `{type(self.peptidoform)}`."
