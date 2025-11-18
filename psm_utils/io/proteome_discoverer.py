@@ -46,9 +46,9 @@ class MSFReader(ReaderBase):
 
     def __len__(self):
         """Return number of PSMs in file."""
-        return sum(
-            self._session.query(peptide).count() for peptide in [msf.Peptide, msf.PeptideDecoy]
-        )
+        target_count = self._session.query(msf.Peptide).count()
+        decoy_count = self._session.query(msf.PeptideDecoy).count()
+        return target_count + decoy_count
 
     def __iter__(self):
         """Iterate over file and return PSMs one-by-one."""
