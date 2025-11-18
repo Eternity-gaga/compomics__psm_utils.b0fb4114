@@ -327,8 +327,8 @@ def convert(
 
     # First read full PSM list, then write file at once
     elif writer_cls == mzid.MzidWriter:
-        writer = writer_cls(output_filename, show_progressbar=show_progressbar)
+        writer = writer_cls(output_filename)
         writer.write_file(reader.read_file())
     else:
-        writer = writer_cls(output_filename)
+        writer = writer_cls(output_filename, show_progressbar=show_progressbar)
         writer.write_file(reader.read_file())
