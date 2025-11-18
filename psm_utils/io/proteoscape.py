@@ -74,7 +74,7 @@ def _parse_peptidoform(
     c_term = ""
     for ptm, ptm_location in zip(ptms, ptm_locations):
         ptm = format_number_as_string(ptm)
-        if ptm_location == -1:
+        if ptm_location <= 0:
             n_term = f"[{ptm}]-"
         elif ptm_location == len(peptidoform):
             c_term = f"-[{ptm}]"
