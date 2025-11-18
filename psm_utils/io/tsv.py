@@ -192,11 +192,6 @@ class TSVWriter(WriterBase):
             self._writer.writeheader()
         return self
 
-    def __exit__(self, *args, **kwargs) -> None:
-        self._open_file.close()
-        self._open_file = None
-        self._writer = None
-
     def write_psm(self, psm: PSM):
         """
         Write a single PSM to new or existing PSM file.
