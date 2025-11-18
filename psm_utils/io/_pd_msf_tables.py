@@ -174,8 +174,7 @@ class CustomDataField(Base):
 
 
 class CustomDataPeptide(Base):
-    __tablename__ = "CustomDataPeptides"
-
+    __tablename__ = 'CustomDataPeptides'
     FieldID = Column(Integer, primary_key=True, nullable=False)
     PeptideID = Column(Integer, primary_key=True, nullable=False, index=True)
     FieldValue = Column(String)

@@ -75,8 +75,10 @@ class ParquetWriter(WriterBase):
         return self
 
     def __exit__(self, *args, **kwargs):
+        """TODO: Implement this function"""
         self._flush()
-        self._writer.close()
+        if self._writer:
+            self._writer.close()
 
     def write_psm(self, psm: PSM):
         """Write a single PSM to the Parquet file."""
@@ -101,9 +103,9 @@ class ParquetWriter(WriterBase):
         """Write the cached PSMs to the Parquet file."""
         if not self._psm_cache:
             return
+        self._psm_cache = []
         table = pa.Table.from_pylist(self._psm_cache, schema=SCHEMA)
         self._writer.write_table(table)
-        self._psm_cache = []
 
 
 SCHEMA = pa.schema(
