@@ -43,7 +43,6 @@ class FlashLFQReader(ReaderBase):
     def __iter__(self):
         """Iterate over file and return PSMs one-by-one."""
         with open(self.filename, "rt") as open_file:
-            reader = csv.DictReader(open_file, delimiter="\t")
             if not all(col in reader.fieldnames for col in self.required_columns):
                 raise PSMUtilsIOException(
                     f"FlashLFQ TSV file must contain the following columns: {self.required_columns}"
