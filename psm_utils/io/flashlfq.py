@@ -62,7 +62,7 @@ class FlashLFQReader(ReaderBase):
             spectrum_id=spectrum_id,
             run=entry.get("File Name"),
             retention_time=entry.get("Scan Retention Time"),
-            protein_list=self._parse_protein_list(entry.get("Protein Accession")),
+            protein_list=self._parse_protein_list(entry.get("Protein")),
         )
 
     @staticmethod
