@@ -555,11 +555,14 @@ class Peptidoform:
 
 def format_number_as_string(num):
     """Format number as string for ProForma mass modifications."""
-    # Using this method over `:+g` string formatting to avoid rounding and scientific notation
-    num = float(num)
-    plus = "+" if np.sign(num) == 1 else ""  # Add plus sign if positive
-    num = str(num).rstrip("0").rstrip(".")  # Remove trailing zeros and decimal point
-    return plus + num
+    if isinstance(num, (int, float)):
+        # Convert to string and remove trailing .0 if present
+        s = str(num)
+        if '.' in s:
+            s = s.rstrip('0').rstrip('.') if '.' in s else s
+        return s
+    else:
+        return str(num)
 
 
 class PeptidoformException(PSMUtilsException):
