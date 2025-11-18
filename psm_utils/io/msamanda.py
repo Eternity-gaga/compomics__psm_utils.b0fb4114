@@ -51,12 +51,13 @@ RESCORING_FEATURES = [
 class MSAmandaReader(ReaderBase):
     """Reader for psm_utils TSV format."""
 
-    def __init__(self, filename: str | Path, *args, **kwargs) -> None:
-        super().__init__(filename, *args, **kwargs)
+    def __init__(self, filename: (str | Path), *args, **kwargs) ->None:
+        """Initialize MSAmandaReader with filename."""
+        self.filename = Path(filename) if isinstance(filename, str) else filename
+        self._has_rank_column = False
         self._present_columns = REQUIRED_COLUMNS.copy()
         self._rescoring_feature_columns = []
         self._metadata_columns = []
-        self._has_rank_column = None
 
     def __iter__(self):
         """Iterate over file and return PSMs one-by-one."""
