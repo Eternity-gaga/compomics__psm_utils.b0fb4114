@@ -142,45 +142,11 @@ class MzidReader(ReaderBase):
 
         self._source = self._infer_source()
 
-    def __iter__(self):
-        """Iterate over file and return PSMs one-by-one."""
-        with mzid.read(str(self.filename)) as reader:
-            # Parse spectrum metadata
-            self._get_toplevel_non_metadata_keys(reader[0].keys())
-            # Parse PSM non-metadata keys, rt key and score key
-            self._get_non_metadata_keys(reader[0]["SpectrumIdentificationItem"][0].keys())
-
-            for spectrum in reader:
-                # Parse spectrum metadata
-                spectrum_id = spectrum["spectrumID"]
-                spectrum_title = (
-                    spectrum["spectrum title"] if "spectrum title" in spectrum else None
-                )
-                run = Path(spectrum["location"]).stem if "location" in spectrum else None
-                rt = float(spectrum[self._spectrum_rt_key]) if self._spectrum_rt_key else None
-                ion_mobility = float(spectrum[self._im_key]) if self._im_key else None
-
-                # Parse PSMs from spectrum
-                for entry in spectrum["SpectrumIdentificationItem"]:
-                    yield self._get_peptide_spectrum_match(
-                        spectrum_id, spectrum_title, run, rt, ion_mobility, entry
-                    )
-
     @staticmethod
     def _get_xml_namespace(root_tag):
         """Get the namespace of the xml root."""
         m = re.match(r"\{.*\}", root_tag)
         return m.group(0) if m else ""
-
-    def _infer_source(self):
-        """Get the source of the mzid file."""
-        mzid_xml = ET.parse(self.filename)
-        root = mzid_xml.getroot()
-        name_space = self._get_xml_namespace(root.tag)
-        try:
-            return root.find(f".//{name_space}AnalysisSoftware").attrib["name"]
-        except KeyError:
-            return None
 
     @staticmethod
     def _parse_peptidoform(seq: str, modification_list: list[dict], charge: Union[int, None]):
@@ -201,26 +167,6 @@ class MzidReader(ReaderBase):
             proforma_seq += f"/{charge}"
 
         return Peptidoform(proforma_seq)
-
-    @staticmethod
-    def _parse_peptide_evidence_ref(peptide_evidence_list: list[dict]):
-        """
-        Parse PeptideEvidence list of PSM.
-
-        Notes
-        -----
-        If multiple PeptideEvidence entries are associated with the PSM, the PSM is only considered
-        a decoy entry if ALL PeptideEvidence entries are decoy entries. If a target PeptideEvidence
-        entry is present, it should get priority over decoy entries. In theory, no overlap between
-        target and decoy peptide sequence should be present in the search space, although this
-        might not have been filtered for by the search engine.
-
-        """
-        isdecoy = all(
-            [entry["isDecoy"] if "isDecoy" in entry else None for entry in peptide_evidence_list]
-        )
-        protein_list = [d["accession"] for d in peptide_evidence_list if "accession" in d.keys()]
-        return isdecoy, protein_list
 
     def _get_peptide_spectrum_match(
         self,
