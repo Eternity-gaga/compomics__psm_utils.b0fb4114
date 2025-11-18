@@ -194,7 +194,7 @@ class Peptidoform:
         comp_list = []
 
         # N-terminus
-        n_term = mass.Composition({"H": 1})
+        n_term = mass.Composition({"H": 2})
         if self.properties["n_term"]:
             for tag in self.properties["n_term"]:
                 try:
