@@ -279,10 +279,6 @@ class StreamlitPageStats(StreamlitPage):
             decoy PSMs.
             """
         )
-        try:
-            st.plotly_chart(score_histogram(psm_df), use_container_width=True)
-        except Exception as e:
-            st.error(e)
 
         st.markdown(
             """
