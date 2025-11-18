@@ -360,48 +360,37 @@ class PercolatorTabWriter(WriterBase):
         return entry
 
     @staticmethod
-    def _parse_existing_file(
-        filename: Union[str, Path], style: str
-    ) -> Tuple[List[str], Optional[int]]:
+    def _parse_existing_file(filename: Union[str, Path], style: str) ->Tuple[
+        List[str], Optional[int]]:
         """Parse existing Percolator Tab file to determine fieldnames and last ScanNr."""
-        # Get fieldnames
-        with open(filename, "rt") as open_file:
-            for line in open_file:
-                fieldnames = line.strip().split("\t")
-                break
-            else:
+        with open(filename, "rt") as f:
+            # Read header line
+            fieldnames = f.readline().strip().split("\t")
+        
+            # Validate fieldnames match style
+            if not _fieldnames_are_valid(fieldnames, style):
                 raise PercolatorIOException(
-                    f"Existing file {filename} is not a valid Percolator Tab file."
+                    f"Existing file {filename} does not match expected {style} format"
                 )
-        if not _fieldnames_are_valid(fieldnames, style):
-            raise PercolatorIOException(
-                f"Existing file {filename} is not a valid Percolator Tab file of style {style}."
-            )
-
-        # Get last ScanNr
-        last_scannr = None
-        with open(filename, "rt") as open_file:
-            # Read last line
-            open_file.seek(0)
-            last_line = None
-            for line in open_file:
-                if line.strip():
-                    last_line = line
-        if last_line:
-            # Parse last line
-            last_line_items = {k: v for k, v in zip(fieldnames, last_line.strip().split("\t"))}
-            try:
-                last_scannr = int(last_line_items["ScanNr"])
-            except (KeyError, ValueError):
-                pass
-
-        if last_scannr is None:
-            last_scannr = -1
-            LOGGER.warning(
-                f"Could not determine last ScanNr from file {filename}. Starting ScanNr from 0."
-            )
-
-        return fieldnames, last_scannr
+            
+            # For PIN files, find highest ScanNr
+            last_scannr = None
+            if style == "pin":
+                scannr_index = fieldnames.index("ScanNr")
+                last_scannr = -1  # Start at -1 since we'll increment before first write
+            
+                # Read remaining lines to find highest ScanNr
+                for line in f:
+                    if line.startswith("DefaultDirection"):
+                        continue
+                    try:
+                        current_scannr = int(line.split("\t")[scannr_index])
+                        if current_scannr > last_scannr:
+                            last_scannr = current_scannr
+                    except (IndexError, ValueError):
+                        continue
+                    
+            return fieldnames, last_scannr
 
 
 class _PercolatorTabIO:
