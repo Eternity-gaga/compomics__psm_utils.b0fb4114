@@ -269,10 +269,6 @@ class IdXMLReader(ReaderBase):
     @staticmethod
     def _is_decoy(peptide_hit: oms.PeptideHit) -> bool:
         """Check if PSM is target or decoy."""
-        if peptide_hit.metaValueExists("target_decoy"):
-            return peptide_hit.getMetaValue("target_decoy") == "decoy"
-        else:
-            return None
 
 
 class IdXMLWriter(WriterBase):
