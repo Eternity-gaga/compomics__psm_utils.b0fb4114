@@ -157,7 +157,7 @@ class MSFReader(ReaderBase):
             proteins[peptide_id].append(re.sub(r"^>", "", description))
         return proteins
 
-    def _get_main_score(self, is_decoy: bool) -> Dict[int, Tuple[float, str]]:
+    def _get_main_score(self, is_decoy: bool) ->Dict[int, Tuple[float, str]]:
         """Get main score and its name for a peptide."""
         PeptideScore = msf.PeptideScoreDecoy if is_decoy else msf.PeptideScore
         query = (
@@ -171,7 +171,7 @@ class MSFReader(ReaderBase):
             )
             .filter(msf.ProcessingNodeScore.IsMainScore == True)  # noqa: E712
         )
-        scores = dict()
+        scores = {}
         for peptide_id, score_value, score_name in query:
             scores[peptide_id] = (score_value, score_name)
         return scores
