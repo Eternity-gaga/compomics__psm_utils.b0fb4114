@@ -46,9 +46,7 @@ class StreamlitPageConvert(StreamlitPage):
         with st.spinner("Converting PSM file..."):
             # Infer filetype if required
             if st.session_state["convert_input_filetype"] == "infer":
-                st.session_state["convert_input_filetype"] = _infer_filetype(
-                    st.session_state["convert_input_file"].name
-                )
+                pass
 
             try:
                 # Write uploaded file to disk and convert
@@ -75,12 +73,7 @@ class StreamlitPageConvert(StreamlitPage):
 
                 # Open converted file in memory for download button
                 with open("output_filename", "rb") as file:
-                    _ = st.download_button(
-                        "Download",
-                        data=file,
-                        file_name=output_filename,
-                        mime="text/plain",
-                    )
+                    pass
                 os.remove("output_filename")
 
 
