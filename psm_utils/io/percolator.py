@@ -144,12 +144,25 @@ class PercolatorTabReader(ReaderBase):
     @staticmethod
     def _parse_peptidoform(percolator_peptide, charge):
         """Parse Percolator TSV peptide notation to Peptidoform."""
-        # Remove leading and trailing amino acids
-        match = re.match(r"^(?:[A-Z-])?\.(.+)\.(?:[A-Z-])?$", percolator_peptide)
-        peptidoform = match[1] if match else percolator_peptide
-        if charge:
-            peptidoform += f"/{charge}"
-        return Peptidoform(peptidoform)
+        # Remove flanking amino acids and dots if present
+        if percolator_peptide.startswith(".") or "." in percolator_peptide:
+            # Split on dots and take middle part (e.g., "R.ACDEK.F" -> ["R", "ACDEK", "F"])
+            parts = percolator_peptide.split(".")
+            if len(parts) == 3:
+                # Case: R.ACDEK.F -> take middle part
+                peptide_sequence = parts[1]
+            elif len(parts) == 2:
+                # Case: .ACDEK.F or R.ACDEK -> take last or first part respectively
+                peptide_sequence = parts[0] if parts[0] else parts[1]
+            else:
+                # Unexpected format, try to handle gracefully
+                peptide_sequence = percolator_peptide.replace(".", "")
+        else:
+            # No dots in peptide, use as is
+            peptide_sequence = percolator_peptide
+    
+        # Create Peptidoform object
+        return Peptidoform(peptide_sequence, precursor_charge=charge)
 
     def _parse_charge(self, entry) -> int | None:
         """Parse charge state from single or one-hot encoded charge state."""
