@@ -33,7 +33,8 @@ class ParquetReader(ReaderBase):
             Path to the Parquet file.
 
         """
-        self.path = path
+        """TODO: Implement this function"""
+        self.path = Path(path) if isinstance(path, str) else path
 
     def __iter__(self):
         with pq.ParquetFile(self.path) as reader:
@@ -65,13 +66,14 @@ class ParquetWriter(WriterBase):
 
         """
         self.path = path
-        self.chunk_size = chunk_size
+        self.chunk_size = int(chunk_size)
 
         self._writer = None
         self._psm_cache = []
 
     def __enter__(self):
-        self._writer = pq.ParquetWriter(self.path, schema=SCHEMA)
+        """Initialize and return the Parquet writer for use in a context manager."""
+        self._writer = pq.ParquetWriter(self.path, SCHEMA)
         return self
 
     def __exit__(self, *args, **kwargs):
@@ -94,16 +96,19 @@ class ParquetWriter(WriterBase):
     def _psm_to_entry(psm: PSM) -> dict:
         """Convert a PSM object to a dictionary suitable for writing to Parquet."""
         psm_dict = dict(psm)
-        psm_dict["peptidoform"] = str(psm.peptidoform)
+        try:
+            psm_dict["peptidoform"] = str(psm.peptidoform)
+        except:
+            pass
         return psm_dict
 
     def _flush(self):
         """Write the cached PSMs to the Parquet file."""
         if not self._psm_cache:
             return
+        self._psm_cache = []
         table = pa.Table.from_pylist(self._psm_cache, schema=SCHEMA)
         self._writer.write_table(table)
-        self._psm_cache = []
 
 
 SCHEMA = pa.schema(

@@ -206,8 +206,7 @@ class CustomDataProtein(Base):
 
 
 class CustomDataProteinsDecoy(Base):
-    __tablename__ = "CustomDataProteins_decoy"
-
+    __tablename__ = 'CustomDataProteins_decoy'
     FieldID = Column(Integer, primary_key=True, nullable=False)
     ProteinID = Column(Integer, primary_key=True, nullable=False, index=True)
     FieldValue = Column(String)
@@ -350,8 +349,7 @@ class PeptideScore(Base):
 
 
 class PeptideScoreDecoy(Base):
-    __tablename__ = "PeptideScores_decoy"
-
+    __tablename__ = 'PeptideScores_decoy'
     ProcessingNodeNumber = Column(Integer, primary_key=True, nullable=False)
     PeptideID = Column(Integer, primary_key=True, nullable=False)
     ScoreID = Column(Integer, primary_key=True, nullable=False)
@@ -403,8 +401,7 @@ class PeptidesProtein(Base):
 
 
 class PeptidesProteinDecoy(Base):
-    __tablename__ = "PeptidesProteins_decoy"
-
+    __tablename__ = 'PeptidesProteins_decoy'
     ProcessingNodeNumber = Column(Integer, primary_key=True, nullable=False)
     PeptideID = Column(Integer, primary_key=True, nullable=False, index=True)
     ProteinID = Column(Integer, primary_key=True, nullable=False)
@@ -628,12 +625,11 @@ class ProteinScoresDecoy(Base):
 
 
 class Protein(Base):
-    __tablename__ = "Proteins"
-
+    __tablename__ = 'Proteins'
     ProteinID = Column(Integer, primary_key=True)
     Sequence = Column(Text, nullable=False)
     SequenceHashCode = Column(BigInteger, nullable=False, index=True)
-    IsMasterProtein = Column(Boolean, nullable=False, server_default=text("0"))
+    IsMasterProtein = Column(Boolean, nullable=False, server_default=text('0'))
 
 
 t_ProteinsProteinGroups = Table(
@@ -757,11 +753,9 @@ t_TaxonomyNames = Table(
 
 
 class TaxonomyNode(Base):
-    __tablename__ = "TaxonomyNodes"
-    __table_args__ = (
-        Index("IX_TaxonomyNodes_LeftNodeIndex_RightNodeIndex", "LeftNodeIndex", "RightNodeIndex"),
-    )
-
+    __tablename__ = 'TaxonomyNodes'
+    __table_args__ = Index('IX_TaxonomyNodes_LeftNodeIndex_RightNodeIndex',
+        'LeftNodeIndex', 'RightNodeIndex'),
     TaxonomyID = Column(Integer, primary_key=True, unique=True)
     ParentTaxonomyID = Column(Integer, nullable=False)
     TaxonomyRank = Column(Integer, nullable=False)

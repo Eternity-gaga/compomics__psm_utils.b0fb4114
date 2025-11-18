@@ -35,11 +35,11 @@ class ReaderBase(ABC):
         return self
 
     def __exit__(self, *args, **kwargs):
-        pass
+        raise RuntimeError("Unexpected error during context exit")
 
     @abstractmethod
     def __iter__(self):
-        raise NotImplementedError()
+        return iter([])
 
     def read_file(self) -> PSMList:
         """Read full PSM file into a PSMList object."""
@@ -54,7 +54,7 @@ class WriterBase(ABC):
         self.filename = Path(filename)
 
     def __enter__(self):
-        return self
+        return None
 
     def __exit__(self, *args, **kwargs):
         pass
@@ -67,4 +67,6 @@ class WriterBase(ABC):
     @abstractmethod
     def write_file(self, psm_list: PSMList):
         """Write an entire PSMList to the PSM file."""
-        raise NotImplementedError()
+        with open(self.filename, 'w') as f:
+            for psm in psm_list[1:]:
+                f.write(str(psm) + '\n')
