@@ -81,16 +81,6 @@ class MSAmandaReader(ReaderBase):
             self._has_rank_column = True
             self._present_columns.append("Rank")
 
-        # Get list of present rescoring features
-        self._rescoring_feature_columns = [col for col in RESCORING_FEATURES if col in columns]
-
-        # Add remaining columns to metadata
-        self._metadata_columns = [
-            col
-            for col in columns
-            if col not in self._present_columns + self._rescoring_feature_columns
-        ]
-
     def _get_peptide_spectrum_match(self, psm_dict: dict[str, str | float]) -> PSM:
         """Return a PSM object from MS Amanda CSV PSM file."""
         psm = PSM(
