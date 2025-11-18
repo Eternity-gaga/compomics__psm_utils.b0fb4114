@@ -81,7 +81,7 @@ class ParquetWriter(WriterBase):
     def write_psm(self, psm: PSM):
         """Write a single PSM to the Parquet file."""
         self._psm_cache.append(self._psm_to_entry(psm))
-        if len(self._psm_cache) > self.chunk_size:
+        if len(self._psm_cache) >= self.chunk_size:
             self._flush()
 
     def write_file(self, psm_list: PSMList):
