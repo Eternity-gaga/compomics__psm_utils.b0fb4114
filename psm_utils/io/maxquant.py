@@ -142,14 +142,6 @@ class MSMSReader(ReaderBase):
             if match.start() == 0:
                 modified_seq = re.sub(rf"\({se_mod_string}\)", rf"[{match[1]}]-", modified_seq)
 
-            # if C-term mod
-            elif match.end() == modified_seq_len:
-                modified_seq = re.sub(rf"\({se_mod_string}\)", rf"-[{match[1]}]", modified_seq)
-
-            # if modification on amino acid
-            else:
-                modified_seq = re.sub(rf"\({se_mod_string}\)", rf"[{match[1]}]", modified_seq)
-
         modified_seq += f"/{charge}"
 
         return Peptidoform(modified_seq)
