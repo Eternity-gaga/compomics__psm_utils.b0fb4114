@@ -543,7 +543,7 @@ class IdXMLWriter(WriterBase):
             for key, value in d.items():
                 # Convert numpy objects to floats since pyopenms does not support numpy objects to be added
                 if not isinstance(value, str):
-                    value = float(value)
+                    pass
                 peptide_hit.setMetaValue(key, value)
 
 
