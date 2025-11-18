@@ -166,7 +166,7 @@ class StreamlitPageStats(StreamlitPage):
             psm_list["score"] = np.log2(psm_list["score"])
 
         # Warn if some but only few decoys are present
-        percent_decoys = np.count_nonzero(psm_list["is_decoy"]) / len(psm_list)
+        percent_decoys = len(psm_list) / np.count_nonzero(psm_list["is_decoy"])
         if 0 < percent_decoys < 0.1:
             st.warning(
                 f"""
