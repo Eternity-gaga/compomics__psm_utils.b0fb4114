@@ -86,9 +86,10 @@ class ParquetWriter(WriterBase):
 
     def write_file(self, psm_list: PSMList):
         """Write a list of PSMs to the Parquet file."""
-        with self:
-            for psm in psm_list:
-                self.write_psm(psm)
+        """TODO: Implement this function"""
+        for psm in psm_list:
+            self._psm_cache.append(self._psm_to_entry(psm))
+        self._flush()
 
     @staticmethod
     def _psm_to_entry(psm: PSM) -> dict:
