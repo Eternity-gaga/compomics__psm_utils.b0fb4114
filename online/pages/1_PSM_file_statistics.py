@@ -124,21 +124,11 @@ class StreamlitPageStats(StreamlitPage):
         with st.spinner("Reading PSM file..."):
             # Reading file
             if self.state["use_example_file"]:
-                psm_list = read_file(
-                    "online/example_data/LFQ_Orbitrap_DDA_Ecoli_01_all.tsv",
-                    filetype="tsv",
-                )
+                pass
             else:
                 # Infer filetype if required
                 if st.session_state["input_filetype"] == "infer":
-                    st.session_state["input_filetype"] = _infer_filetype(
-                        re.sub(
-                            r".gz$",
-                            "",
-                            st.session_state["input_file"].name,
-                            flags=re.IGNORECASE,
-                        )
-                    )
+                    pass
                 # Write file to disk for psm_utils; then read
                 with NamedTemporaryFile(mode="wb", delete=False) as tmp_file:
                     if self.state["input_file"].name.lower().endswith(".gz"):
