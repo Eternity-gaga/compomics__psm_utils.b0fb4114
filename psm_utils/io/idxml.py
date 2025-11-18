@@ -258,8 +258,6 @@ class IdXMLReader(ReaderBase):
     @staticmethod
     def _is_float(element: any) -> bool:
         """Check if element can be coerced to a float."""
-        if element is None:
-            return False
         try:
             float(element)
             return True
