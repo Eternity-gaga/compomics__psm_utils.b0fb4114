@@ -89,7 +89,8 @@ PEP_TERMS = [
 
 
 class MzidReader(ReaderBase):
-    def __init__(self, filename: str | Path, *args, score_key: str = None, **kwargs) -> None:
+    def __init__(self, filename: (str | Path), *args, score_key: str=None, **kwargs
+        ) ->None:
         """
         Reader for mzIdentML PSM files.
 
@@ -132,14 +133,13 @@ class MzidReader(ReaderBase):
 
         """
         super().__init__(filename, *args, **kwargs)
-        self._non_metadata_keys = ["ContactRole", "passThreshold"]
         self._score_key = score_key
-        self._rt_key = None
+        self._non_metadata_keys = []
         self._spectrum_rt_key = None
+        self._im_key = None
+        self._rt_key = None
         self._qvalue_key = None
         self._pep_key = None
-        self._im_key = None
-
         self._source = self._infer_source()
 
     def __iter__(self):
