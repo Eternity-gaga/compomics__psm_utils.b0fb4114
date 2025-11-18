@@ -302,10 +302,10 @@ class FastaFile(Base):
 
 
 class FastaFilesProteinAnnotation(Base):
-    __tablename__ = "FastaFilesProteinAnnotations"
-
+    __tablename__ = 'FastaFilesProteinAnnotations'
     FastaFileID = Column(Integer, primary_key=True, nullable=False)
-    ProteinAnnotationID = Column(Integer, primary_key=True, nullable=False, index=True)
+    ProteinAnnotationID = Column(Integer, primary_key=True, nullable=False,
+        index=True)
 
 
 class FileInfo(Base):
@@ -377,8 +377,7 @@ class Peptide(Base):
 
 
 class PeptidesAminoAcidModification(Base):
-    __tablename__ = "PeptidesAminoAcidModifications"
-
+    __tablename__ = 'PeptidesAminoAcidModifications'
     ProcessingNodeNumber = Column(Integer, primary_key=True, nullable=False)
     PeptideID = Column(Integer, primary_key=True, nullable=False)
     AminoAcidModificationID = Column(Integer, primary_key=True, nullable=False)
@@ -434,8 +433,7 @@ class PeptidesTerminalModificationDecoy(Base):
 
 
 class PeptideDecoy(Base):
-    __tablename__ = "Peptides_decoy"
-
+    __tablename__ = 'Peptides_decoy'
     ProcessingNodeNumber = Column(Integer, primary_key=True, nullable=False)
     PeptideID = Column(Integer, primary_key=True, nullable=False, index=True)
     SpectrumID = Column(Integer, nullable=False, index=True)
@@ -445,7 +443,8 @@ class PeptideDecoy(Base):
     SearchEngineRank = Column(Integer, nullable=False)
     Sequence = Column(String)
     Annotation = Column(String)
-    UniquePeptideSequenceID = Column(Integer, nullable=False, server_default=text("1"))
+    UniquePeptideSequenceID = Column(Integer, nullable=False,
+        server_default=text('1'))
     MissedCleavages = Column(SmallInteger, nullable=False)
 
 
@@ -757,11 +756,9 @@ t_TaxonomyNames = Table(
 
 
 class TaxonomyNode(Base):
-    __tablename__ = "TaxonomyNodes"
-    __table_args__ = (
-        Index("IX_TaxonomyNodes_LeftNodeIndex_RightNodeIndex", "LeftNodeIndex", "RightNodeIndex"),
-    )
-
+    __tablename__ = 'TaxonomyNodes'
+    __table_args__ = Index('IX_TaxonomyNodes_LeftNodeIndex_RightNodeIndex',
+        'LeftNodeIndex', 'RightNodeIndex'),
     TaxonomyID = Column(Integer, primary_key=True, unique=True)
     ParentTaxonomyID = Column(Integer, nullable=False)
     TaxonomyRank = Column(Integer, nullable=False)
