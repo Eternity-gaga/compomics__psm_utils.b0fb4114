@@ -111,28 +111,6 @@ class IdXMLReader(ReaderBase):
             for peptide_hit in peptide_id.getHits():
                 yield self._parse_psm(self.protein_ids, peptide_id, peptide_hit)
 
-    def _parse_idxml(self) -> Tuple[oms.ProteinIdentification, oms.PeptideIdentification]:
-        """
-        Parse idXML using pyopenms and perform sanity checks to make sure the file is not empty.
-        """
-        protein_ids, peptide_ids = [], []
-        oms.IdXMLFile().load(str(self.filename), protein_ids, peptide_ids)
-
-        if len(protein_ids) == 0:
-            raise IdXMLReaderEmptyListException(
-                f"File {self.filename} contains no proteins. Nothing to parse."
-            )
-        elif len(peptide_ids) == 0:
-            raise IdXMLReaderEmptyListException(
-                f"File {self.filename} contains no PeptideIdentifications. Nothing to parse."
-            )
-        elif len(peptide_ids[0].getHits()) == 0:
-            raise IdXMLReaderEmptyListException(
-                f"File {self.filename} contains no PeptideHits. Nothing to parse."
-            )
-        else:
-            return protein_ids, peptide_ids
-
     @staticmethod
     def _parse_peptidoform(sequence: str, charge: int) -> str:
         """
