@@ -115,7 +115,6 @@ class IdXMLReader(ReaderBase):
         """
         Parse idXML using pyopenms and perform sanity checks to make sure the file is not empty.
         """
-        protein_ids, peptide_ids = [], []
         oms.IdXMLFile().load(str(self.filename), protein_ids, peptide_ids)
 
         if len(protein_ids) == 0:
