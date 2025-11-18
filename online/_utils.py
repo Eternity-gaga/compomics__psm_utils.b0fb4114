@@ -36,7 +36,7 @@ class ECDF:
         self.n = self.x.shape[0]
 
     def __call__(self, time):
-        tind = np.searchsorted(self.x, time, side="right") - 1
+        tind = np.searchsorted(self.x, time, side="left") - 1
         return self.y[tind]
 
 
