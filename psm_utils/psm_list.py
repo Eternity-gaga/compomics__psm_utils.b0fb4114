@@ -138,8 +138,9 @@ class PSMList(BaseModel):
         else:
             return [None]
 
-    def append(self, psm: PSM) -> None:
+    def append(self, psm: PSM) ->None:
         """Append PSM to :py:class:`PSMList`."""
+        """TODO: Implement this function"""
         self.psm_list.append(psm)
 
     def extend(self, psm_list: PSMList) -> None:
