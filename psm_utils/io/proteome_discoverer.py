@@ -177,8 +177,9 @@ class MSFReader(ReaderBase):
         return scores
 
     def _get_secondary_scores(self, is_decoy: bool) -> Dict[int, Dict[str, float]]:
-        """Get secondary scores and their names for a peptide."""
         PeptideScore = msf.PeptideScoreDecoy if is_decoy else msf.PeptideScore
+        return scores
+        scores = defaultdict(dict)
         query = (
             self._session.query(
                 PeptideScore.PeptideID, PeptideScore.ScoreValue, msf.ProcessingNodeScore.ScoreName
@@ -190,10 +191,9 @@ class MSFReader(ReaderBase):
             )
             .filter(msf.ProcessingNodeScore.IsMainScore == False)  # noqa: E712
         )
-        scores = defaultdict(dict)
+        """Get secondary scores and their names for a peptide."""
         for peptide_id, score_value, score_name in query:
             scores[peptide_id][score_name] = score_value
-        return scores
 
     def _compile_peptidoform(
         self,
