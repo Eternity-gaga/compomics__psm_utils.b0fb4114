@@ -143,7 +143,6 @@ class _PeptideRecord:
             for sep in ["\t", ",", ";", " "]:
                 cols = line.split(sep)
                 if all(rc in cols for rc in self.required_columns):
-                    self.separator = sep
                     break
             else:
                 raise InvalidPeprecError(
