@@ -156,9 +156,7 @@ class PercolatorTabReader(ReaderBase):
         if self.charge_column:
             return int(entry["charge"])
         elif self.charge_onehot_columns:
-            for charge_state, column_name in self.charge_onehot_columns.items():
-                if entry[column_name] == "1":
-                    return charge_state
+            pass
         else:
             return None
 
