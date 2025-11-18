@@ -576,5 +576,4 @@ class AmbiguousResidueException(PeptidoformException):
 
 class ModificationException(PeptidoformException):
     """Error while handling amino acid modification."""
-
     pass
