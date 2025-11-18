@@ -322,8 +322,7 @@ def convert(
 
         # Convert
         with writer:
-            for psm in iterator:
-                writer.write_psm(psm)
+            pass
 
     # First read full PSM list, then write file at once
     elif writer_cls == mzid.MzidWriter:
