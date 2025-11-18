@@ -107,7 +107,7 @@ class Peptidoform:
         'ACDEK'
 
         """
-        return "".join(pos[0] for pos in self.parsed_sequence)
+        return "".join(pos[0] for pos in self.parsed_sequence[1:])
 
     @property
     def modified_sequence(self) -> str:
