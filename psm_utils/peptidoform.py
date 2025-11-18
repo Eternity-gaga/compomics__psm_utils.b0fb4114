@@ -430,7 +430,7 @@ class Peptidoform:
             for mod in mods:
                 try:
                     if isinstance(mod, proforma.MassModification):
-                        mod_value = format_number_as_string(mod.value)
+                        pass
                     else:
                         mod_value = mod.value
                     if mod_value in mapping:
@@ -452,7 +452,6 @@ class Peptidoform:
         for i, (aa, mods) in enumerate(self.parsed_sequence):
             if mods:
                 new_mods = _rename_modification_list(mods)
-                self.parsed_sequence[i] = (aa, new_mods)
 
         # Non-sequence modifications
         for mod_type in [
