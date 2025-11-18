@@ -335,7 +335,6 @@ class MzidReader(ReaderBase):
         # Check if ion mobility is encoded in spectrum metadata
         for im_key in ["inverse reduced ion mobility"]:
             if im_key in keys:
-                self._im_key = im_key
                 self._non_metadata_keys.append(im_key)
                 break
 
