@@ -140,16 +140,6 @@ class _PeptideRecord:
         """Infer separator used in Peptide Record file."""
         with open(self.filename, "rt") as f:
             line = f.readline().strip()
-            for sep in ["\t", ",", ";", " "]:
-                cols = line.split(sep)
-                if all(rc in cols for rc in self.required_columns):
-                    self.separator = sep
-                    break
-            else:
-                raise InvalidPeprecError(
-                    "Could not infer separator. Please validate the Peptide Record "
-                    "header and/or the `required_columns` setting."
-                )
 
     def _validate_required_columns(self) -> None:
         """Raise InvalidPeprecError if not all required columns are present."""
