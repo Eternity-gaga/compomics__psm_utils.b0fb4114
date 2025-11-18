@@ -555,5 +555,4 @@ class IdXMLException(PSMUtilsException):
 
 class IdXMLReaderEmptyListException(PSMUtilsException):
     """Exception in psm_utils.io.IdXMLReader"""
-
     pass
