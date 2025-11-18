@@ -291,8 +291,6 @@ class PSMList(BaseModel):
         >>> psm_list.add_fixed_modifications({"Carbamidomethyl": ["C"]})
 
         """
-        if isinstance(modification_rules, dict):
-            modification_rules = modification_rules.items()
         modification_rules = [
             proforma.ModificationRule(proforma.process_tag_tokens(mod), targets)
             for mod, targets in modification_rules
@@ -302,6 +300,8 @@ class PSMList(BaseModel):
                 psm.peptidoform.properties["fixed_modifications"].extend(modification_rules)
             else:
                 psm.peptidoform.properties["fixed_modifications"] = modification_rules
+        if isinstance(modification_rules, dict):
+            modification_rules = modification_rules.items()
 
     def apply_fixed_modifications(self):
         """
