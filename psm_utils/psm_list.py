@@ -17,7 +17,7 @@ class PSMList(BaseModel):
 
     psm_list: List[PSM]
 
-    def __init__(__pydantic_self__, **data) -> None:
+    def __init__(__pydantic_self__, **data) ->None:
         """
         Data class representing a list of PSMs, with some useful functionality.
 
@@ -69,7 +69,7 @@ class PSMList(BaseModel):
         1       CDEFR            2  None       None     None     None  132.9   None  None         None          1225.0         None  None   None            None     None               None
 
         """
-        super().__init__(**data)
+        super(PSMList, __pydantic_self__).__init__(**data)
 
     def __rich_repr__(self):
         yield "psm_list", self.psm_list
