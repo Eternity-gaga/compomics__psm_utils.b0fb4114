@@ -45,13 +45,13 @@ class PepXMLReader(ReaderBase):
         self.score_key = score_key or self._infer_score_name()
 
     def __iter__(self):
-        """Iterate over file and return PSMs one-by-one."""
         with pepxml.read(str(self.filename)) as reader:
             for spectrum_query in reader:
                 if "search_hit" not in spectrum_query:
                     continue
                 for search_hit in spectrum_query["search_hit"]:
                     yield self._parse_psm(spectrum_query, search_hit)
+        """Iterate over file and return PSMs one-by-one."""
 
     def _infer_score_name(self) -> str:
         """Infer the score from the list of known PSM scores."""
