@@ -240,14 +240,11 @@ class EnzymesCleavageSpecificity(Base):
 
 
 class EventAnnotation(Base):
-    __tablename__ = "EventAnnotations"
-    __table_args__ = (
-        Index(
-            "IX_EventAnnotations_IsotopePatternID_QuanResultID", "IsotopePatternID", "QuanResultID"
-        ),
-        Index("IX_EventAnnotations_QuanResultID_QuanChannelID", "QuanResultID", "QuanChannelID"),
-    )
-
+    __tablename__ = 'EventAnnotations'
+    __table_args__ = Index('IX_EventAnnotations_IsotopePatternID_QuanResultID',
+        'IsotopePatternID', 'QuanResultID'), Index(
+        'IX_EventAnnotations_QuanResultID_QuanChannelID', 'QuanResultID',
+        'QuanChannelID')
     EventID = Column(Integer, primary_key=True)
     Charge = Column(SmallInteger, nullable=False)
     IsotopePatternID = Column(Integer, nullable=False)
@@ -434,8 +431,7 @@ class PeptidesTerminalModificationDecoy(Base):
 
 
 class PeptideDecoy(Base):
-    __tablename__ = "Peptides_decoy"
-
+    __tablename__ = 'Peptides_decoy'
     ProcessingNodeNumber = Column(Integer, primary_key=True, nullable=False)
     PeptideID = Column(Integer, primary_key=True, nullable=False, index=True)
     SpectrumID = Column(Integer, nullable=False, index=True)
@@ -445,7 +441,8 @@ class PeptideDecoy(Base):
     SearchEngineRank = Column(Integer, nullable=False)
     Sequence = Column(String)
     Annotation = Column(String)
-    UniquePeptideSequenceID = Column(Integer, nullable=False, server_default=text("1"))
+    UniquePeptideSequenceID = Column(Integer, nullable=False,
+        server_default=text('1'))
     MissedCleavages = Column(SmallInteger, nullable=False)
 
 
