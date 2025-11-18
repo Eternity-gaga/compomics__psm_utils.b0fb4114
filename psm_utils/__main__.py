@@ -47,6 +47,7 @@ def main():
 
 @click.group()
 def cli():
+    """Command line interface for psm_utils, a Python package for working with peptide-spectrum matches."""
     pass
 
 
