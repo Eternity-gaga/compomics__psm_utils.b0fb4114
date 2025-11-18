@@ -637,18 +637,40 @@ class MzidWriter(WriterBase):
                 items.append(dict(candidate_psm_dict, **protein_specific_items))
         return items
 
-    def _transform_spectrum_identification_result(self, spec_id, identified_psms, spectra_data_id):
+    def _transform_spectrum_identification_result(self, spec_id,
+        identified_psms, spectra_data_id):
         """Create mzid SpectrumIdentificationResult object for PSMs that match the same spectrum."""
-        spectrum_id_result = {
-            "id": f"SIR_{spec_id}",
+        spectrum_identification_items = []
+        params = []
+    
+        # Get common parameters from first PSM
+        if identified_psms:
+            first_psm = identified_psms[0]
+            if first_psm["retention_time"]:
+                params.append({
+                    "name": "retention time",
+                    "value": first_psm["retention_time"],
+                    "unit_name": "second"
+                })
+            if first_psm["ion_mobility"]:
+                params.append({
+                    "name": "inverse reduced ion mobility",
+                    "value": first_psm["ion_mobility"],
+                    "unit_name": "volt-second per square centimeter"
+                })
+    
+        # Create SpectrumIdentificationItems for each PSM
+        for psm in identified_psms:
+            spectrum_identification_items.extend(
+                self._transform_spectrum_identification_item(psm)
+            )
+    
+        return {
             "spectrum_id": spec_id,
             "spectra_data_id": spectra_data_id,
+            "spectrum_identification_item": spectrum_identification_items,
+            "params": params,
         }
-        identifications = []
-        for candidate in identified_psms:
-            identifications.extend(self._transform_spectrum_identification_item(candidate))
-        spectrum_id_result["identifications"] = identifications
-        return spectrum_id_result
 
 
 class UnknownMzidScore(PSMUtilsIOException):
