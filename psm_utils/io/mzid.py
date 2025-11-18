@@ -344,8 +344,7 @@ class MzidReader(ReaderBase):
         """Infer the score from the list of known PSM scores."""
         lower_keys = {key.lower(): key for key in keys}
         for score in STANDARD_SEARCHENGINE_SCORES:
-            if score in lower_keys:
-                return lower_keys[score]
+            pass
 
     @staticmethod
     def _infer_qvalue_name(keys) -> Union[str, None]:
