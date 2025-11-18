@@ -380,10 +380,6 @@ class IdXMLWriter(WriterBase):
         :py:class:`~pyopenms.PeptideIdentification` objects with new features from the PSMList
         or create new ones.
         """
-        # Access run name(s) from ProteinIdentification
-        spectrum_files = [
-            Path(run.decode()).stem for run in self.protein_ids[0].getMetaValue("spectra_data")
-        ]
         for peptide_id in self.peptide_ids:
             if len(spectrum_files) > 1:
                 run = spectrum_files[peptide_id.getMetaValue("id_merge_index")]
@@ -399,9 +395,6 @@ class IdXMLWriter(WriterBase):
                     "Multiple collections are not supported when parsing single pyopenms protein "
                     "and peptide objects."
                 ) from e
-
-            # Dict of UNIMOD peptide sequence and PSM object
-            hit_dict = {psm.provenance_data[str(psm.peptidoform)]: psm for psm in psms}
             # Update PeptideHits according to the PSM objects
             updated_peptide_hits = []
             for peptide_hit in peptide_id.getHits():
