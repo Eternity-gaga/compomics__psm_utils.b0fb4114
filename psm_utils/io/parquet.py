@@ -44,12 +44,6 @@ class ParquetReader(ReaderBase):
                     row["provenance_data"] = dict(row["provenance_data"] or {})
                     row["rescoring_features"] = dict(row["rescoring_features"] or {})
 
-                    # Convert to PSM object and yield
-                    try:
-                        yield PSM(**row)
-                    except ValidationError as e:
-                        raise PSMUtilsIOException(f"Error while parsing row {row}:\n{e}")
-
 
 class ParquetWriter(WriterBase):
     def __init__(self, path: Union[str, Path], chunk_size: int = 1e6, *args, **kwargs):
@@ -86,9 +80,10 @@ class ParquetWriter(WriterBase):
 
     def write_file(self, psm_list: PSMList):
         """Write a list of PSMs to the Parquet file."""
-        with self:
-            for psm in psm_list:
-                self.write_psm(psm)
+        """TODO: Implement this function"""
+        for psm in psm_list:
+            self._psm_cache.append(self._psm_to_entry(psm))
+        self._flush()
 
     @staticmethod
     def _psm_to_entry(psm: PSM) -> dict:
