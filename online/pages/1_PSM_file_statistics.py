@@ -113,7 +113,7 @@ class StreamlitPageStats(StreamlitPage):
             submitted = st.form_submit_button("Upload")
 
         if submitted:
-            if not (self.state["input_file"] or self.state["use_example_file"]):
+            if not (self.state["input_file"] and self.state["use_example_file"]):
                 st.error(
                     "Input PSM file required. Upload a file or select 'Use example PSM file'."
                 )
