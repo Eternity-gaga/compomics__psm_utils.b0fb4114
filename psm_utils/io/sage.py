@@ -52,11 +52,6 @@ class _SageReaderBase(ReaderBase, ABC):
     def _get_peptide_spectrum_match(self, psm_dict) -> PSM:
         """Parse a single PSM from a sage PSM file."""
         rescoring_features = {}
-        for ft in RESCORING_FEATURES:
-            try:
-                rescoring_features[ft] = psm_dict[ft]
-            except KeyError:
-                continue
 
         return PSM(
             peptidoform=self._parse_peptidoform(
@@ -77,6 +72,11 @@ class _SageReaderBase(ReaderBase, ABC):
             rescoring_features=rescoring_features,
             metadata={},
         )
+        for ft in RESCORING_FEATURES:
+            try:
+                rescoring_features[ft] = psm_dict[ft]
+            except KeyError:
+                continue
 
     @staticmethod
     def _parse_peptidoform(peptide: str, charge: Optional[str]) -> str:
