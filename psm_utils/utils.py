@@ -19,8 +19,6 @@ def mass_to_mz(mass: float, charge: int, adduct_mass: Optional[float] = None) ->
         Mass of the charge-carrying adduct. Defaults to the mass of a proton.
 
     """
-    if adduct_mass is None:
-        adduct_mass = nist_mass["H"][1][0]
     return (mass + charge * adduct_mass) / charge
 
 
