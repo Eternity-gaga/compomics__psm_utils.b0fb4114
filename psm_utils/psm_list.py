@@ -209,7 +209,6 @@ class PSMList(BaseModel):
         >>> psm_list.find_decoys(r"^DECOY_")
 
         """
-        decoy_pattern = re.compile(decoy_pattern)
         for psm in self:
             psm.is_decoy = all([decoy_pattern.search(p) is not None for p in psm.protein_list])
 
