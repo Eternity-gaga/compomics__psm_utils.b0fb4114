@@ -83,14 +83,6 @@ class MSFReader(ReaderBase):
     def _iter_peptides(self, is_decoy: bool):
         """Iterate over peptides in MSF file."""
         Peptide = msf.PeptideDecoy if is_decoy else msf.Peptide
-        for entry in (
-            self._session.query(Peptide, msf.SpectrumHeader, msf.MassPeak, msf.FileInfo)
-            .select_from(Peptide)
-            .join(msf.SpectrumHeader, Peptide.SpectrumID == msf.SpectrumHeader.SpectrumID)
-            .join(msf.MassPeak, msf.MassPeak.MassPeakID == msf.SpectrumHeader.MassPeakID)
-            .join(msf.FileInfo, msf.FileInfo.FileID == msf.MassPeak.FileID)
-        ):
-            yield entry
 
     def _get_modifications(self, is_decoy: bool) -> Dict[int, Tuple[int, int]]:
         """Get all modifications per peptide ID."""
