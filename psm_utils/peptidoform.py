@@ -368,13 +368,6 @@ class Peptidoform:
                 raise ModificationException(
                     f"Cannot resolve mass for modification {tag.value}."
                 ) from e
-        for tag in self.properties["unlocalized_modifications"]:
-            try:
-                mass += tag.mass
-            except (AttributeError, KeyError) as e:
-                raise ModificationException(
-                    f"Cannot resolve mass for modification {tag.value}."
-                ) from e
         return mass
 
     @property
