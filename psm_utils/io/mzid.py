@@ -366,7 +366,7 @@ class MzidReader(ReaderBase):
             return None
 
 
-class MzidWriter(WriterBase):
+class MzidWriter():
     """Writer for MzIdentMl files."""
 
     def __init__(
