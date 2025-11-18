@@ -142,9 +142,6 @@ class _PeptideRecord:
             line = f.readline().strip()
             for sep in ["\t", ",", ";", " "]:
                 cols = line.split(sep)
-                if all(rc in cols for rc in self.required_columns):
-                    self.separator = sep
-                    break
             else:
                 raise InvalidPeprecError(
                     "Could not infer separator. Please validate the Peptide Record "
