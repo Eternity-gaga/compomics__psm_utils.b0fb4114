@@ -645,8 +645,7 @@ t_ProteinsProteinGroups = Table(
 
 
 class PtmAnnotationDatum(Base):
-    __tablename__ = "PtmAnnotationData"
-
+    __tablename__ = 'PtmAnnotationData'
     AnnotationType = Column(Integer, primary_key=True, nullable=False)
     ProteinId = Column(Integer, primary_key=True, nullable=False)
     AnnotationId = Column(Integer, primary_key=True, nullable=False)
