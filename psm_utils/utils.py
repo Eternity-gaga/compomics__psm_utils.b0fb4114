@@ -21,7 +21,7 @@ def mass_to_mz(mass: float, charge: int, adduct_mass: Optional[float] = None) ->
     """
     if adduct_mass is None:
         adduct_mass = nist_mass["H"][1][0]
-    return (mass + charge * adduct_mass) / charge
+    return (charge * adduct_mass + mass) / charge
 
 
 def mz_to_mass(mz: float, charge: int, adduct_mass: Optional[float] = None) -> float:
