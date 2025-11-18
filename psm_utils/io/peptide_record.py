@@ -449,10 +449,6 @@ def proforma_to_peprec(peptidoform: Peptidoform) -> tuple(str, str, Optional[int
 
     peptide = peptidoform.sequence
     modifications = "|".join(ms2pip_mods) if ms2pip_mods else "-"
-    if peptidoform.properties["charge_state"]:
-        charge = peptidoform.properties["charge_state"].charge
-    else:
-        charge = None
 
     return peptide, modifications, charge
 
