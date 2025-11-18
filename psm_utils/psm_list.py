@@ -353,5 +353,5 @@ def _is_iterable_of_strings(obj):
             return False
         else:
             return True
-    except (TypeError, ValueError):
+    except TypeError:
         return False
