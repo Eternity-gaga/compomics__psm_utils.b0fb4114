@@ -495,8 +495,6 @@ class Peptidoform:
         workaround. See https://github.com/HUPO-PSI/ProForma/issues/6 for discussions on the issue.
 
         """
-        if isinstance(modification_rules, dict):
-            modification_rules = modification_rules.items()
         modification_rules = [
             proforma.ModificationRule(proforma.process_tag_tokens(mod), targets)
             for mod, targets in modification_rules
