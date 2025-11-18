@@ -81,14 +81,8 @@ class FlashLFQReader(ReaderBase):
 class FlashLFQWriter(WriterBase):
     """Reader for FlashLFQ TSV format."""
 
-    def __init__(
-        self,
-        filename: Union[str, Path],
-        *args,
-        fdr_threshold: float = 0.01,
-        only_targets: bool = True,
-        **kwargs,
-    ):
+    def __init__(self, filename: Union[str, Path], *args, fdr_threshold:
+        float=0.01, only_targets: bool=True, **kwargs):
         """
         Reader for psm_utils TSV format.
 
@@ -104,52 +98,33 @@ class FlashLFQWriter(WriterBase):
 
         """
         super().__init__(filename, *args, **kwargs)
-
+        self.filename = Path(filename)
         self.fdr_threshold = fdr_threshold
         self.only_targets = only_targets
-
-        self._open_file = None
+        self._file_handle = None
         self._writer = None
-        self.fieldnames = None
 
     def __enter__(self) -> FlashLFQWriter:
-        if Path(self.filename).is_file():
-            # Get fieldnames from existing file
-            with open(self.filename, "rt") as open_file:
-                # Get fieldnames
-                self.fieldnames = open_file.readline().strip().split("\t")
-            mode = "at"
-        else:
-            # Set default fieldnames
-            self.fieldnames = [
+        """Open file for writing and return writer object."""
+        self._file_handle = open(self.filename, "w", newline="")
+        self._writer = csv.DictWriter(
+            self._file_handle,
+            fieldnames=[
                 "File Name",
-                "Base Sequence",
-                "Full Sequence",
-                "Peptide Monoisotopic Mass",
                 "Scan Retention Time",
+                "Full Sequence",
                 "Precursor Charge",
                 "Protein Accession",
-            ]
-            mode = "wt"
-
-        # Open file and writer
-        self._open_file = open(self.filename, mode, newline="")
-        self._writer = csv.DictWriter(
-            self._open_file,
-            fieldnames=self.fieldnames,
-            extrasaction="ignore",
+            ],
             delimiter="\t",
         )
-
-        if mode == "wt":
-            self._writer.writeheader()
-
+        self._writer.writeheader()
         return self
 
     def __exit__(self, *args, **kwargs) -> None:
-        self._open_file.close()
-        self._open_file = None
-        self._writer = None
+        """Close file handle."""
+        if self._file_handle:
+            self._file_handle.close()
 
     def write_psm(self, psm: PSM):
         """
@@ -161,19 +136,13 @@ class FlashLFQWriter(WriterBase):
             PSM object to write.
 
         """
-        if psm.qvalue and psm.qvalue > self.fdr_threshold:
-            return
+        if not self._writer:
+            raise PSMUtilsIOException("Writer not initialized. Use context manager.")
         if self.only_targets and psm.is_decoy:
             return
-
-        entry = self._psm_to_entry(psm)
-        try:
-            self._writer.writerow(entry)
-        except AttributeError as e:
-            raise PSMUtilsIOException(
-                f"`write_psm` method can only be called if `{self.__class__.__qualname__}`"
-                "is opened in context (i.e., using the `with` statement)."
-            ) from e
+        if psm.qvalue and psm.qvalue > self.fdr_threshold:
+            return
+        self._writer.writerow(self._psm_to_entry(psm))
 
     def write_file(self, psm_list: PSMList):
         """
@@ -185,44 +154,18 @@ class FlashLFQWriter(WriterBase):
             PSMList object to write to file.
 
         """
-        # Filter out decoys
-        if self.only_targets:
-            # Accept both None and False
-            target_mask = np.array([not psm.is_decoy for psm in psm_list])
-            LOGGER.debug(f"Skipping {~target_mask.sum()} decoy PSMs for FlashLFQ file.")
-        else:
-            target_mask = np.ones(len(psm_list), dtype=bool)
-
-        # Filter out PSMs above FDR threshold
-        if any(psm.qvalue is None for psm in psm_list):
-            LOGGER.warning(
-                "Not all PSMs have a q-value. Skipping FDR filtering for FlashLFQ file."
-            )
-            fdr_mask = np.ones(len(psm_list), dtype=bool)
-        else:
-            fdr_mask = psm_list["qvalue"] <= self.fdr_threshold
-        filtered_by_fdr = (~fdr_mask & target_mask).sum()
-        LOGGER.debug(f"Skipping {filtered_by_fdr} PSMs above FDR threshold for FlashLFQ file.")
-
-        filtered_psm_list = psm_list[target_mask & fdr_mask]
-
-        with open(self.filename, "wt", newline="") as f:
-            writer = csv.DictWriter(
-                f, fieldnames=self.fieldnames, delimiter="\t", extrasaction="ignore"
-            )
-            writer.writeheader()
-            for psm in filtered_psm_list:
-                writer.writerow(self._psm_to_entry(psm))
+        with self:
+            for psm in psm_list:
+                self.write_psm(psm)
 
     @staticmethod
     def _psm_to_entry(psm: PSM) -> dict:
         """Convert :py:class:`~psm_utils.psm.PSM` to FlashLFQ TSV entry."""
-        return {
+        entry = {
             "File Name": psm.run,
-            "Base Sequence": psm.peptidoform.sequence,
-            "Full Sequence": psm.peptidoform.modified_sequence,
-            "Peptide Monoisotopic Mass": f"{psm.peptidoform.theoretical_mass:.6f}",
-            "Scan Retention Time": psm.retention_time,
-            "Precursor Charge": psm.peptidoform.precursor_charge,
+            "Scan Retention Time": str(psm.retention_time) if psm.retention_time else None,
+            "Full Sequence": psm.peptidoform.sequence,
+            "Precursor Charge": str(psm.peptidoform.precursor_charge),
             "Protein Accession": ";".join(psm.protein_list) if psm.protein_list else None,
         }
+        return {k: v for k, v in entry.items() if v is not None}
