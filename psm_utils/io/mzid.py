@@ -469,9 +469,6 @@ class MzidWriter(WriterBase):
                         progress.update(task1, advance=1)
                     for psm in psm_list:
                         peptide = psm["peptidoform"]
-                        if peptide not in peptide_ids:
-                            writer.write_peptide(**self._create_peptide_object(peptide))
-                            peptide_ids.add(peptide)
 
                         if psm["protein_list"]:
                             for protein in psm["protein_list"]:
