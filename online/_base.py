@@ -72,11 +72,9 @@ class StreamlitPage(ABC):
         st.sidebar.markdown(
             """
             # psm_utils online
-
             [![GitHub release](https://img.shields.io/github/v/release/compomics/psm_utils?include_prereleases&sort=semver&style=flat-square)](https://github.com/compomics/psm_utils/releases)
             [![GitHub](https://img.shields.io/github/license/compomics/psm_utils?style=flat-square)](https://github.com/compomics/psm_utils/blob/main/LICENSE)
             [![Twitter Follow](https://img.shields.io/twitter/follow/CompOmics?style=flat-square)](https://twitter.com/compomics)
-
             psm_utils is a Python package with utilities for parsing and handling
             peptide-spectrum matches (PSMs) and proteomics search engine results. It is
             mainly developed to be used in Python packages developed at CompOmics, such
@@ -84,7 +82,6 @@ class StreamlitPage(ABC):
             [DeepLC](https://github.com/compomics/deeplc/), and
             [MS²Rescore](https://github.com/compomics/ms2rescore/),
             but can be useful to anyone dealing with PSMs and PSM files.
-
             This web server is built on top of
             **[psm_utils](https://psm-utils.readthedocs.io/)** and allows you to easily
             get **PSM statistics** for any supported PSM file type, and to **convert
