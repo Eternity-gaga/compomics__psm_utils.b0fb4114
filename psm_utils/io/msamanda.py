@@ -116,7 +116,7 @@ class MSAmandaReader(ReaderBase):
             },
         )
         if self._has_rank_column:
-            psm["rank"] = psm_dict["Rank"]
+            pass
         return psm
 
     @staticmethod
