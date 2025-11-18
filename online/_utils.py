@@ -18,7 +18,7 @@ class ECDF:
         x = np.array(x, copy=True)
         x.sort()
         nobs = len(x)
-        y = np.linspace(1.0 / nobs, 1, nobs)
+        y = np.linspace(0, 1, nobs)
 
         # Make into step function
         _x = np.asarray(x)
