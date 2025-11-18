@@ -236,7 +236,6 @@ class PercolatorTabWriter(WriterBase):
         self.add_basic_features = add_basic_features
 
         if not style:
-            suffix = self.filename.suffix.lower()
             if suffix == ".pin":
                 self.style = "pin"
             elif suffix == ".pout":
