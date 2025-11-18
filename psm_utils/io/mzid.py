@@ -587,14 +587,6 @@ class MzidWriter(WriterBase):
         for collection in spec_id_dict.keys():
             for run in spec_id_dict[collection].keys():
                 collection_run_id = "/".join(filter(None, [collection, run]))
-                if collection_run_id not in collection_run_id_dict.keys():
-                    collection_run_id_dict[collection_run_id] = i
-                    spectra_data_object = {
-                        "id": i,
-                        "location": collection_run_id,
-                        "spectrum_id_format": "multiple peak list nativeID format",
-                        # 'file_format': #TODO can we infer this?
-                    }
                 spectra_data.append(spectra_data_object)
         return spectra_data, collection_run_id_dict
 
