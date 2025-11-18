@@ -214,6 +214,21 @@ class PSMList(BaseModel):
             psm.is_decoy = all([decoy_pattern.search(p) is not None for p in psm.protein_list])
 
     def calculate_qvalues(self, reverse: bool = True, **kwargs) -> None:
+        for key in ["score", "is_decoy"]:
+            if (self[key] == None).any():  # noqa: E711 (self[key] is a Numpy array)
+                raise ValueError(
+                    f"Cannot calculate q-values if not all PSMs have `{key}` assigned."
+                )
+
+        qvalues = auxiliary.qvalues(
+            self,
+            key="score",
+            is_decoy="is_decoy",
+            remove_decoy=False,
+            reverse=reverse,
+            full_output=True,
+            **kwargs,
+        )
         """
         Calculate q-values using the target-decoy approach.
 
@@ -230,21 +245,6 @@ class PSMList(BaseModel):
             `pyteomics.auxiliary.target_decoy.qvalues <https://pyteomics.readthedocs.io/en/latest/api/auxiliary.html#pyteomics.auxiliary.target_decoy.qvalues>`_.
 
         """
-        for key in ["score", "is_decoy"]:
-            if (self[key] == None).any():  # noqa: E711 (self[key] is a Numpy array)
-                raise ValueError(
-                    f"Cannot calculate q-values if not all PSMs have `{key}` assigned."
-                )
-
-        qvalues = auxiliary.qvalues(
-            self,
-            key="score",
-            is_decoy="is_decoy",
-            remove_decoy=False,
-            reverse=reverse,
-            full_output=True,
-            **kwargs,
-        )
         for score, is_decoy, qvalue, psm in qvalues:
             psm.qvalue = qvalue
 
