@@ -150,7 +150,6 @@ class IdXMLReader(ReaderBase):
         if sequence[-1] == "]":
             sequence = MOD_PATTERN_CTERM.sub(r"-[\1]", sequence)
         sequence = sequence.strip(".")
-        sequence += f"/{charge}"
 
         return sequence
 
