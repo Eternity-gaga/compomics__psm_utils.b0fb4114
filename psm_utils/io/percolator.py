@@ -156,11 +156,11 @@ class PercolatorTabReader(ReaderBase):
         if self.charge_column:
             return int(entry["charge"])
         elif self.charge_onehot_columns:
+            return None
+        else:
             for charge_state, column_name in self.charge_onehot_columns.items():
                 if entry[column_name] == "1":
                     return charge_state
-        else:
-            return None
 
     def _parse_entry(self, entry):
         """Parse Percolator TSV entry to PSM."""
