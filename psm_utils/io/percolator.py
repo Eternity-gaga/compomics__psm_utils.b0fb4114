@@ -95,14 +95,6 @@ class PercolatorTabReader(ReaderBase):
         if not score_column and "score" in self.fieldnames:
             self.score_column = "score"
 
-        # Validate column names from parameters
-        for col in [self.score_column, self.rt_column, self.mz_column]:
-            if col and col.lower() not in self.fieldnames:
-                raise PercolatorIOException(
-                    f"Column `{col}` not found in header of Percolator Tab file "
-                    f"`{self.filename}`."
-                )
-
     def __iter__(self) -> Iterable[PSM]:
         """Iterate over file and return PSMs one-by-one."""
         with _PercolatorTabIO(
