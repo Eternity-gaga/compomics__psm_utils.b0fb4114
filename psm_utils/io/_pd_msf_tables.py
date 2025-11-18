@@ -129,8 +129,7 @@ class Annotation(Base):
 
 
 class AnnotationsAnnotationGroup(Base):
-    __tablename__ = "AnnotationsAnnotationGroups"
-
+    __tablename__ = 'AnnotationsAnnotationGroups'
     AnnotationId = Column(Integer, primary_key=True, nullable=False)
     AnnotationGroupId = Column(Integer, primary_key=True, nullable=False)
 
@@ -350,8 +349,7 @@ class PeptideScore(Base):
 
 
 class PeptideScoreDecoy(Base):
-    __tablename__ = "PeptideScores_decoy"
-
+    __tablename__ = 'PeptideScores_decoy'
     ProcessingNodeNumber = Column(Integer, primary_key=True, nullable=False)
     PeptideID = Column(Integer, primary_key=True, nullable=False)
     ScoreID = Column(Integer, primary_key=True, nullable=False)
@@ -601,9 +599,9 @@ class ProteinAnnotation(Base):
 
 
 class ProteinIdentificationGroup(Base):
-    __tablename__ = "ProteinIdentificationGroups"
-
-    ProteinIdentificationGroupId = Column(Integer, primary_key=True, nullable=False)
+    __tablename__ = 'ProteinIdentificationGroups'
+    ProteinIdentificationGroupId = Column(Integer, primary_key=True,
+        nullable=False)
     ProcessingNodeNumber = Column(Integer, primary_key=True, nullable=False)
 
 
@@ -618,22 +616,20 @@ class ProteinScore(Base):
 
 
 class ProteinScoresDecoy(Base):
-    __tablename__ = "ProteinScores_decoy"
-
+    __tablename__ = 'ProteinScores_decoy'
     ProcessingNodeNumber = Column(Integer, primary_key=True, nullable=False)
     ProteinID = Column(Integer, primary_key=True, nullable=False)
     ProteinIdentificationGroupID = Column(Integer, nullable=False)
     ProteinScore = Column(Float, nullable=False)
-    Coverage = Column(Float, nullable=False, server_default=text("0"))
+    Coverage = Column(Float, nullable=False, server_default=text('0'))
 
 
 class Protein(Base):
-    __tablename__ = "Proteins"
-
+    __tablename__ = 'Proteins'
     ProteinID = Column(Integer, primary_key=True)
     Sequence = Column(Text, nullable=False)
     SequenceHashCode = Column(BigInteger, nullable=False, index=True)
-    IsMasterProtein = Column(Boolean, nullable=False, server_default=text("0"))
+    IsMasterProtein = Column(Boolean, nullable=False, server_default=text('0'))
 
 
 t_ProteinsProteinGroups = Table(
