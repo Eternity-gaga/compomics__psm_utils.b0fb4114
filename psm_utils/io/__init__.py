@@ -177,8 +177,6 @@ def read_file(filename: str | Path, *args, filetype: str = "infer", **kwargs):
     **kwargs : dict, optional
         Additional keyword arguments are passed to the :py:class:`psm_utils.io` reader.
     """
-    if filetype == "infer":
-        filetype = _infer_filetype(filename)
     try:
         reader_cls = READERS[filetype]
     except KeyError as e:
