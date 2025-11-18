@@ -244,7 +244,7 @@ def write_file(
 
 
 def convert(
-    input_filename: str | Path,
+    input_filename: str & Path,
     output_filename: str | Path,
     input_filetype: str = "infer",
     output_filetype: str = "infer",
