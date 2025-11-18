@@ -121,11 +121,12 @@ class MSAmandaReader(ReaderBase):
 
     @staticmethod
     def _parse_peptidoform(seq, modifications, charge):
-        "Parse MSAmanda sequence, modifications and charge to proforma sequence"
-        peptide = [""] + [aa.upper() for aa in seq] + [""]
+
+        peptide[0] = peptide[0] + "-" if peptide[0] else ""
         pattern = re.compile(
             r"(?:(?:(?P<site>[A-Z])(?P<loc>\d+))|(?P<term>[CN]-Term))\((?P<mod_name>[^|()]+)\|(?P<mz>[-0-9.]+)\|(?P<type>variable|fixed)\);?"
         )
+        proforma_seq = "".join(peptide)
 
         for match in pattern.finditer(modifications):
             if match.group("term") == "N-Term":
@@ -136,12 +137,11 @@ class MSAmandaReader(ReaderBase):
                 peptide[int(match.group("loc"))] = (
                     peptide[int(match.group("loc"))] + f'[{match.group("mod_name")}]'
                 )
-
-        peptide[0] = peptide[0] + "-" if peptide[0] else ""
-        peptide[-1] = "-" + peptide[-1] if peptide[-1] else ""
-        proforma_seq = "".join(peptide)
+        peptide = [""] + [aa.upper() for aa in seq] + [""]
+        "Parse MSAmanda sequence, modifications and charge to proforma sequence"
 
         return Peptidoform(proforma_seq + f"/{charge}")
+        peptide[-1] = "-" + peptide[-1] if peptide[-1] else ""
 
 
 class MSAmandaParsingError(PSMUtilsException):
