@@ -41,7 +41,6 @@ class ParquetReader(ReaderBase):
                 for row in batch.to_pylist():
                     # Convert map columns (rendered as lists of tuples) to dictionaries
                     row["metadata"] = dict(row["metadata"] or {})
-                    row["provenance_data"] = dict(row["provenance_data"] or {})
                     row["rescoring_features"] = dict(row["rescoring_features"] or {})
 
                     # Convert to PSM object and yield
@@ -52,7 +51,8 @@ class ParquetReader(ReaderBase):
 
 
 class ParquetWriter(WriterBase):
-    def __init__(self, path: Union[str, Path], chunk_size: int = 1e6, *args, **kwargs):
+
+    def __init__(self, path: Union[str, Path], chunk_size: int=1000000.0, *args, **kwargs):
         """
         Writer for Parquet files.
 
@@ -64,46 +64,75 @@ class ParquetWriter(WriterBase):
             Number of PSMs to write in a single batch. Default is 1e6.
 
         """
-        self.path = path
-        self.chunk_size = chunk_size
-
+        self.path = Path(path)
+        self.chunk_size = int(chunk_size)
+        self._buffer = []
         self._writer = None
-        self._psm_cache = []
 
     def __enter__(self):
-        self._writer = pq.ParquetWriter(self.path, schema=SCHEMA)
+        """Initialize the writer when entering context manager."""
         return self
 
     def __exit__(self, *args, **kwargs):
+        """Flush remaining PSMs and close writer when exiting context manager."""
         self._flush()
-        self._writer.close()
+        if self._writer:
+            self._writer.close()
 
     def write_psm(self, psm: PSM):
         """Write a single PSM to the Parquet file."""
-        self._psm_cache.append(self._psm_to_entry(psm))
-        if len(self._psm_cache) > self.chunk_size:
+        self._buffer.append(self._psm_to_entry(psm))
+        if len(self._buffer) >= self.chunk_size:
             self._flush()
 
     def write_file(self, psm_list: PSMList):
         """Write a list of PSMs to the Parquet file."""
-        with self:
-            for psm in psm_list:
-                self.write_psm(psm)
+        entries = [self._psm_to_entry(psm) for psm in psm_list]
+        table = pa.Table.from_pylist(entries, schema=SCHEMA)
+        pq.write_table(table, self.path)
 
     @staticmethod
     def _psm_to_entry(psm: PSM) -> dict:
         """Convert a PSM object to a dictionary suitable for writing to Parquet."""
-        psm_dict = dict(psm)
-        psm_dict["peptidoform"] = str(psm.peptidoform)
-        return psm_dict
+        return {
+            "peptidoform": psm.peptidoform,
+            "spectrum_id": psm.spectrum_id,
+            "run": psm.run,
+            "collection": psm.collection,
+            "spectrum": psm.spectrum,
+            "is_decoy": psm.is_decoy,
+            "score": psm.score,
+            "qvalue": psm.qvalue,
+            "pep": psm.pep,
+            "precursor_mz": psm.precursor_mz,
+            "retention_time": psm.retention_time,
+            "ion_mobility": psm.ion_mobility,
+            "protein_list": psm.protein_list,
+            "rank": psm.rank,
+            "source": psm.source,
+            "provenance_data": psm.provenance_data,
+            "metadata": psm.metadata,
+            "rescoring_features": psm.rescoring_features,
+        }
 
     def _flush(self):
         """Write the cached PSMs to the Parquet file."""
-        if not self._psm_cache:
+        if not self._buffer:
             return
-        table = pa.Table.from_pylist(self._psm_cache, schema=SCHEMA)
-        self._writer.write_table(table)
-        self._psm_cache = []
+
+        table = pa.Table.from_pylist(self._buffer, schema=SCHEMA)
+        
+        if not self.path.exists():
+            # First write - create new file
+            pq.write_table(table, self.path)
+            self._writer = None
+        else:
+            # Append to existing file
+            if self._writer is None:
+                self._writer = pq.ParquetWriter(self.path, schema=SCHEMA)
+            self._writer.write_table(table)
+        
+        self._buffer = []
 
 
 SCHEMA = pa.schema(
