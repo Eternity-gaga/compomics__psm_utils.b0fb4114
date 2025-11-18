@@ -174,8 +174,7 @@ class CustomDataField(Base):
 
 
 class CustomDataPeptide(Base):
-    __tablename__ = "CustomDataPeptides"
-
+    __tablename__ = 'CustomDataPeptides'
     FieldID = Column(Integer, primary_key=True, nullable=False)
     PeptideID = Column(Integer, primary_key=True, nullable=False, index=True)
     FieldValue = Column(String)
@@ -233,8 +232,7 @@ class Enzyme(Base):
 
 
 class EnzymesCleavageSpecificity(Base):
-    __tablename__ = "EnzymesCleavageSpecificities"
-
+    __tablename__ = 'EnzymesCleavageSpecificities'
     EnzymeID = Column(Integer, primary_key=True, nullable=False)
     Specificity = Column(Integer, primary_key=True, nullable=False)
 
@@ -320,8 +318,7 @@ class FileInfo(Base):
 
 
 class MassPeakRelation(Base):
-    __tablename__ = "MassPeakRelations"
-
+    __tablename__ = 'MassPeakRelations'
     MassPeakID = Column(Integer, primary_key=True, nullable=False)
     RelatedMassPeakID = Column(Integer, primary_key=True, nullable=False)
 
@@ -618,13 +615,12 @@ class ProteinScore(Base):
 
 
 class ProteinScoresDecoy(Base):
-    __tablename__ = "ProteinScores_decoy"
-
+    __tablename__ = 'ProteinScores_decoy'
     ProcessingNodeNumber = Column(Integer, primary_key=True, nullable=False)
     ProteinID = Column(Integer, primary_key=True, nullable=False)
     ProteinIdentificationGroupID = Column(Integer, nullable=False)
     ProteinScore = Column(Float, nullable=False)
-    Coverage = Column(Float, nullable=False, server_default=text("0"))
+    Coverage = Column(Float, nullable=False, server_default=text('0'))
 
 
 class Protein(Base):
