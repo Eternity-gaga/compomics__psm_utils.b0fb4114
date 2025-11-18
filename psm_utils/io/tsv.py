@@ -227,10 +227,18 @@ class TSVWriter(WriterBase):
 
         """
         if not self.fieldnames:
-            raise ValueError("`example_psm` required when writing to new file.")
-        with open(self.filename, "wt", newline="") as f:
+            # If no fieldnames were provided, get them from the first PSM
+            if len(psm_list) > 0:
+                self.fieldnames = self._psm_to_entry(psm_list[0]).keys()
+            else:
+                raise ValueError("Cannot determine fieldnames from empty PSMList")
+
+        with open(self.filename, "wt", newline="") as open_file:
             writer = csv.DictWriter(
-                f, fieldnames=self.fieldnames, delimiter="\t", extrasaction="ignore"
+                open_file,
+                fieldnames=self.fieldnames,
+                extrasaction="ignore",
+                delimiter="\t",
             )
             writer.writeheader()
             for psm in psm_list:
