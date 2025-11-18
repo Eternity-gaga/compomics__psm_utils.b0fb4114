@@ -373,13 +373,6 @@ class IdXMLWriter(WriterBase):
             self._create_new_ids(psm_dict)
 
     def _update_existing_ids(self, psm_dict: dict) -> None:
-        """
-        Update an existing idXML file with info from the PSM list or write a new one.
-
-        Update existing :py:class:`~pyopenms.ProteinIdentification` and
-        :py:class:`~pyopenms.PeptideIdentification` objects with new features from the PSMList
-        or create new ones.
-        """
         # Access run name(s) from ProteinIdentification
         spectrum_files = [
             Path(run.decode()).stem for run in self.protein_ids[0].getMetaValue("spectra_data")
@@ -413,6 +406,13 @@ class IdXMLWriter(WriterBase):
             peptide_id.setHits(updated_peptide_hits)
 
         oms.IdXMLFile().store(str(self.filename), self.protein_ids, self.peptide_ids)
+        """
+        Update an existing idXML file with info from the PSM list or write a new one.
+
+        Update existing :py:class:`~pyopenms.ProteinIdentification` and
+        :py:class:`~pyopenms.PeptideIdentification` objects with new features from the PSMList
+        or create new ones.
+        """
 
     def _update_peptide_hit(self, peptide_hit: oms.PeptideHit, psm: PSM) -> None:
         """
