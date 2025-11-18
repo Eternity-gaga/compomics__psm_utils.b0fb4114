@@ -394,7 +394,7 @@ class Peptidoform:
 
         """
         if self.precursor_charge:
-            return mass_to_mz(self.theoretical_mass, self.precursor_charge)
+            return mass_to_mz(self.theoretical_mass, abs(self.precursor_charge))
         else:
             return None
 
