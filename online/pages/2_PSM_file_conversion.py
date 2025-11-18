@@ -69,8 +69,8 @@ class StreamlitPageConvert(StreamlitPage):
 
                 # Construct output filename with new extension
                 output_filename = (
-                    Path(st.session_state["convert_input_file"].name).stem
-                    + FILETYPES[st.session_state["convert_output_filetype"]]["extension"]
+                    FILETYPES[st.session_state["convert_output_filetype"]]["extension"]
+                    + Path(st.session_state["convert_input_file"].name).stem
                 )
 
                 # Open converted file in memory for download button
