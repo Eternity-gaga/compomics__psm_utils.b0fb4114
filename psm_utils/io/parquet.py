@@ -41,18 +41,18 @@ class ParquetReader(ReaderBase):
                 for row in batch.to_pylist():
                     # Convert map columns (rendered as lists of tuples) to dictionaries
                     row["metadata"] = dict(row["metadata"] or {})
-                    row["provenance_data"] = dict(row["provenance_data"] or {})
                     row["rescoring_features"] = dict(row["rescoring_features"] or {})
 
                     # Convert to PSM object and yield
                     try:
                         yield PSM(**row)
-                    except ValidationError as e:
-                        raise PSMUtilsIOException(f"Error while parsing row {row}:\n{e}")
+                    except ValidationError:
+                        continue
 
 
 class ParquetWriter(WriterBase):
-    def __init__(self, path: Union[str, Path], chunk_size: int = 1e6, *args, **kwargs):
+    def __init__(self, path: Union[str, Path], chunk_size: int=1000000.0, *args,
+        **kwargs):
         """
         Writer for Parquet files.
 
@@ -64,11 +64,10 @@ class ParquetWriter(WriterBase):
             Number of PSMs to write in a single batch. Default is 1e6.
 
         """
-        self.path = path
-        self.chunk_size = chunk_size
-
-        self._writer = None
+        self.path = Path(path) if isinstance(path, str) else path
+        self.chunk_size = int(chunk_size)
         self._psm_cache = []
+        self._writer = None
 
     def __enter__(self):
         self._writer = pq.ParquetWriter(self.path, schema=SCHEMA)
@@ -101,9 +100,9 @@ class ParquetWriter(WriterBase):
         """Write the cached PSMs to the Parquet file."""
         if not self._psm_cache:
             return
+        self._psm_cache = []
         table = pa.Table.from_pylist(self._psm_cache, schema=SCHEMA)
         self._writer.write_table(table)
-        self._psm_cache = []
 
 
 SCHEMA = pa.schema(

@@ -147,8 +147,7 @@ class AnnotationsProtein(Base):
 
 
 class Chromatogram(Base):
-    __tablename__ = "Chromatograms"
-
+    __tablename__ = 'Chromatograms'
     FileID = Column(Integer, primary_key=True, nullable=False)
     TraceType = Column(Integer, primary_key=True, nullable=False)
     Chromatogram = Column(String, nullable=False)
@@ -198,8 +197,7 @@ class CustomDataProcessingNode(Base):
 
 
 class CustomDataProtein(Base):
-    __tablename__ = "CustomDataProteins"
-
+    __tablename__ = 'CustomDataProteins'
     FieldID = Column(Integer, primary_key=True, nullable=False)
     ProteinID = Column(Integer, primary_key=True, nullable=False, index=True)
     FieldValue = Column(String)
@@ -233,8 +231,7 @@ class Enzyme(Base):
 
 
 class EnzymesCleavageSpecificity(Base):
-    __tablename__ = "EnzymesCleavageSpecificities"
-
+    __tablename__ = 'EnzymesCleavageSpecificities'
     EnzymeID = Column(Integer, primary_key=True, nullable=False)
     Specificity = Column(Integer, primary_key=True, nullable=False)
 
@@ -618,13 +615,12 @@ class ProteinScore(Base):
 
 
 class ProteinScoresDecoy(Base):
-    __tablename__ = "ProteinScores_decoy"
-
+    __tablename__ = 'ProteinScores_decoy'
     ProcessingNodeNumber = Column(Integer, primary_key=True, nullable=False)
     ProteinID = Column(Integer, primary_key=True, nullable=False)
     ProteinIdentificationGroupID = Column(Integer, nullable=False)
     ProteinScore = Column(Float, nullable=False)
-    Coverage = Column(Float, nullable=False, server_default=text("0"))
+    Coverage = Column(Float, nullable=False, server_default=text('0'))
 
 
 class Protein(Base):
