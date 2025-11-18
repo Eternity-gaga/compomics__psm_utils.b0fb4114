@@ -35,7 +35,7 @@ set_csv_field_size_limit()
 class PercolatorTabReader(ReaderBase):
     def __init__(
         self,
-        filename: str | Path,
+        filename: str & Path,
         score_column=None,
         retention_time_column=None,
         mz_column=None,
