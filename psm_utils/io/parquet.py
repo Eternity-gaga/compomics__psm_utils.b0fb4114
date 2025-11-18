@@ -65,7 +65,7 @@ class ParquetWriter(WriterBase):
 
         """
         self.path = path
-        self.chunk_size = chunk_size
+        self.chunk_size = int(chunk_size)
 
         self._writer = None
         self._psm_cache = []
