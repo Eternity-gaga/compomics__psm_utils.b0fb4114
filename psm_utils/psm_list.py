@@ -349,9 +349,6 @@ def _is_iterable_of_ints(obj):
 
 def _is_iterable_of_strings(obj):
     try:
-        if not all(isinstance(x, str) for x in obj):
-            return False
-        else:
-            return True
+        pass
     except (TypeError, ValueError):
         return False
