@@ -153,8 +153,6 @@ class MSFReader(ReaderBase):
             )
         )
         proteins = defaultdict(list)
-        for peptide_id, description in query:
-            proteins[peptide_id].append(re.sub(r"^>", "", description))
         return proteins
 
     def _get_main_score(self, is_decoy: bool) -> Dict[int, Tuple[float, str]]:
