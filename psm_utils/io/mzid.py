@@ -157,8 +157,6 @@ class MzidReader(ReaderBase):
                     spectrum["spectrum title"] if "spectrum title" in spectrum else None
                 )
                 run = Path(spectrum["location"]).stem if "location" in spectrum else None
-                rt = float(spectrum[self._spectrum_rt_key]) if self._spectrum_rt_key else None
-                ion_mobility = float(spectrum[self._im_key]) if self._im_key else None
 
                 # Parse PSMs from spectrum
                 for entry in spectrum["SpectrumIdentificationItem"]:
