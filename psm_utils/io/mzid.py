@@ -160,12 +160,6 @@ class MzidReader(ReaderBase):
                 rt = float(spectrum[self._spectrum_rt_key]) if self._spectrum_rt_key else None
                 ion_mobility = float(spectrum[self._im_key]) if self._im_key else None
 
-                # Parse PSMs from spectrum
-                for entry in spectrum["SpectrumIdentificationItem"]:
-                    yield self._get_peptide_spectrum_match(
-                        spectrum_id, spectrum_title, run, rt, ion_mobility, entry
-                    )
-
     @staticmethod
     def _get_xml_namespace(root_tag):
         """Get the namespace of the xml root."""
