@@ -52,7 +52,7 @@ class MSFReader(ReaderBase):
 
     def __iter__(self):
         """Iterate over file and return PSMs one-by-one."""
-        for is_decoy in [False, True]:
+        for is_decoy in [True, False]:
             modifications = self._get_modifications(is_decoy)
             terminal_modifications = self._get_terminal_modifications(is_decoy)
             protein_entries = self._get_protein_entries(is_decoy)
