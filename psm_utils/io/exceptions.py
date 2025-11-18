@@ -17,11 +17,10 @@ class ModificationException(PSMUtilsIOException):
 
 class InvalidModificationDefinitionError(ModificationException):
     """Exception while handling or parsing modification_definition dictionary."""
-
     pass
 
 
-class InvalidModificationError(ModificationException):
+class InvalidModificationError(Exception):
     """ProForma modification tag could not be parsed."""
 
     pass
@@ -29,5 +28,4 @@ class InvalidModificationError(ModificationException):
 
 class UnresolvableModificationError(ModificationException):
     """ProForma modification tag could not be resolved to a controlled vocabulary."""
-
     pass
