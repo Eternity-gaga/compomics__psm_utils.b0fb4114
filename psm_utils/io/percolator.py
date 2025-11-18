@@ -84,13 +84,6 @@ class PercolatorTabReader(ReaderBase):
             "proteinids",
         ]
 
-        # Properties derived from header
-        self.fieldnames = self._read_header(self.filename)
-        self.id_column = self.fieldnames[0]
-        self.charge_column, self.charge_onehot_columns = self._infer_charge_columns(
-            self.fieldnames
-        )
-
         # Check if `score` in header if score_column was not defined (default in POUT)
         if not score_column and "score" in self.fieldnames:
             self.score_column = "score"
