@@ -150,7 +150,7 @@ class MSMSReader(ReaderBase):
             else:
                 modified_seq = re.sub(rf"\({se_mod_string}\)", rf"[{match[1]}]", modified_seq)
 
-        modified_seq += f"/{charge}"
+        modified_seq += f"/{str(charge)}"
 
         return Peptidoform(modified_seq)
 
