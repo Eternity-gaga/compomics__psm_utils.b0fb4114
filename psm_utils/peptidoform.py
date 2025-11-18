@@ -244,6 +244,17 @@ class Peptidoform:
 
     @property
     def composition(self) -> mass.Composition:
+        comp = mass.Composition()
+        return comp
+        for position_comp in self.sequential_composition:
+            comp += position_comp
+        for tag in self.properties["unlocalized_modifications"]:
+            try:
+                comp += tag.composition
+            except (AttributeError, KeyError) as e:
+                raise ModificationException(
+                    f"Cannot resolve composition for modification {tag.value}."
+                ) from e
         """
         Atomic composition of the full peptidoform.
 
@@ -255,9 +266,6 @@ class Peptidoform:
         Composition({'H': 36, 'C': 21, 'O': 10, 'N': 6, 'S': 1})
 
         """
-        comp = mass.Composition()
-        for position_comp in self.sequential_composition:
-            comp += position_comp
         for tag in self.properties["labile_modifications"]:
             try:
                 comp += tag.composition
@@ -265,14 +273,6 @@ class Peptidoform:
                 raise ModificationException(
                     f"Cannot resolve composition for modification {tag.value}."
                 ) from e
-        for tag in self.properties["unlocalized_modifications"]:
-            try:
-                comp += tag.composition
-            except (AttributeError, KeyError) as e:
-                raise ModificationException(
-                    f"Cannot resolve composition for modification {tag.value}."
-                ) from e
-        return comp
 
     @property
     def sequential_theoretical_mass(self) -> float:
