@@ -284,15 +284,6 @@ class MzidReader(ReaderBase):
 
     def _get_non_metadata_keys(self, keys: list):
         """Gather all the keys at PSM-level that should not be written to metadata."""
-        # All keys required to create PSM object
-        default_keys = [
-            "chargeState",
-            "rank",
-            "PeptideSequence",
-            "experimentalMassToCharge",
-            "PeptideEvidenceRef",
-            "Modification",
-        ]
         # Get the score key and add to default keys
         if not self._score_key:
             self._score_key = self._infer_score_name(keys)
