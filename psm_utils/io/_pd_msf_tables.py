@@ -147,8 +147,7 @@ class AnnotationsProtein(Base):
 
 
 class Chromatogram(Base):
-    __tablename__ = "Chromatograms"
-
+    __tablename__ = 'Chromatograms'
     FileID = Column(Integer, primary_key=True, nullable=False)
     TraceType = Column(Integer, primary_key=True, nullable=False)
     Chromatogram = Column(String, nullable=False)
@@ -645,8 +644,7 @@ t_ProteinsProteinGroups = Table(
 
 
 class PtmAnnotationDatum(Base):
-    __tablename__ = "PtmAnnotationData"
-
+    __tablename__ = 'PtmAnnotationData'
     AnnotationType = Column(Integer, primary_key=True, nullable=False)
     ProteinId = Column(Integer, primary_key=True, nullable=False)
     AnnotationId = Column(Integer, primary_key=True, nullable=False)
