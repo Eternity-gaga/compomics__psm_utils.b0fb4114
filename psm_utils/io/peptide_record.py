@@ -125,10 +125,6 @@ class _PeptideRecord:
             self.required_columns = required_columns
         else:
             self.required_columns = self.required_columns.copy()  # Copy from class
-        if optional_columns:
-            self.optional_columns = optional_columns
-        else:
-            self.optional_columns = self.optional_columns.copy()  # Copy from class
 
         self._infer_separator()
         self._validate_required_columns()
