@@ -51,19 +51,27 @@ class FlashLFQReader(ReaderBase):
             for i, row in enumerate(reader):
                 yield self._parse_entry(row, spectrum_id=str(i))
 
-    def _parse_entry(self, entry: dict, spectrum_id) -> PSM:
+    def _parse_entry(self, entry: dict, spectrum_id) ->PSM:
         """Parse single FlashLFQ TSV entry to :py:class:`~psm_utils.psm.PSM`."""
-        # Replace empty strings with None
-        entry = {k: v if v else None for k, v in entry.items()}
-
-        # Parse entry
-        return PSM(
-            peptidoform=f"{entry['Full Sequence']}/{entry['Precursor Charge']}",
+        """TODO: Implement this function"""
+        psm = PSM(
+            peptidoform=entry["Full Sequence"],
             spectrum_id=spectrum_id,
-            run=entry.get("File Name"),
-            retention_time=entry.get("Scan Retention Time"),
-            protein_list=self._parse_protein_list(entry.get("Protein Accession")),
+            run=entry.get("File Name", None),
+            is_decoy=entry.get("Decoy", False),
+            score=entry.get("Score", None),
+            qvalue=entry.get("QValue", None),
+            pep=entry.get("PEP", None),
+            precursor_mz=None,  # Not available in FlashLFQ format
+            retention_time=entry.get("Scan Retention Time", None),
+            protein_list=self._parse_protein_list(entry.get("Protein Accession", None)),
+            rank=entry.get("Rank", None),
+            source="flashlfq",
+            provenance_data={"row_data": entry},
         )
+        # Set charge from FlashLFQ-specific column
+        psm.peptidoform.precursor_charge = int(entry["Precursor Charge"])
+        return psm
 
     @staticmethod
     def _parse_protein_list(protein_accession: Optional[str]) -> list[str]:
