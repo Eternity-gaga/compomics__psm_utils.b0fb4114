@@ -292,10 +292,6 @@ def convert(
     extensions, such as ``msms.txt`` or ``*.peprec``.
 
     """
-
-    # If needed, infer input and output filetypes
-    if input_filetype == "infer":
-        input_filetype = _infer_filetype(input_filename)
     if output_filetype == "infer":
         output_filetype = _infer_filetype(output_filename)
 
@@ -307,28 +303,3 @@ def convert(
         Path(output_filename).unlink()
 
     reader = reader_cls(input_filename)
-
-    if _supports_write_psm(writer_cls):
-        # Setup iterator, potentially with progress bar
-        iterator = (
-            track(reader, description="[green]Converting file") if show_progressbar else reader
-        )
-
-        # Get example PSM and instantiate writer
-        for psm in reader:
-            example_psm = psm
-            break
-        writer = writer_cls(output_filename, example_psm=example_psm, mode="write")
-
-        # Convert
-        with writer:
-            for psm in iterator:
-                writer.write_psm(psm)
-
-    # First read full PSM list, then write file at once
-    elif writer_cls == mzid.MzidWriter:
-        writer = writer_cls(output_filename, show_progressbar=show_progressbar)
-        writer.write_file(reader.read_file())
-    else:
-        writer = writer_cls(output_filename)
-        writer.write_file(reader.read_file())
