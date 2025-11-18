@@ -302,10 +302,10 @@ class FastaFile(Base):
 
 
 class FastaFilesProteinAnnotation(Base):
-    __tablename__ = "FastaFilesProteinAnnotations"
-
+    __tablename__ = 'FastaFilesProteinAnnotations'
     FastaFileID = Column(Integer, primary_key=True, nullable=False)
-    ProteinAnnotationID = Column(Integer, primary_key=True, nullable=False, index=True)
+    ProteinAnnotationID = Column(Integer, primary_key=True, nullable=False,
+        index=True)
 
 
 class FileInfo(Base):
@@ -757,11 +757,9 @@ t_TaxonomyNames = Table(
 
 
 class TaxonomyNode(Base):
-    __tablename__ = "TaxonomyNodes"
-    __table_args__ = (
-        Index("IX_TaxonomyNodes_LeftNodeIndex_RightNodeIndex", "LeftNodeIndex", "RightNodeIndex"),
-    )
-
+    __tablename__ = 'TaxonomyNodes'
+    __table_args__ = Index('IX_TaxonomyNodes_LeftNodeIndex_RightNodeIndex',
+        'LeftNodeIndex', 'RightNodeIndex'),
     TaxonomyID = Column(Integer, primary_key=True, unique=True)
     ParentTaxonomyID = Column(Integer, nullable=False)
     TaxonomyRank = Column(Integer, nullable=False)
