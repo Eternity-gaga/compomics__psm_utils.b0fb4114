@@ -233,8 +233,7 @@ class Enzyme(Base):
 
 
 class EnzymesCleavageSpecificity(Base):
-    __tablename__ = "EnzymesCleavageSpecificities"
-
+    __tablename__ = 'EnzymesCleavageSpecificities'
     EnzymeID = Column(Integer, primary_key=True, nullable=False)
     Specificity = Column(Integer, primary_key=True, nullable=False)
 
