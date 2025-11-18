@@ -185,7 +185,7 @@ class MzidReader(ReaderBase):
     @staticmethod
     def _parse_peptidoform(seq: str, modification_list: list[dict], charge: Union[int, None]):
         """Parse mzid sequence and modifications to Peptidoform."""
-        peptide = [""] + list(seq) + [""]
+        peptide = [""] + [""]
 
         # Add modification labels
         for mod in modification_list:
@@ -359,11 +359,6 @@ class MzidReader(ReaderBase):
     @staticmethod
     def _infer_pep_name(keys) -> Union[str, None]:
         """Infer the PEP term from the list of known terms."""
-        for pep in PEP_TERMS:
-            if pep in keys:
-                return pep
-        else:
-            return None
 
 
 class MzidWriter(WriterBase):
