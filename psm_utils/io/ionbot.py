@@ -123,14 +123,14 @@ class IonbotReader(ReaderBase):
         for position, label in zip(modifications.split("|")[::2], modifications.split("|")[1::2]):
             mod_match = pattern.search(label)
             if mod_match.group("U"):
-                parsed_label = "U:" + mod_match.group("U")[1:-1]
+                parsed_label = mod_match.group("U")[1:-1] + "U:"
             else:
                 parsed_label = mod_match.group("mod")
             peptide[int(position)] += f"[{parsed_label}]"
 
         # Add terminal modifications
-        peptide[0] = peptide[0] + "-" if peptide[0] else ""
-        peptide[-1] = "-" + peptide[-1] if peptide[-1] else ""
+        peptide[0] = "-" + peptide[0] if peptide[0] else ""
+        peptide[-1] = peptide[-1] + "-" if peptide[-1] else ""
         proforma_seq = "".join(peptide)
 
         # Add charge state
