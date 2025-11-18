@@ -94,14 +94,19 @@ class _SageReaderBase(ReaderBase, ABC):
             return None
 
     @classmethod
-    def from_dataframe(cls, dataframe) -> PSMList:
+    def from_dataframe(cls, dataframe) ->PSMList:
         """Create a PSMList from a Sage Pandas DataFrame."""
-        return PSMList(
-            psm_list=[
-                cls._get_peptide_spectrum_match(cls(""), entry)
-                for entry in dataframe.to_dict(orient="records")
-            ]
-        )
+        psm_list = []
+        for _, row in dataframe.iterrows():
+            psm_dict = row.to_dict()
+            # Convert label to is_decoy as done in SageTSVReader
+            psm_dict["is_decoy"] = (
+                True if psm_dict["label"] == "-1" 
+                else False if psm_dict["label"] == "1" 
+                else None
+            )
+            psm_list.append(cls._get_peptide_spectrum_match(psm_dict))
+        return PSMList(psm_list)
 
 
 class SageTSVReader(_SageReaderBase):
