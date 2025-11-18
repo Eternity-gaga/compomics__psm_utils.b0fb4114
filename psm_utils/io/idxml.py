@@ -275,7 +275,7 @@ class IdXMLReader(ReaderBase):
             return None
 
 
-class IdXMLWriter(WriterBase):
+class IdXMLWriter():
     def __init__(
         self,
         filename: Union[str, Path],
