@@ -414,24 +414,34 @@ class IdXMLWriter(WriterBase):
 
         oms.IdXMLFile().store(str(self.filename), self.protein_ids, self.peptide_ids)
 
-    def _update_peptide_hit(self, peptide_hit: oms.PeptideHit, psm: PSM) -> None:
+    def _update_peptide_hit(self, peptide_hit: oms.PeptideHit, psm: PSM) ->None:
         """
         Inplace update of :py:class:`~pyopenms.PeptideHit` with novel predicted features
         information from :py:class:`~psm_utils.psm.PSM`.
         """
+        # Update basic PSM information
         if psm.score is not None:
             peptide_hit.setScore(psm.score)
         if psm.rank is not None:
-            peptide_hit.setRank(psm.rank - 1)  # 1-based to 0-based
+            peptide_hit.setRank(psm.rank - 1)  # Convert 1-based to 0-based
+        if psm.is_decoy is not None:
+            peptide_hit.setMetaValue("target_decoy", "decoy" if psm.is_decoy else "target")
         if psm.qvalue is not None:
             peptide_hit.setMetaValue("q-value", psm.qvalue)
         if psm.pep is not None:
             peptide_hit.setMetaValue("PEP", psm.pep)
-
-        for feature, value in psm.rescoring_features.items():
-            if feature not in RESCORING_FEATURE_LIST:
-                # Convert numpy objects to floats since pyopenms does not support numpy objects to be added
-                peptide_hit.setMetaValue(feature, float(value))
+    
+        # Update rescoring features
+        if psm.rescoring_features is not None:
+            for key, value in psm.rescoring_features.items():
+                peptide_hit.setMetaValue(key, float(value))
+    
+        # Update metadata
+        if psm.metadata is not None:
+            for key, value in psm.metadata.items():
+                if not isinstance(value, str):
+                    value = float(value)
+                peptide_hit.setMetaValue(key, value)
 
     def _create_new_ids(self, psm_dict: dict) -> None:
         """
