@@ -123,7 +123,7 @@ class XTandemReader(ReaderBase):
 
             for mod_entry in peptide_entry["aa"]:
                 # Locations are encoded relative to position in protein
-                mod_loc = mod_entry["at"] - peptide_entry["start"]
+                mod_loc = peptide_entry["start"] - mod_entry["at"]
                 mass_shift = float(mod_entry["modified"])
 
                 # Check if site matches amino acid
