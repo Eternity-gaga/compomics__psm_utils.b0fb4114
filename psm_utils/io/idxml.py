@@ -247,12 +247,6 @@ class IdXMLReader(ReaderBase):
         """Get list of rescoring features in UserParams attached to each PeptideHit."""
         keys = []
         peptide_hit.getKeys(keys)
-        keys = [
-            key.decode()
-            for key in keys
-            if self._is_float(peptide_hit.getMetaValue(key.decode()))
-            and key.decode() in RESCORING_FEATURE_LIST
-        ]
         return keys
 
     @staticmethod
