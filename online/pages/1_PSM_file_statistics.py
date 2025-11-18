@@ -33,92 +33,73 @@ class StreamlitPageStats(StreamlitPage):
                 self._show_results()
 
     def _input_form(self):
-        with st.form(key="main_form"):
-            self.state["input_file"] = st.file_uploader(
-                label="Input PSM file",
-                accept_multiple_files=False,
-                help=(
-                    "PSM file. See https://psm_utils.readthedocs.io for all supported "
-                    "file types. Uploaded files are limited to 200MB, although single "
-                    "GZipped files are also supported (e.g., `msms.txt.gz`). See "
-                    "https://github.com/compomics/psm_utils/tree/main/example_files "
-                    "for examples."
-                ),
+        """Create input form for PSM file statistics page."""
+        with st.form("input_form"):
+            # File input options
+            st.markdown("### Input file")
+            self.state["use_example_file"] = st.checkbox(
+                "Use example file (LFQ_Orbitrap_DDA_Ecoli_01_all.tsv)",
+                value=True,
             )
-            self.state["input_filetype"] = st.selectbox(
-                label="Input PSM file type",
+            if not self.state["use_example_file"]:
+                self.state["input_file"] = st.file_uploader(
+                    "Upload PSM file",
+                    type=["txt", "tsv", "csv", "pepxml", "mzid", "idxml", "gz"],
+                )
+        
+            # File type selection
+            st.markdown("### File type")
+            st.session_state["input_filetype"] = st.selectbox(
+                "PSM file type",
                 options=["infer"] + list(READERS.keys()),
                 index=0,
+                help="File type will be automatically detected if 'infer' is selected.",
             )
-            self.state["use_example_file"] = st.checkbox(
-                label="Use example PSM file",
+        
+            # FDR threshold
+            st.markdown("### FDR threshold")
+            self.state["fdr_threshold"] = st.number_input(
+                "FDR threshold",
+                min_value=0.0,
+                max_value=1.0,
+                value=0.01,
+                step=0.01,
+                format="%.2f",
+                help="False discovery rate threshold for filtering PSMs.",
             )
-
+        
+            # Advanced options
             with st.expander("Advanced options"):
-                row = st.columns(3)
-                self.state["decoy_pattern"] = row[0].text_input(
+                self.state["decoy_pattern"] = st.text_input(
                     "Decoy pattern",
-                    help=(
-                        """
-                        Decoy protein entries are commonly marked with a prefix or
-                        suffix, e.g. `DECOY_`, or `_REVERSED`. If the target/decoy state
-                        of a PSM is not explicitly encoded in the PSM file, this setting
-                        can be used to find decoy PSMs by trying to match a regular
-                        expression pattern to the protein names. Some patterns that
-                        might work are `^DECOY_` or `_REVERSED$`.
-                        """
-                    ),
+                    value="decoy_",
+                    help="Prefix or suffix used to identify decoy proteins/peptides.",
                 )
-                self.state["fdr_threshold"] = row[1].number_input(
-                    label="FDR threshold",
-                    min_value=0.0,
-                    max_value=1.0,
-                    step=0.001,
-                    value=0.01,
-                    format="%f",
+                self.state["percolator_score_column"] = st.text_input(
+                    "Percolator score column",
+                    value="score",
+                    help="Column name containing the Percolator score (if applicable).",
                 )
-                self.state["percolator_score_column"] = row[2].text_input(
-                    "Percolator Tab: Score column",
-                    help=(
-                        """
-                        In Percolator Tab PIN files, the name of the score column is not
-                        predefined. Provide the correct column name to extract PSM
-                        scores from a PIN file.
-                        """
-                    ),
+                self.state["log_scale"] = st.checkbox(
+                    "Log-transform scores",
+                    value=False,
+                    help="Transform scores to log2 scale before analysis.",
                 )
-                row = st.columns(2)
-                self.state["reverse"] = row[0].radio(
-                    "Score type: order",
-                    options=[True, False],
-                    format_func=lambda x: "Higher score is better"
-                    if x
-                    else "Lower score is better",
+                self.state["reverse"] = st.checkbox(
+                    "Reverse score order",
+                    value=False,
+                    help="Check if lower scores are better (reverse order).",
                 )
-                self.state["log_scale"] = row[1].radio(
-                    "Score type: scale",
-                    options=[False, True],
-                    format_func=lambda x: "Logarithmic scale (e.g., e-value)"
-                    if x
-                    else "Linear scale (e.g., Andromeda score)",
-                    help=(
-                        """
-                        Some search engine scores, mostly e-value-like scores, require a
-                        logarithmic transformation for plotting. Usually, these scores
-                        also require the "Lower score is better" option.
-                        """
-                    ),
-                )
-
-            submitted = st.form_submit_button("Upload")
-
+        
+            submitted = st.form_submit_button("Submit")
+    
         if submitted:
-            if not (self.state["input_file"] or self.state["use_example_file"]):
-                st.error(
-                    "Input PSM file required. Upload a file or select 'Use example PSM file'."
-                )
-            else:
+            if self.state["use_example_file"] or self.state["input_file"] is not None:
                 return True
+            else:
+                st.error("Please upload a file or use the example file.")
+                return False
+        return False
 
     def _read_file(self):
         with st.spinner("Reading PSM file..."):
