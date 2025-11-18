@@ -5,7 +5,7 @@ from _base import StreamlitPage
 
 class StreamlitPageHome(StreamlitPage):
     def _main_page(self):
-        pass
+        return None
 
 
 if __name__ == "__main__":

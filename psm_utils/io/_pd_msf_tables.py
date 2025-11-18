@@ -509,8 +509,7 @@ class ProcessingNodeExtension(Base):
 
 
 class ProcessingNodeFilterParameter(Base):
-    __tablename__ = "ProcessingNodeFilterParameters"
-
+    __tablename__ = 'ProcessingNodeFilterParameters'
     ProcessingNodeNumber = Column(Integer, primary_key=True, nullable=False)
     FilterParameterName = Column(String, primary_key=True, nullable=False)
     FilterModuleTypeID = Column(Integer, nullable=False)
