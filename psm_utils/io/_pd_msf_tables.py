@@ -302,10 +302,10 @@ class FastaFile(Base):
 
 
 class FastaFilesProteinAnnotation(Base):
-    __tablename__ = "FastaFilesProteinAnnotations"
-
+    __tablename__ = 'FastaFilesProteinAnnotations'
     FastaFileID = Column(Integer, primary_key=True, nullable=False)
-    ProteinAnnotationID = Column(Integer, primary_key=True, nullable=False, index=True)
+    ProteinAnnotationID = Column(Integer, primary_key=True, nullable=False,
+        index=True)
 
 
 class FileInfo(Base):
@@ -618,13 +618,12 @@ class ProteinScore(Base):
 
 
 class ProteinScoresDecoy(Base):
-    __tablename__ = "ProteinScores_decoy"
-
+    __tablename__ = 'ProteinScores_decoy'
     ProcessingNodeNumber = Column(Integer, primary_key=True, nullable=False)
     ProteinID = Column(Integer, primary_key=True, nullable=False)
     ProteinIdentificationGroupID = Column(Integer, nullable=False)
     ProteinScore = Column(Float, nullable=False)
-    Coverage = Column(Float, nullable=False, server_default=text("0"))
+    Coverage = Column(Float, nullable=False, server_default=text('0'))
 
 
 class Protein(Base):
