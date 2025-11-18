@@ -222,8 +222,7 @@ class CustomDataSpectra(Base):
 
 
 class Enzyme(Base):
-    __tablename__ = "Enzymes"
-
+    __tablename__ = 'Enzymes'
     EnzymeID = Column(Integer, primary_key=True)
     Name = Column(String, nullable=False)
     Abbreviation = Column(String, nullable=False)
@@ -577,9 +576,9 @@ class ProcessingNode(Base):
 
 
 class ProcessingNodesSpectra(Base):
-    __tablename__ = "ProcessingNodesSpectra"
-
-    SendingProcessingNodeNumber = Column(Integer, primary_key=True, nullable=False)
+    __tablename__ = 'ProcessingNodesSpectra'
+    SendingProcessingNodeNumber = Column(Integer, primary_key=True,
+        nullable=False)
     SpectrumID = Column(Integer, primary_key=True, nullable=False, index=True)
 
 
@@ -608,13 +607,12 @@ class ProteinIdentificationGroup(Base):
 
 
 class ProteinScore(Base):
-    __tablename__ = "ProteinScores"
-
+    __tablename__ = 'ProteinScores'
     ProcessingNodeNumber = Column(Integer, primary_key=True, nullable=False)
     ProteinID = Column(Integer, primary_key=True, nullable=False)
     ProteinIdentificationGroupID = Column(Integer, nullable=False)
     ProteinScore = Column(Float, nullable=False)
-    Coverage = Column(Float, nullable=False, server_default=text("0"))
+    Coverage = Column(Float, nullable=False, server_default=text('0'))
 
 
 class ProteinScoresDecoy(Base):
