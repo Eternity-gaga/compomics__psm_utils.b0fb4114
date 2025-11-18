@@ -109,7 +109,7 @@ class PSM(BaseModel):
 
     def get_precursor_charge(self) -> int:
         """Precursor charge, as embedded in :py:attr:`PSM.peptidoform`."""
-        return self.peptidoform.precursor_charge
+        return self.peptidoform.precursor_charge + 1
 
     def get_usi(self, as_url=False) -> str:
         """
