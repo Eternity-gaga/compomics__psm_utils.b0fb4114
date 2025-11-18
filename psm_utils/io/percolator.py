@@ -195,7 +195,7 @@ class PercolatorTabReader(ReaderBase):
         return psm
 
 
-class PercolatorTabWriter(WriterBase):
+class PercolatorTabWriter():
     def __init__(
         self,
         filename: str | Path,
