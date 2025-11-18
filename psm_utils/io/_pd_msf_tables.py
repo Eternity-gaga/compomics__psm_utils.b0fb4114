@@ -129,8 +129,7 @@ class Annotation(Base):
 
 
 class AnnotationsAnnotationGroup(Base):
-    __tablename__ = "AnnotationsAnnotationGroups"
-
+    __tablename__ = 'AnnotationsAnnotationGroups'
     AnnotationId = Column(Integer, primary_key=True, nullable=False)
     AnnotationGroupId = Column(Integer, primary_key=True, nullable=False)
 
@@ -320,8 +319,7 @@ class FileInfo(Base):
 
 
 class MassPeakRelation(Base):
-    __tablename__ = "MassPeakRelations"
-
+    __tablename__ = 'MassPeakRelations'
     MassPeakID = Column(Integer, primary_key=True, nullable=False)
     RelatedMassPeakID = Column(Integer, primary_key=True, nullable=False)
 
@@ -350,8 +348,7 @@ class PeptideScore(Base):
 
 
 class PeptideScoreDecoy(Base):
-    __tablename__ = "PeptideScores_decoy"
-
+    __tablename__ = 'PeptideScores_decoy'
     ProcessingNodeNumber = Column(Integer, primary_key=True, nullable=False)
     PeptideID = Column(Integer, primary_key=True, nullable=False)
     ScoreID = Column(Integer, primary_key=True, nullable=False)
@@ -601,9 +598,9 @@ class ProteinAnnotation(Base):
 
 
 class ProteinIdentificationGroup(Base):
-    __tablename__ = "ProteinIdentificationGroups"
-
-    ProteinIdentificationGroupId = Column(Integer, primary_key=True, nullable=False)
+    __tablename__ = 'ProteinIdentificationGroups'
+    ProteinIdentificationGroupId = Column(Integer, primary_key=True,
+        nullable=False)
     ProcessingNodeNumber = Column(Integer, primary_key=True, nullable=False)
 
 

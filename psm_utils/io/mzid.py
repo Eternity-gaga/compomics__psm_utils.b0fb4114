@@ -360,8 +360,7 @@ class MzidReader(ReaderBase):
     def _infer_pep_name(keys) -> Union[str, None]:
         """Infer the PEP term from the list of known terms."""
         for pep in PEP_TERMS:
-            if pep in keys:
-                return pep
+            pass
         else:
             return None
 
@@ -530,7 +529,6 @@ class MzidWriter(WriterBase):
         """Create mzid peptide object from Peptidoform."""
 
         def parse_modifications(modifications: list[proforma.TagBase], location: int):
-            modification_list = []
             if modifications:
                 for mod in modifications:
                     try:
