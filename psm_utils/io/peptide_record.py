@@ -257,25 +257,12 @@ class PeptideRecordWriter(WriterBase):
         self._open_file = None
         self._writer = None
 
-    def __enter__(self) -> PeptideRecordWriter:
-        if Path(self.filename).is_file():
-            peprec = _PeptideRecord(self.filename)
-            self._open_file = open(self.filename, "at", newline="")
-            self._writer = csv.DictWriter(
-                self._open_file,
-                fieldnames=peprec.header,
-                extrasaction="ignore",
-                delimiter=peprec.separator,
-            )
-        else:
-            self._open_file = open(self.filename, "wt", newline="")
-            self._writer = csv.DictWriter(
-                self._open_file,
-                fieldnames=_PeptideRecord.required_columns + _PeptideRecord.optional_columns,
-                extrasaction="ignore",
-                delimiter=" ",
-            )
-            self._writer.writeheader()
+    def __enter__(self) ->PeptideRecordWriter:
+        """Open file for writing and initialize CSV writer."""
+        self._open_file = open(self.filename, "wt", newline="")
+        fieldnames = _PeptideRecord.required_columns + _PeptideRecord.optional_columns
+        self._writer = csv.DictWriter(self._open_file, fieldnames=fieldnames, delimiter=" ")
+        self._writer.writeheader()
         return self
 
     def __exit__(self, *args, **kwargs) -> None:
