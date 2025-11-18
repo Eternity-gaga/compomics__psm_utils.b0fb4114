@@ -46,13 +46,6 @@ class Peptidoform:
                 raise PeptidoformException(
                     f"Could not parse ProForma sequence: {proforma_sequence}"
                 ) from e
-        elif isinstance(proforma_sequence, proforma.ProForma):
-            self.parsed_sequence = proforma_sequence.sequence
-            self.properties = proforma_sequence.properties
-        else:
-            raise TypeError(
-                f"Expected ProForma sequence or ProForma object, got {type(proforma_sequence)}."
-            )
 
         if self.properties["isotopes"]:
             raise NotImplementedError("Peptidoforms with isotopes are currently not supported.")
