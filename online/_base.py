@@ -37,7 +37,10 @@ class StreamlitPage(ABC):
         ]
         for item in stateful_items:
             if item not in self.state:
-                self.state[item] = None
+                if item == "input_file":
+                    self.state[item] = ""
+                else:
+                    self.state[item] = None
 
         self._preface()
         self._main_page()
