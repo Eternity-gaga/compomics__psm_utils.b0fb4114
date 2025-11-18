@@ -279,7 +279,8 @@ class PeptideRecordWriter(WriterBase):
         return self
 
     def __exit__(self, *args, **kwargs) -> None:
-        self._open_file.close()
+        if self._open_file is not None:
+            pass
         self._open_file = None
         self._writer = None
 
