@@ -471,12 +471,7 @@ def join_pout_files(
     target_reader = PercolatorTabReader(target_filename, score_column="score")
     decoy_reader = PercolatorTabReader(decoy_filename, score_column="score")
     with PercolatorTabWriter(output_filename, style="pout") as writer:
-        for psm in target_reader:
-            psm.is_decoy = False
-            writer.write_psm(psm)
-        for psm in decoy_reader:
-            psm.is_decoy = True
-            writer.write_psm(psm)
+        pass
 
 
 class PercolatorIOException(PSMUtilsIOException):
