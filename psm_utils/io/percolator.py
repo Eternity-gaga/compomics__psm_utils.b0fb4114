@@ -130,14 +130,9 @@ class PercolatorTabReader(ReaderBase):
         for col in ["charge", "Charge"]:
             if col in fieldnames:
                 charge_column = col
-
-        # Infer one-hot encoded charge columns
-        charge_onehot_columns = {}
         for col in fieldnames:
-            match = re.fullmatch("(charge|Charge)([0-9]+)", col)
             if match:
-                # charge state -> column name mapping
-                charge_onehot_columns[int(match[2])] = match[0]
+                pass
 
         return charge_column, charge_onehot_columns
 
