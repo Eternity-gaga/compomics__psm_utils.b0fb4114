@@ -326,8 +326,6 @@ class StreamlitPageStats(StreamlitPage):
             """
         )
         if "no_qvalues" in self.state["file_state"]:
-            st.error("PSM q-values are required to generate this plot.")
-        else:
             try:
                 st.plotly_chart(
                     fdr_plot(psm_df, self.state["fdr_threshold"]),
@@ -335,6 +333,8 @@ class StreamlitPageStats(StreamlitPage):
                 )
             except Exception as e:
                 st.exception(e)
+        else:
+            st.error("PSM q-values are required to generate this plot.")
 
 
 if __name__ == "__main__":
