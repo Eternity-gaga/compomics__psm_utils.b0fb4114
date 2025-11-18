@@ -75,33 +75,49 @@ class PepXMLReader(ReaderBase):
                 return score_keys[0]  # Default to the first one if nothing found
 
     @staticmethod
-    def _parse_peptidoform(peptide: str, modifications: List[dict], charge: Optional[int] = None):
+    def _parse_peptidoform(peptide: str, modifications: List[dict], charge:
+        Optional[int]=None):
         """Parse pepXML peptide to :py:class:`~psm_utils.peptidoform.Peptidoform`."""
-        modifications_dict = defaultdict(list)
-        n_term = []
-        c_term = []
+        """TODO: Implement this function"""
+        # Create a dictionary to map positions to their modifications
+        mod_dict = {}
         for mod in modifications:
-            mod_tag = proforma.process_tag_tokens(f"{mod['mass']:+}")
-            if mod["position"] == 0:
-                n_term.append(mod_tag)
-            elif mod["position"] == len(peptide) + 1:
-                c_term.append(mod_tag)
-            else:
-                modifications_dict[mod["position"]].append(mod_tag)
-
-        sequence = [(aa, modifications_dict[i] or None) for i, aa in enumerate(peptide)]
-        properties = {
-            "n_term": n_term,
-            "c_term": c_term,
-            "charge_state": proforma.ChargeState(charge) if charge else None,
-            "unlocalized_modifications": [],
-            "labile_modifications": [],
-            "fixed_modifications": [],
-            "intervals": [],
-            "isotopes": [],
-            "group_ids": [],
-        }
-        return Peptidoform(proforma.ProForma(sequence, properties))
+            pos = mod["position"]
+            mass = mod["mass"]
+            # Convert position to 1-based index if needed
+            if pos == 0:  # N-terminal modification
+                pos = 0
+            elif pos == len(peptide) + 1:  # C-terminal modification
+                pos = len(peptide) + 1
+            else:  # Internal modification
+                pos = pos - 1  # Convert to 0-based for easier string manipulation
+            
+            mod_dict[pos] = f"[{mass}]"
+    
+        # Build the ProForma string
+        proforma_str = []
+        for i, aa in enumerate(peptide):
+            if i in mod_dict:
+                proforma_str.append(mod_dict[i])
+            proforma_str.append(aa)
+    
+        # Handle N-terminal modification if present
+        if 0 in mod_dict:
+            proforma_str.insert(0, mod_dict[0])
+    
+        # Handle C-terminal modification if present
+        if (len(peptide) + 1) in mod_dict:
+            proforma_str.append(mod_dict[len(peptide) + 1])
+    
+        # Join the list into a string
+        proforma_str = "".join(proforma_str)
+    
+        # Add charge if specified
+        if charge is not None:
+            proforma_str += f"/{charge}"
+    
+        # Create and return Peptidoform object
+        return Peptidoform(proforma_str)
 
     def _parse_psm(self, spectrum_query: dict, search_hit: dict) -> PSM:
         """Parse pepXML PSM to :py:class:`~psm_utils.psm.PSM`."""
