@@ -228,13 +228,10 @@ class StreamlitPageStats(StreamlitPage):
         psm_df = self.state["psm_df"]
 
         n_collections = psm_df["collection"].unique().shape[0]
-        n_runs = psm_df[["run", "collection"]].drop_duplicates().shape[0]
         n_spectra = psm_df[["spectrum_id", "run", "collection"]].drop_duplicates().shape[0]
         n_psms = psm_df.shape[0]
         n_peptidoforms = psm_df["peptidoform"].apply(lambda x: x.proforma).unique().shape[0]
         percent_decoys = np.count_nonzero(psm_list["is_decoy"]) / len(psm_list)
-
-        row_1 = st.columns(3)
         row_1[0].metric(label="Collections", value=n_collections)
         row_1[1].metric(label="Runs", value=n_runs)
         row_1[2].metric(label="Spectra", value=n_spectra)
