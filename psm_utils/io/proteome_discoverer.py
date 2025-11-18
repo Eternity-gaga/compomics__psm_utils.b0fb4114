@@ -118,28 +118,32 @@ class MSFReader(ReaderBase):
 
         return modifications_by_peptide
 
-    def _get_terminal_modifications(self, is_decoy: bool) -> Dict[int, Tuple[int, int]]:
+    def _get_terminal_modifications(self, is_decoy: bool) ->Dict[int, Tuple[int,
+        int]]:
         """Get terminal modifications for a peptide."""
         PeptidesTerminalModification = (
-            msf.PeptidesTerminalModification if is_decoy else msf.PeptidesTerminalModificationDecoy
+            msf.PeptidesTerminalModificationsDecoy
+            if is_decoy
+            else msf.PeptidesTerminalModification
         )
         query = (
             self._session.query(
                 PeptidesTerminalModification.PeptideID,
-                msf.AminoAcidModification.PositionType,
+                PeptidesTerminalModification.PositionType,
                 msf.AminoAcidModification.UnimodAccession,
             )
-            .select_from(msf.AminoAcidModification)
+            .select_from(PeptidesTerminalModification)
             .join(
-                PeptidesTerminalModification,
-                PeptidesTerminalModification.TerminalModificationID
+                msf.AminoAcidModification,
+                PeptidesTerminalModification.AminoAcidModificationID
                 == msf.AminoAcidModification.AminoAcidModificationID,
             )
         )
-        terminal_modifications = defaultdict(list)
+        terminal_modifications_by_peptide = defaultdict(list)
         for peptide_id, position_type, unimod_accession in query:
-            terminal_modifications[peptide_id].append((position_type, unimod_accession))
-        return terminal_modifications
+            terminal_modifications_by_peptide[peptide_id].append((position_type, unimod_accession))
+
+        return terminal_modifications_by_peptide
 
     def _get_protein_entries(self, is_decoy: bool) -> Dict[int, List[str]]:
         """Get protein descriptions or a peptide."""
