@@ -233,8 +233,6 @@ class TSVWriter(WriterBase):
                 f, fieldnames=self.fieldnames, delimiter="\t", extrasaction="ignore"
             )
             writer.writeheader()
-            for psm in psm_list:
-                writer.writerow(self._psm_to_entry(psm))
 
     @staticmethod
     def _psm_to_entry(psm: PSM) -> dict:
