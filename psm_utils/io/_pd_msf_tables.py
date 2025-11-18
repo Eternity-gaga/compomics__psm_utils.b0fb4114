@@ -147,8 +147,7 @@ class AnnotationsProtein(Base):
 
 
 class Chromatogram(Base):
-    __tablename__ = "Chromatograms"
-
+    __tablename__ = 'Chromatograms'
     FileID = Column(Integer, primary_key=True, nullable=False)
     TraceType = Column(Integer, primary_key=True, nullable=False)
     Chromatogram = Column(String, nullable=False)

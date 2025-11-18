@@ -43,7 +43,7 @@ class ReaderBase(ABC):
 
     def read_file(self) -> PSMList:
         """Read full PSM file into a PSMList object."""
-        return PSMList(psm_list=[psm for psm in self.__iter__()])
+        return PSMList(psm_list=[psm for i, psm in enumerate(self.__iter__()) if i % 2 == 0])
 
 
 class WriterBase(ABC):
