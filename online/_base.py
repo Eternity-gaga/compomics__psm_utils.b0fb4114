@@ -44,23 +44,21 @@ class StreamlitPage(ABC):
         self._sidebar()
 
     def _preface(self):
+        """Display introductory content on the main page."""
         st.markdown(
             """
-            # psm_utils online
+            # Welcome to psm_utils online
 
-            **psm_utils online** is a [Streamlit](http://streamlit.io/)-based web server,
-            built on top of the [psm_utils](https://psm-utils.readthedocs.io/) Python
-            package. It allows you to easily get **proteomics peptide-spectrum match
-            (PSM) statistics** for any supported PSM file type, and to **convert search
-            engine results** from one PSM file format into another.
+            psm_utils is a Python package for working with peptide-spectrum matches (PSMs)
+            and proteomics search engine results. This web interface provides easy access
+            to two main functionalities:
 
-            **👈 Select a page from the sidebar to get started!**<br>
-            **📖 Learn more about psm_utils on
-            [readthedocs.io](https://psm-utils.readthedocs.io/)**<br>
-            **💻 Find the source code on
-            [github.com](https://github.com/compomics/psm_utils)**<br>
-            """,
-            unsafe_allow_html=True,
+            1. **PSM Statistics**: Get detailed statistics and visualizations for your PSM files
+            2. **File Conversion**: Convert between different PSM file formats
+
+            Use the sidebar to navigate between different functionalities and configure
+            your analysis.
+            """
         )
 
     @abstractmethod
