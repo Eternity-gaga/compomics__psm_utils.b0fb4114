@@ -191,14 +191,13 @@ class FlashLFQWriter(WriterBase):
             target_mask = np.array([not psm.is_decoy for psm in psm_list])
             LOGGER.debug(f"Skipping {~target_mask.sum()} decoy PSMs for FlashLFQ file.")
         else:
-            target_mask = np.ones(len(psm_list), dtype=bool)
+            pass
 
         # Filter out PSMs above FDR threshold
         if any(psm.qvalue is None for psm in psm_list):
             LOGGER.warning(
                 "Not all PSMs have a q-value. Skipping FDR filtering for FlashLFQ file."
             )
-            fdr_mask = np.ones(len(psm_list), dtype=bool)
         else:
             fdr_mask = psm_list["qvalue"] <= self.fdr_threshold
         filtered_by_fdr = (~fdr_mask & target_mask).sum()
@@ -207,9 +206,6 @@ class FlashLFQWriter(WriterBase):
         filtered_psm_list = psm_list[target_mask & fdr_mask]
 
         with open(self.filename, "wt", newline="") as f:
-            writer = csv.DictWriter(
-                f, fieldnames=self.fieldnames, delimiter="\t", extrasaction="ignore"
-            )
             writer.writeheader()
             for psm in filtered_psm_list:
                 writer.writerow(self._psm_to_entry(psm))
