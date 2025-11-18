@@ -14,74 +14,70 @@ class StreamlitPageConvert(StreamlitPage):
     """Conversion page for psm_utils online Streamlit web server."""
 
     def _main_page(self):
-        st.markdown(
-            """
-            ## PSM file conversion
-            """
+        """Create main page for PSM file conversion."""
+        st.title("PSM File Conversion")
+        
+        # File upload section
+        st.header("Input file")
+        uploaded_file = st.file_uploader(
+            "Upload PSM file", type=[ext.lstrip(".") for ext in FILETYPES]
         )
-        with st.form(key="main_form"):
-            st.session_state["convert_input_file"] = st.file_uploader(
-                label="Input PSM file",
+        
+        # File type selection
+        st.header("File type settings")
+        col1, col2 = st.columns(2)
+        with col1:
+            input_type = st.selectbox(
+                "Input file type (auto-detected if not specified)",
+                ["Auto-detect"] + list(FILETYPES),
             )
-            st.session_state["convert_input_filetype"] = st.selectbox(
-                label="Input PSM file type",
-                options=["infer"] + list(READERS.keys()),
-                index=0,
-            )
-            st.session_state["convert_output_filetype"] = st.selectbox(
-                label="Output PSM file type",
-                options=WRITERS.keys(),
-                index=2,
-            )
-
-            submitted = st.form_submit_button("Convert")
-
-        if submitted:
-            if not self.state["convert_input_file"]:
-                st.error("Input PSM file required.")
+        with col2:
+            output_type = st.selectbox("Output file type", FILETYPES)
+        
+        # Convert button
+        if st.button("Convert"):
+            if uploaded_file is not None:
+                self._convert(uploaded_file, input_type, output_type)
             else:
-                self._convert()
+                st.error("Please upload a file first")
 
-    def _convert(self):
-        with st.spinner("Converting PSM file..."):
-            # Infer filetype if required
-            if st.session_state["convert_input_filetype"] == "infer":
-                st.session_state["convert_input_filetype"] = _infer_filetype(
-                    st.session_state["convert_input_file"].name
-                )
-
+    def _convert(self, uploaded_file, input_type, output_type):
+        """Convert PSM file between formats.
+        
+        Parameters
+        ----------
+        uploaded_file : UploadedFile
+            File uploaded via Streamlit file_uploader
+        input_type : str
+            Input file type ("Auto-detect" or specific format)
+        output_type : str
+            Output file format
+        """
+        with NamedTemporaryFile(delete=False) as temp_file:
+            temp_path = Path(temp_file.name)
+            temp_path.write_bytes(uploaded_file.getvalue())
+            
+            if input_type == "Auto-detect":
+                input_type = _infer_filetype(temp_path)
+            
             try:
-                # Write uploaded file to disk and convert
-                with NamedTemporaryFile(mode="wb", delete=False) as tmp_file:
-                    tmp_file.write(st.session_state["convert_input_file"].getvalue())
-                    tmp_file.flush()
-                    tmp_file.close()
-                    convert(
-                        input_filename=tmp_file.name,
-                        output_filename="output_filename",
-                        input_filetype=st.session_state["convert_input_filetype"],
-                        output_filetype=st.session_state["convert_output_filetype"],
+                output_path = temp_path.with_suffix(f".{output_type.lstrip('.')}")
+                convert(temp_path, output_path, input_type, output_type)
+                
+                with open(output_path, "rb") as f:
+                    st.download_button(
+                        label="Download converted file",
+                        data=f,
+                        file_name=f"{Path(uploaded_file.name).stem}.{output_type.lstrip('.')}",
                     )
+                
             except Exception as e:
-                st.exception(e)
-            else:
-                st.success("PSM file successfully converted!")
-
-                # Construct output filename with new extension
-                output_filename = (
-                    Path(st.session_state["convert_input_file"].name).stem
-                    + FILETYPES[st.session_state["convert_output_filetype"]]["extension"]
-                )
-
-                # Open converted file in memory for download button
-                with open("output_filename", "rb") as file:
-                    _ = st.download_button(
-                        "Download",
-                        data=file,
-                        file_name=output_filename,
-                        mime="text/plain",
-                    )
-                os.remove("output_filename")
+                st.error(f"Conversion failed: {str(e)}")
+            finally:
+                if temp_path.exists():
+                    temp_path.unlink()
+                if output_path.exists():
+                    output_path.unlink()
 
 
 if __name__ == "__main__":
