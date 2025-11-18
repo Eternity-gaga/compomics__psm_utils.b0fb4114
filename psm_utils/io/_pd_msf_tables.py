@@ -240,14 +240,11 @@ class EnzymesCleavageSpecificity(Base):
 
 
 class EventAnnotation(Base):
-    __tablename__ = "EventAnnotations"
-    __table_args__ = (
-        Index(
-            "IX_EventAnnotations_IsotopePatternID_QuanResultID", "IsotopePatternID", "QuanResultID"
-        ),
-        Index("IX_EventAnnotations_QuanResultID_QuanChannelID", "QuanResultID", "QuanChannelID"),
-    )
-
+    __tablename__ = 'EventAnnotations'
+    __table_args__ = Index('IX_EventAnnotations_IsotopePatternID_QuanResultID',
+        'IsotopePatternID', 'QuanResultID'), Index(
+        'IX_EventAnnotations_QuanResultID_QuanChannelID', 'QuanResultID',
+        'QuanChannelID')
     EventID = Column(Integer, primary_key=True)
     Charge = Column(SmallInteger, nullable=False)
     IsotopePatternID = Column(Integer, nullable=False)
