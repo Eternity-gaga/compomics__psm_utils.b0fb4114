@@ -237,24 +237,28 @@ class TSVWriter(WriterBase):
                 writer.writerow(self._psm_to_entry(psm))
 
     @staticmethod
-    def _psm_to_entry(psm: PSM) -> dict:
-        entry = psm.__dict__.copy()
-
-        # Convert Peptidoform to proforma sequence
-        entry["peptidoform"] = psm.peptidoform.proforma
-
-        # Drop spectrum
-        del entry["spectrum"]
-
-        # Flatten dictionary items
-        if entry["provenance_data"]:
-            entry.update({"provenance:" + k: v for k, v in entry["provenance_data"].items()})
-        if entry["metadata"]:
-            entry.update({"meta:" + k: v for k, v in entry["metadata"].items()})
-        if entry["rescoring_features"]:
-            entry.update({"rescoring:" + k: v for k, v in entry["rescoring_features"].items()})
-        del entry["provenance_data"]
-        del entry["metadata"]
-        del entry["rescoring_features"]
-
+    def _psm_to_entry(psm: PSM) ->dict:
+        """Convert PSM object to dictionary for TSV writing."""
+        entry = {}
+    
+        # Add direct attributes
+        for field in psm.__fields__:
+            if field in ["provenance_data", "metadata", "rescoring_features"]:
+                continue  # Handle these separately
+            value = getattr(psm, field)
+            if field == "protein_list" and value is not None:
+                entry[field] = str(value)
+            else:
+                entry[field] = value
+    
+        # Flatten nested dictionaries with prefixes
+        for prefix, data_dict in [
+            ("provenance:", psm.provenance_data),
+            ("meta:", psm.metadata),
+            ("rescoring:", psm.rescoring_features),
+        ]:
+            if data_dict:
+                for key, value in data_dict.items():
+                    entry[f"{prefix}{key}"] = value
+    
         return entry
