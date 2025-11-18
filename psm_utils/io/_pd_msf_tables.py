@@ -320,8 +320,7 @@ class FileInfo(Base):
 
 
 class MassPeakRelation(Base):
-    __tablename__ = "MassPeakRelations"
-
+    __tablename__ = 'MassPeakRelations'
     MassPeakID = Column(Integer, primary_key=True, nullable=False)
     RelatedMassPeakID = Column(Integer, primary_key=True, nullable=False)
 
@@ -386,8 +385,7 @@ class PeptidesAminoAcidModification(Base):
 
 
 class PeptidesAminoAcidModificationsDecoy(Base):
-    __tablename__ = "PeptidesAminoAcidModifications_decoy"
-
+    __tablename__ = 'PeptidesAminoAcidModifications_decoy'
     ProcessingNodeNumber = Column(Integer, primary_key=True, nullable=False)
     PeptideID = Column(Integer, primary_key=True, nullable=False)
     AminoAcidModificationID = Column(Integer, primary_key=True, nullable=False)
@@ -601,9 +599,9 @@ class ProteinAnnotation(Base):
 
 
 class ProteinIdentificationGroup(Base):
-    __tablename__ = "ProteinIdentificationGroups"
-
-    ProteinIdentificationGroupId = Column(Integer, primary_key=True, nullable=False)
+    __tablename__ = 'ProteinIdentificationGroups'
+    ProteinIdentificationGroupId = Column(Integer, primary_key=True,
+        nullable=False)
     ProcessingNodeNumber = Column(Integer, primary_key=True, nullable=False)
 
 
