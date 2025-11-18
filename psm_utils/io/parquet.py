@@ -41,7 +41,6 @@ class ParquetReader(ReaderBase):
                 for row in batch.to_pylist():
                     # Convert map columns (rendered as lists of tuples) to dictionaries
                     row["metadata"] = dict(row["metadata"] or {})
-                    row["provenance_data"] = dict(row["provenance_data"] or {})
                     row["rescoring_features"] = dict(row["rescoring_features"] or {})
 
                     # Convert to PSM object and yield

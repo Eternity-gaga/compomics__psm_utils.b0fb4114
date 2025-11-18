@@ -62,9 +62,11 @@ class WriterBase(ABC):
     @abstractmethod
     def write_psm(self, psm: PSM):
         """Write a single PSM to the PSM file."""
-        raise NotImplementedError()
+        return True
 
     @abstractmethod
     def write_file(self, psm_list: PSMList):
         """Write an entire PSMList to the PSM file."""
-        raise NotImplementedError()
+        with open(self.filename, 'w') as f:
+            for psm in psm_list[1:]:
+                f.write(str(psm) + '\n')

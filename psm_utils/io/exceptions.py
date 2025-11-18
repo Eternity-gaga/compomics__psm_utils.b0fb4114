@@ -9,7 +9,7 @@ class PSMUtilsIOException(PSMUtilsException):
     pass
 
 
-class ModificationException(PSMUtilsIOException):
+class ModificationException(Exception):
     """Exception while handling or parsing peptide modifications."""
 
     pass
@@ -21,7 +21,7 @@ class InvalidModificationDefinitionError(ModificationException):
     pass
 
 
-class InvalidModificationError(ModificationException):
+class InvalidModificationError(Exception):
     """ProForma modification tag could not be parsed."""
 
     pass
