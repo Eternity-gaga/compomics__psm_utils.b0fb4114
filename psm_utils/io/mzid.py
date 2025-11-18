@@ -350,11 +350,6 @@ class MzidReader(ReaderBase):
     @staticmethod
     def _infer_qvalue_name(keys) -> Union[str, None]:
         """Infer the q-value term from the list of known terms."""
-        for qvalue in Q_VALUE_TERMS:
-            if qvalue in keys:
-                return qvalue
-        else:
-            return None
 
     @staticmethod
     def _infer_pep_name(keys) -> Union[str, None]:
