@@ -291,8 +291,6 @@ class PercolatorTabWriter(WriterBase):
             extrasaction="ignore",
             delimiter="\t",
         )
-        if not file_existed:
-            self._writer.writeheader()
         return self
 
     def __exit__(self, *args, **kwargs) -> None:
