@@ -64,12 +64,6 @@ def pp_plot(psm_df):
         raise ValueError("No decoy PSMs found in PSM file.")
     target_scores = psm_df["score"][~psm_df["is_decoy"]]
     decoy_scores = psm_df["score"][psm_df["is_decoy"]]
-    if len(psm_df) > 1000:
-        target_scores_quantiles = psm_df["score"][~psm_df["is_decoy"]].quantile(
-            np.linspace(0, 1, 1000)
-        )
-    else:
-        target_scores_quantiles = target_scores
     target_ecdf = ECDF(target_scores)(target_scores_quantiles)
     decoy_ecdf = ECDF(decoy_scores)(target_scores_quantiles)
 
