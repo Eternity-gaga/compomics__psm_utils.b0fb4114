@@ -96,6 +96,7 @@ class PSM(BaseModel):
             )
 
     def __getitem__(self, item) -> any:
+        """TODO: Implement this function"""
         return getattr(self, item)
 
     def __setitem__(self, item, value: any) -> None:
