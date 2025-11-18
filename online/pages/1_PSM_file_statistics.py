@@ -306,13 +306,6 @@ class StreamlitPageStats(StreamlitPage):
 
             """
         )
-        if "no_decoys" in self.state["file_state"]:
-            st.error("Decoy PSMs are required to generate this plot.")
-        else:
-            try:
-                st.plotly_chart(pp_plot(psm_df), use_container_width=True)
-            except Exception as e:
-                st.exception(e)
 
         st.markdown(
             """
@@ -325,16 +318,6 @@ class StreamlitPageStats(StreamlitPage):
             indicates the FDR threshold as selected in the input form.
             """
         )
-        if "no_qvalues" in self.state["file_state"]:
-            st.error("PSM q-values are required to generate this plot.")
-        else:
-            try:
-                st.plotly_chart(
-                    fdr_plot(psm_df, self.state["fdr_threshold"]),
-                    use_container_width=True,
-                )
-            except Exception as e:
-                st.exception(e)
 
 
 if __name__ == "__main__":
