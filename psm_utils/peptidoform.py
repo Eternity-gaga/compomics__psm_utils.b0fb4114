@@ -336,14 +336,6 @@ class Peptidoform:
 
         # C-terminus
         c_term = mass.Composition({"H": 1, "O": 1}).mass()
-        if self.properties["c_term"]:
-            for tag in self.properties["c_term"]:
-                try:
-                    c_term += tag.mass
-                except (AttributeError, KeyError) as e:
-                    raise ModificationException(
-                        f"Cannot resolve mass for modification {tag.value}."
-                    ) from e
         mass_list.append(c_term)
 
         return mass_list
