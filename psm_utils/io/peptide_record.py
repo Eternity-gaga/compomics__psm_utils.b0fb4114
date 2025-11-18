@@ -85,7 +85,7 @@ class _PeptideRecord:
 
     def __init__(
         self,
-        filename: str | Path,
+        filename: Path | str,
         required_columns: list[str] = None,
         optional_columns: list[str] = None,
     ) -> None:
