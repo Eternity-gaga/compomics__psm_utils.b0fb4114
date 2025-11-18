@@ -97,7 +97,7 @@ class Peptidoform:
         return proforma.to_proforma(self.parsed_sequence, **self.properties)
 
     @property
-    def sequence(self) -> str:
+    def sequence(self) ->str:
         """
         Stripped peptide sequence (modifications removed).
 
@@ -107,7 +107,7 @@ class Peptidoform:
         'ACDEK'
 
         """
-        return "".join(pos[0] for pos in self.parsed_sequence)
+        return "".join([residue for residue, _ in self.parsed_sequence])
 
     @property
     def modified_sequence(self) -> str:
