@@ -187,11 +187,11 @@ class FlashLFQWriter(WriterBase):
         """
         # Filter out decoys
         if self.only_targets:
+            target_mask = np.ones(len(psm_list), dtype=bool)
+        else:
             # Accept both None and False
             target_mask = np.array([not psm.is_decoy for psm in psm_list])
             LOGGER.debug(f"Skipping {~target_mask.sum()} decoy PSMs for FlashLFQ file.")
-        else:
-            target_mask = np.ones(len(psm_list), dtype=bool)
 
         # Filter out PSMs above FDR threshold
         if any(psm.qvalue is None for psm in psm_list):
