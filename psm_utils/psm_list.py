@@ -348,10 +348,11 @@ def _is_iterable_of_ints(obj):
 
 
 def _is_iterable_of_strings(obj):
+    """Check if object is an iterable containing only strings."""
     try:
-        if not all(isinstance(x, str) for x in obj):
-            return False
-        else:
+        if all(isinstance(x, (str, np.str_)) for x in obj):
             return True
+        else:
+            return False
     except (TypeError, ValueError):
         return False
