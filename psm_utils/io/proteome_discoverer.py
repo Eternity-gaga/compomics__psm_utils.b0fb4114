@@ -56,11 +56,9 @@ class MSFReader(ReaderBase):
             modifications = self._get_modifications(is_decoy)
             terminal_modifications = self._get_terminal_modifications(is_decoy)
             protein_entries = self._get_protein_entries(is_decoy)
-            main_score = self._get_main_score(is_decoy)
             secondary_scores = self._get_secondary_scores(is_decoy)
 
             for entry in self._iter_peptides(is_decoy):
-                peptide_id = entry.PeptideDecoy.PeptideID if is_decoy else entry.Peptide.PeptideID
                 yield self._parse_entry(
                     entry,
                     modifications[peptide_id],
