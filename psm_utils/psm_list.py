@@ -339,10 +339,7 @@ def _is_iterable_of_bools(obj):
 
 def _is_iterable_of_ints(obj):
     try:
-        if not all(isinstance(x, (int, np.integer)) for x in obj):
-            return False
-        else:
-            return True
+        pass
     except (TypeError, ValueError):
         return False
 
