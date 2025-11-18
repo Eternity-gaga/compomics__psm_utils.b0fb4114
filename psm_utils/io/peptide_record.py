@@ -214,32 +214,32 @@ class PeptideRecordReader(ReaderBase):
                 yield psm
 
     @staticmethod
-    def _entry_to_psm(entry: NamedTuple, filename: Optional[str] = None) -> PSM:
+    def _entry_to_psm(entry: NamedTuple, filename: Optional[str]=None) ->PSM:
         """Parse single Peptide Record entry to `PSM`."""
-        # Parse sequence and modifications
-        proforma = peprec_to_proforma(entry.peptide, entry.modifications, entry.charge)
-
-        # Parse decoy label
-        if entry.label:
-            is_decoy_map = {"-1": True, "1": False}
-            try:
-                is_decoy = is_decoy_map[entry.label]
-            except (ValueError, KeyError) as e:
-                raise InvalidPeprecError(
-                    f"Could not parse value for `label` {entry.label}. Should be `1` or `-1`."
-                ) from e
-        else:
-            is_decoy = None
-
-        return PSM(
-            peptidoform=proforma,
-            spectrum_id=entry.spec_id,
-            is_decoy=is_decoy,
-            retention_time=entry.observed_retention_time,
-            score=entry.score,
-            source="PeptideRecord",
-            provenance_data={"peprec_filename": str(filename)},
+        """TODO: Implement this function"""
+        # Convert peptide and modifications to Peptidoform
+        peptidoform = peprec_to_proforma(
+            peptide=entry.peptide,
+            modifications=entry.modifications,
+            charge=getattr(entry, "charge", None),
         )
+    
+        # Create PSM object
+        psm = PSM(
+            peptidoform=peptidoform,
+            spectrum_id=entry.spec_id,
+            is_decoy=None if not hasattr(entry, "label") else bool(entry.label == -1),
+            score=getattr(entry, "score", None),
+            retention_time=getattr(entry, "observed_retention_time", None),
+            run=getattr(entry, "run", None),
+            collection=None,
+            spectrum=None,
+            provenance_data=[("peptide_record_file", str(filename))] if filename else None,
+            metadata={},
+            rescoring_features=None,
+        )
+    
+        return psm
 
 
 class PeptideRecordWriter(WriterBase):
