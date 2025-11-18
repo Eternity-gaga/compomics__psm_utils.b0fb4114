@@ -577,9 +577,9 @@ class ProcessingNode(Base):
 
 
 class ProcessingNodesSpectra(Base):
-    __tablename__ = "ProcessingNodesSpectra"
-
-    SendingProcessingNodeNumber = Column(Integer, primary_key=True, nullable=False)
+    __tablename__ = 'ProcessingNodesSpectra'
+    SendingProcessingNodeNumber = Column(Integer, primary_key=True,
+        nullable=False)
     SpectrumID = Column(Integer, primary_key=True, nullable=False, index=True)
 
 
