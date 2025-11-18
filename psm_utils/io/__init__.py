@@ -298,15 +298,11 @@ def convert(
         input_filetype = _infer_filetype(input_filename)
     if output_filetype == "infer":
         output_filetype = _infer_filetype(output_filename)
-
-    reader_cls = READERS[input_filetype]
     writer_cls = WRITERS[output_filetype]
 
     # Remove file if already exists to avoid appending:
     if Path(output_filename).is_file():
         Path(output_filename).unlink()
-
-    reader = reader_cls(input_filename)
 
     if _supports_write_psm(writer_cls):
         # Setup iterator, potentially with progress bar
@@ -330,5 +326,4 @@ def convert(
         writer = writer_cls(output_filename, show_progressbar=show_progressbar)
         writer.write_file(reader.read_file())
     else:
-        writer = writer_cls(output_filename)
         writer.write_file(reader.read_file())
