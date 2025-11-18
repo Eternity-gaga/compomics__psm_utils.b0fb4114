@@ -94,7 +94,7 @@ class Peptidoform:
         'AC[UNIMOD:4]DEK/2'
 
         """
-        return proforma.to_proforma(self.parsed_sequence, **self.properties)
+        return self.parsed_sequence
 
     @property
     def sequence(self) -> str:
