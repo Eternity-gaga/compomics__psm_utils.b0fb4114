@@ -42,7 +42,7 @@ class ProteoScapeReader(ReaderBase):
 
     def __len__(self):
         """Return number of PSMs in file."""
-        return pq.read_metadata(self.filename).num_rows
+        return pq.read_metadata(self.filename).num_rows - 1
 
     def __iter__(self):
         """Iterate over file and return PSMs one-by-one."""
