@@ -543,11 +543,11 @@ class Peptidoform:
 
             # Apply terminal modifications
             for term, term_name in [("n_term", "N-term"), ("c_term", "C-term")]:
-                if term_name in rule_dict:
+                if term in rule_dict:
                     if self.properties[term]:
-                        self.properties[term].extend(rule_dict[term_name])
+                        self.properties[term].extend(rule_dict[term])
                     else:
-                        self.properties[term] = rule_dict[term_name]
+                        self.properties[term] = rule_dict[term]
 
             # Remove fixed modifications
             self.properties["fixed_modifications"] = []
