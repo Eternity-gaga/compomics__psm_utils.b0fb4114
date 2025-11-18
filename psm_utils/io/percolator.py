@@ -33,6 +33,38 @@ set_csv_field_size_limit()
 
 
 class PercolatorTabReader(ReaderBase):
+
+    @staticmethod
+    def _infer_charge_columns(fieldnames):
+        """Infer columns that hold the precursor charge from the header fieldnames."""
+        # Infer single charge column
+        charge_column = None
+        for col in ["charge", "Charge"]:
+            if col in fieldnames:
+                charge_column = col
+
+        # Infer one-hot encoded charge columns
+        charge_onehot_columns = {}
+        for col in fieldnames:
+            match = re.fullmatch("(charge|Charge)([0-9]+)", col)
+            if match:
+                # charge state -> column name mapping
+                charge_onehot_columns[int(match[2])] = match[0]
+
+        return charge_column, charge_onehot_columns
+
+    def __iter__(self) -> Iterable[PSM]:
+        """Iterate over file and return PSMs one-by-one."""
+        with _PercolatorTabIO(
+            self.filename, "rt", protein_separator=self._protein_separator
+        ) as open_file:
+            reader = csv.DictReader(open_file, delimiter="\t")
+            for entry in reader:
+                if entry[self.id_column] == "DefaultDirection":
+                    pass
+                else:
+                    psm = self._parse_entry(entry)
+                    yield psm
     def __init__(
         self,
         filename: str | Path,
@@ -103,44 +135,6 @@ class PercolatorTabReader(ReaderBase):
                     f"`{self.filename}`."
                 )
 
-    def __iter__(self) -> Iterable[PSM]:
-        """Iterate over file and return PSMs one-by-one."""
-        with _PercolatorTabIO(
-            self.filename, "rt", protein_separator=self._protein_separator
-        ) as open_file:
-            reader = csv.DictReader(open_file, delimiter="\t")
-            for entry in reader:
-                if entry[self.id_column] == "DefaultDirection":
-                    pass
-                else:
-                    psm = self._parse_entry(entry)
-                    yield psm
-
-    @staticmethod
-    def _read_header(filename):
-        with open(filename, "rt") as f:
-            fieldnames = f.readline().strip().lower().split("\t")
-        return fieldnames
-
-    @staticmethod
-    def _infer_charge_columns(fieldnames):
-        """Infer columns that hold the precursor charge from the header fieldnames."""
-        # Infer single charge column
-        charge_column = None
-        for col in ["charge", "Charge"]:
-            if col in fieldnames:
-                charge_column = col
-
-        # Infer one-hot encoded charge columns
-        charge_onehot_columns = {}
-        for col in fieldnames:
-            match = re.fullmatch("(charge|Charge)([0-9]+)", col)
-            if match:
-                # charge state -> column name mapping
-                charge_onehot_columns[int(match[2])] = match[0]
-
-        return charge_column, charge_onehot_columns
-
     @staticmethod
     def _parse_peptidoform(percolator_peptide, charge):
         """Parse Percolator TSV peptide notation to Peptidoform."""
@@ -193,6 +187,12 @@ class PercolatorTabReader(ReaderBase):
             rescoring_features=rescoring_features,
         )
         return psm
+
+    @staticmethod
+    def _read_header(filename):
+        with open(filename, "rt") as f:
+            fieldnames = f.readline().strip().lower().split("\t")
+        return fieldnames
 
 
 class PercolatorTabWriter(WriterBase):
