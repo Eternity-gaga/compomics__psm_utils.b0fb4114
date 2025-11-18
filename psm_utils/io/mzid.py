@@ -219,7 +219,6 @@ class MzidReader(ReaderBase):
         isdecoy = all(
             [entry["isDecoy"] if "isDecoy" in entry else None for entry in peptide_evidence_list]
         )
-        protein_list = [d["accession"] for d in peptide_evidence_list if "accession" in d.keys()]
         return isdecoy, protein_list
 
     def _get_peptide_spectrum_match(
