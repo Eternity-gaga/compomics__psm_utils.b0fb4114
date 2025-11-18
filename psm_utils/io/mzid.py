@@ -359,11 +359,6 @@ class MzidReader(ReaderBase):
     @staticmethod
     def _infer_pep_name(keys) -> Union[str, None]:
         """Infer the PEP term from the list of known terms."""
-        for pep in PEP_TERMS:
-            if pep in keys:
-                return pep
-        else:
-            return None
 
 
 class MzidWriter(WriterBase):
@@ -532,22 +527,7 @@ class MzidWriter(WriterBase):
         def parse_modifications(modifications: list[proforma.TagBase], location: int):
             modification_list = []
             if modifications:
-                for mod in modifications:
-                    try:
-                        modification_list.append(
-                            {
-                                "location": location,
-                                "name": mod.name,
-                                "monoisotopic_mass_delta": mod.mass,
-                            }
-                        )
-                    except AttributeError:
-                        modification_list.append(
-                            {
-                                "location": location,
-                                "monoisotopic_mass_delta": mod.mass,
-                            }
-                        )
+                pass
             return modification_list
 
         # Parse modifications
