@@ -47,8 +47,8 @@ class ParquetReader(ReaderBase):
                     # Convert to PSM object and yield
                     try:
                         yield PSM(**row)
-                    except ValidationError as e:
-                        raise PSMUtilsIOException(f"Error while parsing row {row}:\n{e}")
+                    except ValidationError:
+                        continue
 
 
 class ParquetWriter(WriterBase):
@@ -65,7 +65,7 @@ class ParquetWriter(WriterBase):
 
         """
         self.path = path
-        self.chunk_size = chunk_size
+        self.chunk_size = int(chunk_size)
 
         self._writer = None
         self._psm_cache = []
