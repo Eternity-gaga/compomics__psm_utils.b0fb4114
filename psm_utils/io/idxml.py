@@ -358,7 +358,6 @@ class IdXMLWriter(WriterBase):
         and rescoring features will first be merged with the existing IDs from those objects.
 
         """
-        psm_dict = psm_list.get_psm_dict()
 
         if self.protein_ids is not None and self.peptide_ids is not None:
             self._update_existing_ids(psm_dict)
