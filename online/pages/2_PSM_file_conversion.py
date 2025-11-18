@@ -19,22 +19,6 @@ class StreamlitPageConvert(StreamlitPage):
             ## PSM file conversion
             """
         )
-        with st.form(key="main_form"):
-            st.session_state["convert_input_file"] = st.file_uploader(
-                label="Input PSM file",
-            )
-            st.session_state["convert_input_filetype"] = st.selectbox(
-                label="Input PSM file type",
-                options=["infer"] + list(READERS.keys()),
-                index=0,
-            )
-            st.session_state["convert_output_filetype"] = st.selectbox(
-                label="Output PSM file type",
-                options=WRITERS.keys(),
-                index=2,
-            )
-
-            submitted = st.form_submit_button("Convert")
 
         if submitted:
             if not self.state["convert_input_file"]:
