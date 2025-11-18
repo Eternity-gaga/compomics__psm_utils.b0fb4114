@@ -87,7 +87,7 @@ class MSFReader(ReaderBase):
             self._session.query(Peptide, msf.SpectrumHeader, msf.MassPeak, msf.FileInfo)
             .select_from(Peptide)
             .join(msf.SpectrumHeader, Peptide.SpectrumID == msf.SpectrumHeader.SpectrumID)
-            .join(msf.MassPeak, msf.MassPeak.MassPeakID == msf.SpectrumHeader.MassPeakID)
+            .join(msf.MassPeak, msf.MassPeak.SpectrumID == msf.SpectrumHeader.SpectrumID)
             .join(msf.FileInfo, msf.FileInfo.FileID == msf.MassPeak.FileID)
         ):
             yield entry
