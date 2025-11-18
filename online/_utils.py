@@ -101,19 +101,64 @@ def pp_plot(psm_df):
 
 def fdr_plot(psm_df, fdr_threshold):
     """Plot number of identifications in function of FDR threshold."""
-    df = (
-        psm_df[~psm_df["is_decoy"]]
-        .reset_index(drop=True)
-        .sort_values("qvalue", ascending=True)
-        .copy()
+    # Sort by score (descending)
+    psm_df = psm_df.sort_values("score", ascending=False)
+    
+    # Calculate cumulative counts
+    cum_targets = (~psm_df["is_decoy"]).cumsum()
+    cum_decoys = psm_df["is_decoy"].cumsum()
+    
+    # Calculate FDR at each position
+    with np.errstate(divide='ignore', invalid='ignore'):
+        fdr = (cum_decoys / cum_targets)
+    fdr = np.nan_to_num(fdr, nan=0.0, posinf=0.0, neginf=0.0)
+    
+    # Find the score threshold for the given FDR
+    threshold_idx = np.argmax(fdr > fdr_threshold)
+    if threshold_idx == 0 and fdr[0] <= fdr_threshold:
+        threshold_idx = len(fdr) - 1
+    else:
+        threshold_idx -= 1
+    
+    # Create the plot
+    fig = go.Figure()
+    
+    # Add main trace
+    fig.add_trace(
+        go.Scatter(
+            x=fdr,
+            y=cum_targets,
+            mode='lines',
+            name='Identifications'
+        )
     )
-    df["count"] = (~df["is_decoy"]).cumsum()
-    fig = px.line(
-        df,
-        x="qvalue",
-        y="count",
-        log_x=True,
-        labels={"count": "Number of identified target PSMs", "qvalue": "FDR threshold"},
+    
+    # Add threshold marker
+    fig.add_vline(
+        x=fdr_threshold,
+        line_dash="dash",
+        line_color="red",
+        annotation_text=f"FDR={fdr_threshold}",
+        annotation_position="top right"
     )
-    fig.add_vline(x=fdr_threshold, line=go.layout.shape.Line(color="red"))
+    
+    # Add point at threshold
+    fig.add_trace(
+        go.Scatter(
+            x=[fdr[threshold_idx]],
+            y=[cum_targets.iloc[threshold_idx]],
+            mode='markers',
+            marker=dict(color='red', size=10),
+            name=f'Threshold (FDR={fdr_threshold})'
+        )
+    )
+    
+    # Update layout
+    fig.update_layout(
+        xaxis_title="FDR",
+        yaxis_title="Number of target identifications",
+        xaxis_type="log",
+        showlegend=True
+    )
+    
     return fig
