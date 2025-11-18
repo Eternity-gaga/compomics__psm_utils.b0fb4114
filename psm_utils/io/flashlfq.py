@@ -211,8 +211,6 @@ class FlashLFQWriter(WriterBase):
                 f, fieldnames=self.fieldnames, delimiter="\t", extrasaction="ignore"
             )
             writer.writeheader()
-            for psm in filtered_psm_list:
-                writer.writerow(self._psm_to_entry(psm))
 
     @staticmethod
     def _psm_to_entry(psm: PSM) -> dict:
