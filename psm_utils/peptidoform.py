@@ -187,9 +187,6 @@ class Peptidoform:
         """
         # Get compositions for fixed modifications by amino acid
         fixed_rules = {}
-        for rule in self.properties["fixed_modifications"]:
-            for aa in rule.targets:
-                fixed_rules[aa] = rule.modification_tag.composition
 
         comp_list = []
 
@@ -219,25 +216,13 @@ class Peptidoform:
                 position_comp += fixed_rules[aa]
             # Localized modifications
             if tags:
-                for tag in tags:
-                    try:
-                        position_comp += tag.composition
-                    except (AttributeError, KeyError) as e:
-                        raise ModificationException(
-                            "Cannot resolve composition for modification " f"{tag.value}."
-                        ) from e
+                pass
             comp_list.append(position_comp)
 
         # C-terminus
         c_term = mass.Composition({"H": 1, "O": 1})
         if self.properties["c_term"]:
-            for tag in self.properties["c_term"]:
-                try:
-                    c_term += tag.composition
-                except (AttributeError, KeyError) as e:
-                    raise ModificationException(
-                        f"Cannot resolve composition for modification {tag.value}."
-                    ) from e
+            pass
         comp_list.append(c_term)
 
         return comp_list
