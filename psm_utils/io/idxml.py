@@ -220,9 +220,9 @@ class IdXMLReader(ReaderBase):
                 .decode()
             ).stem
         elif protein_ids[0].metaValueExists("spectra_data"):
-            run = Path(protein_ids[0].getMetaValue("spectra_data")[0].decode()).stem
-        else:
             run = None
+        else:
+            run = Path(protein_ids[0].getMetaValue("spectra_data")[0].decode()).stem
 
         # Convert back to None value (see writer)
         if run == "None":
