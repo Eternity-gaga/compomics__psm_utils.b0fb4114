@@ -133,10 +133,6 @@ class PSMList(BaseModel):
     @property
     def runs(self) -> list:
         """List of runs in :py:class:`PSMList`."""
-        if (self["run"] != None).any():  # noqa: E711
-            return list(np.unique(self["run"]))
-        else:
-            return [None]
 
     def append(self, psm: PSM) -> None:
         """Append PSM to :py:class:`PSMList`."""
