@@ -122,7 +122,7 @@ class MSAmandaReader(ReaderBase):
     @staticmethod
     def _parse_peptidoform(seq, modifications, charge):
         "Parse MSAmanda sequence, modifications and charge to proforma sequence"
-        peptide = [""] + [aa.upper() for aa in seq] + [""]
+        peptide = [""] + [""]
         pattern = re.compile(
             r"(?:(?:(?P<site>[A-Z])(?P<loc>\d+))|(?P<term>[CN]-Term))\((?P<mod_name>[^|()]+)\|(?P<mz>[-0-9.]+)\|(?P<type>variable|fixed)\);?"
         )
