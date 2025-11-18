@@ -28,7 +28,9 @@ STANDARD_SEARCHENGINE_SCORES = [
 
 
 class PepXMLReader(ReaderBase):
-    def __init__(self, filename: Union[str, Path], *args, score_key: str = None, **kwargs) -> None:
+
+    def __init__(self, filename: Union[str, Path], *args, score_key: str=
+        None, **kwargs) ->None:
         """
         Reader for pepXML PSM files.
 
@@ -42,109 +44,73 @@ class PepXMLReader(ReaderBase):
 
         """
         super().__init__(filename, *args, **kwargs)
-        self.score_key = score_key or self._infer_score_name()
+        self.filename = str(filename)
+        self.score_key = score_key
+        self._pepxml = pepxml.read(self.filename)
+        self._score_key = self.score_key if self.score_key else self._infer_score_name()
 
     def __iter__(self):
         """Iterate over file and return PSMs one-by-one."""
-        with pepxml.read(str(self.filename)) as reader:
-            for spectrum_query in reader:
-                if "search_hit" not in spectrum_query:
-                    continue
-                for search_hit in spectrum_query["search_hit"]:
-                    yield self._parse_psm(spectrum_query, search_hit)
+        for spectrum_query in self._pepxml:
+            for search_hit in spectrum_query["search_hit"]:
+                yield self._parse_psm(spectrum_query, search_hit)
 
-    def _infer_score_name(self) -> str:
+    def _infer_score_name(self) ->str:
         """Infer the score from the list of known PSM scores."""
-        # Get scores from first PSM
-        with pepxml.read(str(self.filename)) as reader:
-            for spectrum_query in reader:
-                score_keys = spectrum_query["search_hit"][0]["search_score"].keys()
-                break
-
-        # Infer score name
-        if not score_keys:
-            logger.warning("No pepXML scores found.")
-            return None
-        else:
-            for score in STANDARD_SEARCHENGINE_SCORES:  # Check for known scores
-                if score in score_keys:
-                    logger.debug(f"Using known pepXML score `{score}`.")
-                    return score
-            else:
-                logger.warning(f"No known pepXML scores found. Defaulting to `{score_keys[0]}`.")
-                return score_keys[0]  # Default to the first one if nothing found
+        first_psm = next(iter(self._pepxml))["search_hit"][0]
+        for score_name in STANDARD_SEARCHENGINE_SCORES:
+            if score_name in first_psm["search_score"]:
+                return score_name
+        raise ValueError(
+            "Could not infer score name from available scores: "
+            f"{list(first_psm['search_score'].keys())}"
+        )
 
     @staticmethod
-    def _parse_peptidoform(peptide: str, modifications: List[dict], charge: Optional[int] = None):
+    def _parse_peptidoform(peptide: str, modifications: List[dict], charge:
+        Optional[int]=None):
         """Parse pepXML peptide to :py:class:`~psm_utils.peptidoform.Peptidoform`."""
-        modifications_dict = defaultdict(list)
-        n_term = []
-        c_term = []
-        for mod in modifications:
-            mod_tag = proforma.process_tag_tokens(f"{mod['mass']:+}")
-            if mod["position"] == 0:
-                n_term.append(mod_tag)
-            elif mod["position"] == len(peptide) + 1:
-                c_term.append(mod_tag)
-            else:
-                modifications_dict[mod["position"]].append(mod_tag)
+        proforma_string = peptide
+        if modifications:
+            for mod in modifications:
+                position = mod["position"]
+                mass = mod["mass"]
+                if position == 0:  # N-term mod
+                    proforma_string = f"[{mass}]-{proforma_string}"
+                elif position == len(peptide) + 1:  # C-term mod
+                    proforma_string = f"{proforma_string}-[{mass}]"
+                else:  # Internal mod
+                    proforma_string = (
+                        proforma_string[:position] +
+                        f"[{mass}]" +
+                        proforma_string[position:]
+                    )
+        if charge is not None:
+            proforma_string += f"/{charge}"
+        return Peptidoform(proforma_string)
 
-        sequence = [(aa, modifications_dict[i] or None) for i, aa in enumerate(peptide)]
-        properties = {
-            "n_term": n_term,
-            "c_term": c_term,
-            "charge_state": proforma.ChargeState(charge) if charge else None,
-            "unlocalized_modifications": [],
-            "labile_modifications": [],
-            "fixed_modifications": [],
-            "intervals": [],
-            "isotopes": [],
-            "group_ids": [],
-        }
-        return Peptidoform(proforma.ProForma(sequence, properties))
-
-    def _parse_psm(self, spectrum_query: dict, search_hit: dict) -> PSM:
+    def _parse_psm(self, spectrum_query: dict, search_hit: dict) ->PSM:
         """Parse pepXML PSM to :py:class:`~psm_utils.psm.PSM`."""
+        peptidoform = self._parse_peptidoform(
+            search_hit["peptide"],
+            search_hit.get("modifications", []),
+            spectrum_query.get("assumed_charge"),
+        )
         return PSM(
-            peptidoform=self._parse_peptidoform(
-                search_hit["peptide"],
-                search_hit["modifications"],
+            peptidoform=peptidoform,
+            spectrum_id=spectrum_query["spectrum"],
+            run=spectrum_query.get("spectrumNativeID", ""),
+            is_decoy=search_hit.get("protein", "").startswith("DECOY_"),
+            score=search_hit["search_score"][self._score_key],
+            precursor_mz=mass_to_mz(
+                spectrum_query["precursor_neutral_mass"],
                 spectrum_query["assumed_charge"],
             ),
-            spectrum_id=spectrum_query["spectrum"],
-            run=None,
-            collection=None,
-            spectrum=None,
-            is_decoy=None,
-            score=search_hit["search_score"][self.score_key],
-            qvalue=None,
-            pep=None,
-            precursor_mz=mass_to_mz(
-                spectrum_query["precursor_neutral_mass"], spectrum_query["assumed_charge"]
-            ),
-            retention_time=spectrum_query["retention_time_sec"]
-            if "retention_time_sec" in spectrum_query
-            else None,
-            ion_mobility=spectrum_query["ion_mobility"]
-            if "ion_mobility" in spectrum_query
-            else None,
-            protein_list=[p["protein"] for p in search_hit["proteins"]],
-            rank=search_hit["hit_rank"],
-            source=None,
-            provenance_data={
-                "pepxml_index": str(spectrum_query["index"]),
-                "start_scan": str(spectrum_query["start_scan"]),
-                "end_scan": str(spectrum_query["end_scan"]),
-            },
+            retention_time=spectrum_query.get("retention_time_sec"),
+            protein_list=[search_hit.get("protein", "")],
+            source="pepXML",
             metadata={
-                "num_matched_ions": str(search_hit["num_matched_ions"]),
-                "tot_num_ions": str(search_hit["tot_num_ions"]),
-                "num_missed_cleavages": str(search_hit["num_missed_cleavages"]),
-            }.update(
-                {
-                    f"search_score_{key.lower()}": str(search_hit["search_score"][key])
-                    for key in search_hit["search_score"]
-                }
-            ),
-            rescoring_features=None,
+                "search_engine": spectrum_query.get("search_engine"),
+                "search_hit_rank": search_hit.get("hit_rank"),
+            },
         )
