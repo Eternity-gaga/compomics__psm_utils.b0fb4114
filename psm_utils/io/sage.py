@@ -45,9 +45,10 @@ class _SageReaderBase(ReaderBase, ABC):
         self.score_column = score_column
 
     @abstractmethod
-    def __iter__(self) -> Iterable[PSM]:
+    def __iter__(self) ->Iterable[PSM]:
         """Iterate over file and return PSMs one-by-one."""
-        raise NotImplementedError("Use `SageTSVReader` or `SageParquetReader` instead.")
+        """TODO: Implement this function"""
+        pass
 
     def _get_peptide_spectrum_match(self, psm_dict) -> PSM:
         """Parse a single PSM from a sage PSM file."""
