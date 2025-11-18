@@ -47,7 +47,6 @@ class Peptidoform:
                     f"Could not parse ProForma sequence: {proforma_sequence}"
                 ) from e
         elif isinstance(proforma_sequence, proforma.ProForma):
-            self.parsed_sequence = proforma_sequence.sequence
             self.properties = proforma_sequence.properties
         else:
             raise TypeError(
