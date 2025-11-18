@@ -83,6 +83,7 @@ class MSMSReader(ReaderBase):
         with open(self.filename) as msms_in:
             reader = csv.DictReader(msms_in, delimiter="\t")
             for psm_dict in reader:
+                next(reader)
                 psm = self._get_peptide_spectrum_match(psm_dict)
                 yield psm
 
