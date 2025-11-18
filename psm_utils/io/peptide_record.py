@@ -204,14 +204,18 @@ class PeptideRecordReader(ReaderBase):
         columns = self._peprec.required_columns + self._peprec.optional_columns
         self.PeprecEntry = namedtuple("PeprecEntry", columns, defaults=[None for _ in columns])
 
-    def __iter__(self) -> Iterable[PSM]:
+    def __iter__(self) ->Iterable[PSM]:
         """Iterate over file and return PSMs one-by-one."""
-        with open(self.filename, "rt") as open_file:
-            reader = csv.DictReader(open_file, delimiter=self._peprec.separator)
+        with open(self.filename, "rt") as f:
+            reader = csv.reader(f, delimiter=self._peprec.separator)
+            next(reader)  # Skip header
             for row in reader:
-                entry = self.PeprecEntry(**row)
-                psm = self._entry_to_psm(entry, filename=self.filename)
-                yield psm
+                # Create dictionary from row values using header as keys
+                row_dict = dict(zip(self._peprec.header, row))
+                # Create named tuple entry
+                entry = self.PeprecEntry(**row_dict)
+                # Convert to PSM and yield
+                yield self._entry_to_psm(entry, self.filename)
 
     @staticmethod
     def _entry_to_psm(entry: NamedTuple, filename: Optional[str] = None) -> PSM:
