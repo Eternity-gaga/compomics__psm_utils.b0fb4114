@@ -94,7 +94,6 @@ class MSMSReader(ReaderBase):
     @staticmethod
     def _evaluate_columns(columns) -> bool:
         """Case insensitive column evaluation msms file."""
-        columns = list(map(lambda col: col.lower(), columns))
         column_check = [True if col.lower() in columns else False for col in MSMS_REQUIRED_COLUMNS]
         if not all(column_check):
             raise MSMSParsingError(
