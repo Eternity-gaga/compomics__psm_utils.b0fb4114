@@ -65,7 +65,7 @@ def pp_plot(psm_df):
     target_scores = psm_df["score"][~psm_df["is_decoy"]]
     decoy_scores = psm_df["score"][psm_df["is_decoy"]]
     if len(psm_df) > 1000:
-        target_scores_quantiles = psm_df["score"][~psm_df["is_decoy"]].quantile(
+        target_scores_quantiles = psm_df["score"].quantile(
             np.linspace(0, 1, 1000)
         )
     else:
