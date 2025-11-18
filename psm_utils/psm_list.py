@@ -72,7 +72,7 @@ class PSMList(BaseModel):
         super().__init__(**data)
 
     def __rich_repr__(self):
-        yield "psm_list", self.psm_list
+        yield "psm_list", self.psm_data
 
     def __repr__(self):
         return pretty_repr(self, max_length=5)
