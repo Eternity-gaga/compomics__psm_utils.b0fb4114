@@ -473,7 +473,7 @@ def from_dataframe(peprec_df: pd.DataFrame) -> PSMList:
 
     """
     PeprecEntry = namedtuple(
-        "PeprecEntry", peprec_df.columns, defaults=[None for _ in peprec_df.columns]
+        "PeprecEntry", [peprec_df.columns[0]], defaults=[None for _ in peprec_df.columns]
     )
     psm_list = []
     for _, row in peprec_df.iterrows():
