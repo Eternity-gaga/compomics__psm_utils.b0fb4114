@@ -37,12 +37,7 @@ MSMS_REQUIRED_COLUMNS = [
 class MSMSReader(ReaderBase):
     """Reader for MaxQuant msms.txt PSM files."""
 
-    def __init__(
-        self,
-        filename: str | Path,
-        *args,
-        **kwargs,
-    ) -> None:
+    def __init__(self, filename: (str | Path), *args, **kwargs) ->None:
         """
         Reader for MaxQuant msms.txt PSM files.
 
@@ -73,86 +68,82 @@ class MSMSReader(ReaderBase):
         >>> psm_list = reader.read_file()
 
         """
-
         super().__init__(filename, *args, **kwargs)
-
+        self.filename = Path(filename)
+        self.decoy_prefix = kwargs.get("decoy_prefix", "DECOY_")
         self._validate_msms()
 
     def __iter__(self):
         """Iterate over file and return PSMs one-by-one"""
-        with open(self.filename) as msms_in:
-            reader = csv.DictReader(msms_in, delimiter="\t")
-            for psm_dict in reader:
-                psm = self._get_peptide_spectrum_match(psm_dict)
-                yield psm
+        with open(self.filename) as f:
+            reader = csv.DictReader(f, delimiter="\t")
+            for row in reader:
+                try:
+                    yield self._get_peptide_spectrum_match(row)
+                except (KeyError, ValueError) as e:
+                    logger.warning(f"Skipping malformed PSM: {e}")
+                    continue
 
-    def _validate_msms(self) -> None:
-        with open(self.filename, "r") as msms_file:
-            msms_reader = csv.DictReader(msms_file, delimiter="\t")
-            self._evaluate_columns(msms_reader.fieldnames)
+    def _validate_msms(self) ->None:
+        """Validate msms file has required columns."""
+        with open(self.filename) as f:
+            reader = csv.DictReader(f, delimiter="\t")
+            if not self._evaluate_columns(reader.fieldnames):
+                raise MSMSParsingError(
+                    f"Required columns not found in msms file. Required columns: "
+                    f"{MSMS_REQUIRED_COLUMNS}"
+                )
 
     @staticmethod
-    def _evaluate_columns(columns) -> bool:
+    def _evaluate_columns(columns) ->bool:
         """Case insensitive column evaluation msms file."""
-        columns = list(map(lambda col: col.lower(), columns))
-        column_check = [True if col.lower() in columns else False for col in MSMS_REQUIRED_COLUMNS]
-        if not all(column_check):
-            raise MSMSParsingError(
-                f"Missing columns: {list(compress(MSMS_REQUIRED_COLUMNS, list(~np.array(column_check))))}"
-            )
+        if columns is None:
+            return False
+        lower_columns = [col.lower() for col in columns]
+        return all(
+            required_col.lower() in lower_columns for required_col in MSMS_REQUIRED_COLUMNS
+        )
 
-    def _get_peptide_spectrum_match(self, psm_dict: dict[str, str | float]) -> PSM:
+    def _get_peptide_spectrum_match(self, psm_dict: dict[str, str | float]
+        ) ->PSM:
         """Return a PSM object from MaxQuant msms.txt PSM file."""
+        is_decoy = any(
+            protein.startswith(self.decoy_prefix)
+            for protein in psm_dict["Proteins"].split(";")
+        )
 
-        psm = PSM(
-            peptidoform=self._parse_peptidoform(psm_dict["Modified sequence"], psm_dict["Charge"]),
+        return PSM(
+            peptidoform=self._parse_peptidoform(
+                psm_dict["Modified sequence"],
+                int(psm_dict["Charge"]),
+            ),
             spectrum_id=psm_dict["Scan number"],
             run=psm_dict["Raw file"],
-            is_decoy=psm_dict["Reverse"] == "+",
+            is_decoy=is_decoy,
             score=float(psm_dict["Score"]),
             precursor_mz=float(psm_dict["m/z"]),
             retention_time=float(psm_dict["Retention time"]),
-            protein_list=psm_dict["Proteins"].split(";") if psm_dict["Proteins"] else None,
-            pep=psm_dict["PEP"],
-            source="msms",
-            provenance_data=({"msms_filename": str(self.filename)}),
+            protein_list=psm_dict["Proteins"].split(";"),
+            source="maxquant",
             metadata={
-                col: str(psm_dict[col])
-                for col in psm_dict.keys()
-                if col not in MSMS_REQUIRED_COLUMNS
+                "pep": float(psm_dict["PEP"]),
+                "reverse": psm_dict["Reverse"],
             },
         )
-        return psm
 
     @staticmethod
-    def _parse_peptidoform(modified_seq: str, charge: int) -> Peptidoform:
+    def _parse_peptidoform(modified_seq: str, charge: int) ->Peptidoform:
         """Parse modified sequence to :py:class:`~psm_utils.peptidoform.Peptidoform`."""
-
-        # pattern to match open and closed round brackets
-        pattern = re.compile(r"\(((?:[^)(]+|\((?:[^)(]+|\([^)(]*\))*\))*)\)")
-        modified_seq = modified_seq.strip("_")
-        modified_seq_len = len(modified_seq)
-
-        for match in pattern.finditer(modified_seq):
-            # take match object string, remove leading and trailing bracket
-            # and escape remaining brackets
-            se_mod_string = match[1].replace("(", r"\(").replace(")", r"\)")
-
-            # if N-term mod
-            if match.start() == 0:
-                modified_seq = re.sub(rf"\({se_mod_string}\)", rf"[{match[1]}]-", modified_seq)
-
-            # if C-term mod
-            elif match.end() == modified_seq_len:
-                modified_seq = re.sub(rf"\({se_mod_string}\)", rf"-[{match[1]}]", modified_seq)
-
-            # if modification on amino acid
-            else:
-                modified_seq = re.sub(rf"\({se_mod_string}\)", rf"[{match[1]}]", modified_seq)
-
-        modified_seq += f"/{charge}"
-
-        return Peptidoform(modified_seq)
+        # Remove _ from termini if present
+        if modified_seq.startswith("_"):
+            modified_seq = modified_seq[1:]
+        if modified_seq.endswith("_"):
+            modified_seq = modified_seq[:-1]
+        
+        # Convert MaxQuant modifications to ProForma
+        modified_seq = re.sub(r"\(([^)]+)\)", r"[\1]", modified_seq)
+        
+        return Peptidoform(modified_seq + f"/{charge}")
 
 
 class MSMSParsingError(PSMUtilsException):
