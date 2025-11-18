@@ -276,79 +276,12 @@ class IdXMLReader(ReaderBase):
 
 
 class IdXMLWriter(WriterBase):
-    def __init__(
-        self,
-        filename: Union[str, Path],
-        protein_ids=None,
-        peptide_ids=None,
-        *args,
-        **kwargs,
-    ) -> None:
-        """
-        Writer for idXML files.
-
-        Parameters
-        ----------
-        filename
-            Path to PSM file.
-        protein_ids
-            Optional :py:class:`~pyopenms.ProteinIdentification` object to be written to the idXML file.
-        peptide_ids
-            Optional :py:class:`~pyopenms.PeptideIdentification` object to be written to the idXML file.
-
-        Notes
-        -----
-        - Unlike other psm_utils.io writer classes, :py:class:`IdXMLWriter` does not support writing
-          a single PSM to a file with the :py:meth:`write_psm` method. Only writing a full PSMList
-          to a file at once with the :py:meth:`write_file` method is currently supported.
-        - If `protein_ids` and `peptide_ids` are provided, each :py:class:`~pyopenms.PeptideIdentification`
-          object in the list `peptide_ids` will be updated with new `rescoring_features` from the PSMList.
-          Otherwise, new pyopenms objects will be created, filled with information of PSMList and written to the idXML file.
-
-        Examples
-        --------
-        - Example with `pyopenms` objects:
-
-        >>> from psm_utils.io.idxml import IdXMLReader, IdXMLWriter
-        >>> reader = IdXMLReader("psm_utils/tests/test_data/test_in.idXML")
-        >>> psm_list = reader.read_file()
-        >>> for psm in psm_list:
-        ...     psm.rescoring_features = {**psm.rescoring_features, **{"feature": 1}}
-        >>> writer = IdXMLWriter("psm_utils/tests/test_data//test_out.idXML", reader.protein_ids, reader.peptide_ids)
-        >>> writer.write_file(psm_list)
-
-        - Example without `pyopenms` objects:
-
-        >>> from psm_utils.psm_list import PSMList
-        >>> psm_list = PSMList(psm_list=[PSM(peptidoform="ACDK", spectrum_id=1, score=140.2, retention_time=600.2)])
-        >>> writer = IdXMLWriter("psm_utils/tests/test_data//test_out.idXML")
-        >>> writer.write_file(psm_list)
-
-        """
-        super().__init__(filename, *args, **kwargs)
-        self.protein_ids = protein_ids
-        self.peptide_ids = peptide_ids
-        self._writer = None
 
     def __enter__(self) -> IdXMLWriter:
         return self
 
     def __exit__(self, *args, **kwargs) -> None:
         pass
-
-    def write_psm(self, psm: PSM):
-        """
-        Write a single PSM to the PSM file.
-
-        This method is currently not supported (see Notes).
-
-        Raises
-        ------
-        NotImplementedError
-            IdXMLWriter currently does not support write_psm.
-
-        """
-        raise NotImplementedError("IdXMLWriter currently does not support write_psm.")
 
     def write_file(self, psm_list: PSMList) -> None:
         """
@@ -371,67 +304,6 @@ class IdXMLWriter(WriterBase):
             self._create_new_ids(psm_dict)
         else:
             self._create_new_ids(psm_dict)
-
-    def _update_existing_ids(self, psm_dict: dict) -> None:
-        """
-        Update an existing idXML file with info from the PSM list or write a new one.
-
-        Update existing :py:class:`~pyopenms.ProteinIdentification` and
-        :py:class:`~pyopenms.PeptideIdentification` objects with new features from the PSMList
-        or create new ones.
-        """
-        # Access run name(s) from ProteinIdentification
-        spectrum_files = [
-            Path(run.decode()).stem for run in self.protein_ids[0].getMetaValue("spectra_data")
-        ]
-        for peptide_id in self.peptide_ids:
-            if len(spectrum_files) > 1:
-                run = spectrum_files[peptide_id.getMetaValue("id_merge_index")]
-            else:
-                run = spectrum_files[0]
-
-            # Get PSM objects associated from runs since we are writing a merged idXML
-            # NOTE: Collections with multiple protein_ids and peptide_ids is not supported
-            try:
-                psms = psm_dict[None][run][peptide_id.getMetaValue("spectrum_reference")]
-            except KeyError as e:
-                raise IdXMLException(
-                    "Multiple collections are not supported when parsing single pyopenms protein "
-                    "and peptide objects."
-                ) from e
-
-            # Dict of UNIMOD peptide sequence and PSM object
-            hit_dict = {psm.provenance_data[str(psm.peptidoform)]: psm for psm in psms}
-            # Update PeptideHits according to the PSM objects
-            updated_peptide_hits = []
-            for peptide_hit in peptide_id.getHits():
-                sequence = peptide_hit.getSequence().toString()
-                psm = hit_dict[sequence]
-                self._update_peptide_hit(peptide_hit, psm)
-                updated_peptide_hits.append(peptide_hit)
-
-            peptide_id.setHits(updated_peptide_hits)
-
-        oms.IdXMLFile().store(str(self.filename), self.protein_ids, self.peptide_ids)
-
-    def _update_peptide_hit(self, peptide_hit: oms.PeptideHit, psm: PSM) -> None:
-        """
-        Inplace update of :py:class:`~pyopenms.PeptideHit` with novel predicted features
-        information from :py:class:`~psm_utils.psm.PSM`.
-        """
-        if psm.score is not None:
-            peptide_hit.setScore(psm.score)
-        if psm.rank is not None:
-            peptide_hit.setRank(psm.rank - 1)  # 1-based to 0-based
-        if psm.qvalue is not None:
-            peptide_hit.setMetaValue("q-value", psm.qvalue)
-        if psm.pep is not None:
-            peptide_hit.setMetaValue("PEP", psm.pep)
-
-        for feature, value in psm.rescoring_features.items():
-            if feature not in RESCORING_FEATURE_LIST:
-                # Convert numpy objects to floats since pyopenms does not support numpy objects to be added
-                peptide_hit.setMetaValue(feature, float(value))
 
     def _create_new_ids(self, psm_dict: dict) -> None:
         """
@@ -519,6 +391,29 @@ class IdXMLWriter(WriterBase):
                 self.peptide_ids,
             )
 
+    def _add_meta_values_from_dict(self, peptide_hit: oms.PeptideHit, d: dict) -> None:
+        """Add meta values inplace to :py:class:`~pyopenms.PeptideHit` from a dictionary."""
+        if d is not None:
+            for key, value in d.items():
+                # Convert numpy objects to floats since pyopenms does not support numpy objects to be added
+                if not isinstance(value, str):
+                    value = float(value)
+                peptide_hit.setMetaValue(key, value)
+
+    def write_psm(self, psm: PSM):
+        """
+        Write a single PSM to the PSM file.
+
+        This method is currently not supported (see Notes).
+
+        Raises
+        ------
+        NotImplementedError
+            IdXMLWriter currently does not support write_psm.
+
+        """
+        raise NotImplementedError("IdXMLWriter currently does not support write_psm.")
+
     def _convert_proforma_to_unimod(self, peptidoform: Peptidoform) -> str:
         """Convert a peptidoform sequence in proforma notation to UNIMOD notation."""
         sequence = str(peptidoform).split("/")[0]
@@ -537,14 +432,119 @@ class IdXMLWriter(WriterBase):
 
         return sequence
 
-    def _add_meta_values_from_dict(self, peptide_hit: oms.PeptideHit, d: dict) -> None:
-        """Add meta values inplace to :py:class:`~pyopenms.PeptideHit` from a dictionary."""
-        if d is not None:
-            for key, value in d.items():
+    def _update_peptide_hit(self, peptide_hit: oms.PeptideHit, psm: PSM) -> None:
+        """
+        Inplace update of :py:class:`~pyopenms.PeptideHit` with novel predicted features
+        information from :py:class:`~psm_utils.psm.PSM`.
+        """
+        if psm.score is not None:
+            peptide_hit.setScore(psm.score)
+        if psm.rank is not None:
+            peptide_hit.setRank(psm.rank - 1)  # 1-based to 0-based
+        if psm.qvalue is not None:
+            peptide_hit.setMetaValue("q-value", psm.qvalue)
+        if psm.pep is not None:
+            peptide_hit.setMetaValue("PEP", psm.pep)
+
+        for feature, value in psm.rescoring_features.items():
+            if feature not in RESCORING_FEATURE_LIST:
                 # Convert numpy objects to floats since pyopenms does not support numpy objects to be added
-                if not isinstance(value, str):
-                    value = float(value)
-                peptide_hit.setMetaValue(key, value)
+                peptide_hit.setMetaValue(feature, float(value))
+    def __init__(
+        self,
+        filename: Union[str, Path],
+        protein_ids=None,
+        peptide_ids=None,
+        *args,
+        **kwargs,
+    ) -> None:
+        """
+        Writer for idXML files.
+
+        Parameters
+        ----------
+        filename
+            Path to PSM file.
+        protein_ids
+            Optional :py:class:`~pyopenms.ProteinIdentification` object to be written to the idXML file.
+        peptide_ids
+            Optional :py:class:`~pyopenms.PeptideIdentification` object to be written to the idXML file.
+
+        Notes
+        -----
+        - Unlike other psm_utils.io writer classes, :py:class:`IdXMLWriter` does not support writing
+          a single PSM to a file with the :py:meth:`write_psm` method. Only writing a full PSMList
+          to a file at once with the :py:meth:`write_file` method is currently supported.
+        - If `protein_ids` and `peptide_ids` are provided, each :py:class:`~pyopenms.PeptideIdentification`
+          object in the list `peptide_ids` will be updated with new `rescoring_features` from the PSMList.
+          Otherwise, new pyopenms objects will be created, filled with information of PSMList and written to the idXML file.
+
+        Examples
+        --------
+        - Example with `pyopenms` objects:
+
+        >>> from psm_utils.io.idxml import IdXMLReader, IdXMLWriter
+        >>> reader = IdXMLReader("psm_utils/tests/test_data/test_in.idXML")
+        >>> psm_list = reader.read_file()
+        >>> for psm in psm_list:
+        ...     psm.rescoring_features = {**psm.rescoring_features, **{"feature": 1}}
+        >>> writer = IdXMLWriter("psm_utils/tests/test_data//test_out.idXML", reader.protein_ids, reader.peptide_ids)
+        >>> writer.write_file(psm_list)
+
+        - Example without `pyopenms` objects:
+
+        >>> from psm_utils.psm_list import PSMList
+        >>> psm_list = PSMList(psm_list=[PSM(peptidoform="ACDK", spectrum_id=1, score=140.2, retention_time=600.2)])
+        >>> writer = IdXMLWriter("psm_utils/tests/test_data//test_out.idXML")
+        >>> writer.write_file(psm_list)
+
+        """
+        super().__init__(filename, *args, **kwargs)
+        self.protein_ids = protein_ids
+        self.peptide_ids = peptide_ids
+        self._writer = None
+
+    def _update_existing_ids(self, psm_dict: dict) -> None:
+        """
+        Update an existing idXML file with info from the PSM list or write a new one.
+
+        Update existing :py:class:`~pyopenms.ProteinIdentification` and
+        :py:class:`~pyopenms.PeptideIdentification` objects with new features from the PSMList
+        or create new ones.
+        """
+        # Access run name(s) from ProteinIdentification
+        spectrum_files = [
+            Path(run.decode()).stem for run in self.protein_ids[0].getMetaValue("spectra_data")
+        ]
+        for peptide_id in self.peptide_ids:
+            if len(spectrum_files) > 1:
+                run = spectrum_files[peptide_id.getMetaValue("id_merge_index")]
+            else:
+                run = spectrum_files[0]
+
+            # Get PSM objects associated from runs since we are writing a merged idXML
+            # NOTE: Collections with multiple protein_ids and peptide_ids is not supported
+            try:
+                psms = psm_dict[None][run][peptide_id.getMetaValue("spectrum_reference")]
+            except KeyError as e:
+                raise IdXMLException(
+                    "Multiple collections are not supported when parsing single pyopenms protein "
+                    "and peptide objects."
+                ) from e
+
+            # Dict of UNIMOD peptide sequence and PSM object
+            hit_dict = {psm.provenance_data[str(psm.peptidoform)]: psm for psm in psms}
+            # Update PeptideHits according to the PSM objects
+            updated_peptide_hits = []
+            for peptide_hit in peptide_id.getHits():
+                sequence = peptide_hit.getSequence().toString()
+                psm = hit_dict[sequence]
+                self._update_peptide_hit(peptide_hit, psm)
+                updated_peptide_hits.append(peptide_hit)
+
+            peptide_id.setHits(updated_peptide_hits)
+
+        oms.IdXMLFile().store(str(self.filename), self.protein_ids, self.peptide_ids)
 
 
 class IdXMLException(PSMUtilsException):
