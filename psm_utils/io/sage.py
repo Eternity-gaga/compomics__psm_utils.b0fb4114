@@ -120,12 +120,17 @@ SageReader = SageTSVReader  # Alias for backwards compatibility
 
 
 class SageParquetReader(_SageReaderBase):
-    def __iter__(self) -> Iterable[PSM]:
+
+    def __iter__(self) ->Iterable[PSM]:
         """Iterate over file and return PSMs one-by-one."""
-        with pq.ParquetFile(self.filename) as pq_file:
-            for batch in pq_file.iter_batches():
-                for row in batch.to_pylist():
-                    yield self._get_peptide_spectrum_match(row)
+        table = pq.read_table(self.filename)
+        for row in table.to_pylist():
+            row["is_decoy"] = (
+                True if row["label"] == -1 else False if row["label"] == 1 else None
+            )
+            # Convert numeric values to strings to match TSV reader behavior
+            row = {k: str(v) if not isinstance(v, str) else v for k, v in row.items()}
+            yield self._get_peptide_spectrum_match(row)
 
 
 RESCORING_FEATURES = [
