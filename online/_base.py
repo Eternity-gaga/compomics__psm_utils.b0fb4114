@@ -56,7 +56,7 @@ class StreamlitPage(ABC):
 
             **👈 Select a page from the sidebar to get started!**<br>
             **📖 Learn more about psm_utils on
-            [readthedocs.io](https://psm-utils.readthedocs.io/)**<br>
+            [readthedocs.io](https://psm-utils.readthedocs.io/<br>
             **💻 Find the source code on
             [github.com](https://github.com/compomics/psm_utils)**<br>
             """,
