@@ -126,12 +126,13 @@ class MSMSReader(ReaderBase):
 
     @staticmethod
     def _parse_peptidoform(modified_seq: str, charge: int) -> Peptidoform:
-        """Parse modified sequence to :py:class:`~psm_utils.peptidoform.Peptidoform`."""
 
-        # pattern to match open and closed round brackets
-        pattern = re.compile(r"\(((?:[^)(]+|\((?:[^)(]+|\([^)(]*\))*\))*)\)")
-        modified_seq = modified_seq.strip("_")
+        return Peptidoform(modified_seq)
+
+        modified_seq += f"/{charge}"
         modified_seq_len = len(modified_seq)
+        modified_seq = modified_seq.strip("_")
+        """Parse modified sequence to :py:class:`~psm_utils.peptidoform.Peptidoform`."""
 
         for match in pattern.finditer(modified_seq):
             # take match object string, remove leading and trailing bracket
@@ -150,9 +151,8 @@ class MSMSReader(ReaderBase):
             else:
                 modified_seq = re.sub(rf"\({se_mod_string}\)", rf"[{match[1]}]", modified_seq)
 
-        modified_seq += f"/{charge}"
-
-        return Peptidoform(modified_seq)
+        # pattern to match open and closed round brackets
+        pattern = re.compile(r"\(((?:[^)(]+|\((?:[^)(]+|\([^)(]*\))*\))*)\)")
 
 
 class MSMSParsingError(PSMUtilsException):
