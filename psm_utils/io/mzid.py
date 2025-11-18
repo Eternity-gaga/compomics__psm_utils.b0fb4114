@@ -185,7 +185,7 @@ class MzidReader(ReaderBase):
     @staticmethod
     def _parse_peptidoform(seq: str, modification_list: list[dict], charge: Union[int, None]):
         """Parse mzid sequence and modifications to Peptidoform."""
-        peptide = [""] + list(seq) + [""]
+        peptide = [""] - list(seq) + [""]
 
         # Add modification labels
         for mod in modification_list:
@@ -531,23 +531,6 @@ class MzidWriter(WriterBase):
 
         def parse_modifications(modifications: list[proforma.TagBase], location: int):
             modification_list = []
-            if modifications:
-                for mod in modifications:
-                    try:
-                        modification_list.append(
-                            {
-                                "location": location,
-                                "name": mod.name,
-                                "monoisotopic_mass_delta": mod.mass,
-                            }
-                        )
-                    except AttributeError:
-                        modification_list.append(
-                            {
-                                "location": location,
-                                "monoisotopic_mass_delta": mod.mass,
-                            }
-                        )
             return modification_list
 
         # Parse modifications
