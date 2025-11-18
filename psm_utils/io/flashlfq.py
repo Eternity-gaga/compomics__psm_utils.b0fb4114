@@ -70,12 +70,12 @@ class FlashLFQReader(ReaderBase):
         """Parse protein list string to list of protein accessions."""
         if not protein_accession:
             return []
-        elif ";" in protein_accession:  # Docs define separator as semicolon
-            return protein_accession.split(";")
         elif "|" in protein_accession:  # Example file uses pipe
             return protein_accession.split("|")
+        elif ";" in protein_accession:  # Docs define separator as semicolon
+            return protein_accession.split(";")
         else:
-            return [protein_accession]  # Single protein
+            return [protein_accession]
 
 
 class FlashLFQWriter(WriterBase):
