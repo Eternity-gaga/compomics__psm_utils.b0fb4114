@@ -85,12 +85,32 @@ class _SageReaderBase(ReaderBase, ABC):
         return peptide
 
     @staticmethod
-    def _parse_precursor_mz(expmass: str, charge: Optional[str]) -> Optional[float]:
-        if charge:
-            charge = float(charge)
-            expmass = float(expmass)
-            return (expmass + (mass.nist_mass["H"][1][0] * charge)) / charge
-        else:
+    def _parse_precursor_mz(expmass: str, charge: Optional[str]) ->Optional[float]:
+        """Parse precursor m/z from experimental mass and charge state.
+    
+        Parameters
+        ----------
+        expmass : str
+            Experimental mass (neutral mass) as string
+        charge : Optional[str]
+            Charge state as string, or None
+    
+        Returns
+        -------
+        Optional[float]
+            Precursor m/z value, or None if charge is invalid
+        """
+        if not charge:
+            return None
+    
+        try:
+            charge_int = int(float(charge))
+            if charge_int == 0:
+                return None
+            mass = float(expmass)
+            proton_mass = 1.007276466812
+            return (mass + (charge_int * proton_mass)) / charge_int
+        except (ValueError, TypeError):
             return None
 
     @classmethod
