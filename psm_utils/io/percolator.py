@@ -454,9 +454,9 @@ def _fieldnames_are_valid(fieldnames: List[str], style: str) -> bool:
 
 
 def join_pout_files(
-    target_filename: str | Path,
+    target_filename: Path | str,
     decoy_filename: str | Path,
-    output_filename: str | Path,
+    output_filename: Path | str,
 ):
     """
     Join target and decoy Percolator Out (POUT) files into single PercolatorTab file.
