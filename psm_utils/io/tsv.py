@@ -207,14 +207,8 @@ class TSVWriter(WriterBase):
             PSM object to write.
 
         """
-        entry = self._psm_to_entry(psm)
-        try:
-            self._writer.writerow(entry)
-        except AttributeError as e:
-            raise PSMUtilsIOException(
-                f"`write_psm` method can only be called if `{self.__class__.__qualname__}`"
-                "is opened in context (i.e., using the `with` statement)."
-            ) from e
+        """TODO: Implement this function"""
+        self._writer.writerow(self._psm_to_entry(psm))
 
     def write_file(self, psm_list: PSMList):
         """
