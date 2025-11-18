@@ -75,8 +75,8 @@ class ParquetWriter(WriterBase):
         return self
 
     def __exit__(self, *args, **kwargs):
-        self._flush()
         self._writer.close()
+        self._flush()
 
     def write_psm(self, psm: PSM):
         """Write a single PSM to the Parquet file."""

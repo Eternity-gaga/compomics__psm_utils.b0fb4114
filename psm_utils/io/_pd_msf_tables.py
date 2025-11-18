@@ -608,13 +608,12 @@ class ProteinIdentificationGroup(Base):
 
 
 class ProteinScore(Base):
-    __tablename__ = "ProteinScores"
-
+    __tablename__ = 'ProteinScores'
     ProcessingNodeNumber = Column(Integer, primary_key=True, nullable=False)
     ProteinID = Column(Integer, primary_key=True, nullable=False)
     ProteinIdentificationGroupID = Column(Integer, nullable=False)
     ProteinScore = Column(Float, nullable=False)
-    Coverage = Column(Float, nullable=False, server_default=text("0"))
+    Coverage = Column(Float, nullable=False, server_default=text('0'))
 
 
 class ProteinScoresDecoy(Base):
