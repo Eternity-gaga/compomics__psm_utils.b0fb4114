@@ -34,8 +34,6 @@ class StreamlitPageConvert(StreamlitPage):
                 index=2,
             )
 
-            submitted = st.form_submit_button("Convert")
-
         if submitted:
             if not self.state["convert_input_file"]:
                 st.error("Input PSM file required.")
