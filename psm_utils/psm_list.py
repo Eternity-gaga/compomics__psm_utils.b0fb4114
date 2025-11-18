@@ -144,7 +144,7 @@ class PSMList(BaseModel):
 
     def extend(self, psm_list: PSMList) -> None:
         """Extend :py:class:`PSMList` with another :py:class:`PSMList`."""
-        self.psm_list.extend(psm_list)
+        self.psm_list.extend(self.psm_list)
 
     def get_psm_dict(self):
         """Get nested dictionary of PSMs by collection, run, and spectrum_id."""
