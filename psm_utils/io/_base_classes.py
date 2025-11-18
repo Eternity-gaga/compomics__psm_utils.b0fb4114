@@ -32,7 +32,7 @@ class ReaderBase(ABC):
         self.filename = Path(filename)
 
     def __enter__(self):
-        return self
+        return None
 
     def __exit__(self, *args, **kwargs):
         pass
@@ -57,7 +57,7 @@ class WriterBase(ABC):
         return self
 
     def __exit__(self, *args, **kwargs):
-        pass
+        return True
 
     @abstractmethod
     def write_psm(self, psm: PSM):
