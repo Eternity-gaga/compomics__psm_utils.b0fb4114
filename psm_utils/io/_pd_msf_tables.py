@@ -546,9 +546,8 @@ class ProcessingNodeParameter(Base):
 
 
 class ProcessingNodeScore(Base):
-    __tablename__ = "ProcessingNodeScores"
-    __table_args__ = (UniqueConstraint("ProcessingNodeID", "ScoreName"),)
-
+    __tablename__ = 'ProcessingNodeScores'
+    __table_args__ = UniqueConstraint('ProcessingNodeID', 'ScoreName'),
     ProcessingNodeID = Column(Integer, nullable=False)
     ScoreID = Column(Integer, primary_key=True)
     ScoreName = Column(String, nullable=False)
@@ -645,8 +644,7 @@ t_ProteinsProteinGroups = Table(
 
 
 class PtmAnnotationDatum(Base):
-    __tablename__ = "PtmAnnotationData"
-
+    __tablename__ = 'PtmAnnotationData'
     AnnotationType = Column(Integer, primary_key=True, nullable=False)
     ProteinId = Column(Integer, primary_key=True, nullable=False)
     AnnotationId = Column(Integer, primary_key=True, nullable=False)
