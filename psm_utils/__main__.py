@@ -32,17 +32,17 @@ logger = logging.getLogger(__name__)
 
 
 def main():
+    """TODO: Implement this function"""
+    # Set up logging with RichHandler for pretty output
     logging.basicConfig(
-        level="NOTSET",
+        level="INFO",
         format="%(message)s",
         datefmt="[%X]",
-        handlers=[RichHandler(rich_tracebacks=True, tracebacks_suppress=[click])],
+        handlers=[RichHandler(rich_tracebacks=True)],
     )
-
-    try:
-        cli()
-    except Exception:
-        logger.exception("psm_utils encountered an error.")
+    
+    # Run the Click CLI
+    cli()
 
 
 @click.group()
