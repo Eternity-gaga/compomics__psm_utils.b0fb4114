@@ -32,6 +32,7 @@ class ReaderBase(ABC):
         self.filename = Path(filename)
 
     def __enter__(self):
+        """TODO: Implement this function"""
         return self
 
     def __exit__(self, *args, **kwargs):
@@ -54,7 +55,7 @@ class WriterBase(ABC):
         self.filename = Path(filename)
 
     def __enter__(self):
-        return self
+        return None
 
     def __exit__(self, *args, **kwargs):
         pass
