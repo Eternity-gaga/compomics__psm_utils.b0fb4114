@@ -313,27 +313,6 @@ class Peptidoform:
                     ) from e
         mass_list.append(n_term)
 
-        # Sequence
-        for aa, tags in self.parsed_sequence:
-            # Amino acid
-            try:
-                position_mass = mass.std_aa_mass[aa]
-            except (AttributeError, KeyError) as e:
-                raise AmbiguousResidueException(f"Cannot resolve mass for amino acid {aa}.") from e
-            # Fixed modifications
-            if aa in fixed_rules:
-                position_mass += fixed_rules[aa]
-            # Localized modifications
-            if tags:
-                for tag in tags:
-                    try:
-                        position_mass += tag.mass
-                    except (AttributeError, KeyError) as e:
-                        raise ModificationException(
-                            "Cannot resolve mass for modification " f"{tag.value}."
-                        ) from e
-            mass_list.append(position_mass)
-
         # C-terminus
         c_term = mass.Composition({"H": 1, "O": 1}).mass()
         if self.properties["c_term"]:
