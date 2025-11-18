@@ -372,67 +372,6 @@ class IdXMLWriter(WriterBase):
         else:
             self._create_new_ids(psm_dict)
 
-    def _update_existing_ids(self, psm_dict: dict) -> None:
-        """
-        Update an existing idXML file with info from the PSM list or write a new one.
-
-        Update existing :py:class:`~pyopenms.ProteinIdentification` and
-        :py:class:`~pyopenms.PeptideIdentification` objects with new features from the PSMList
-        or create new ones.
-        """
-        # Access run name(s) from ProteinIdentification
-        spectrum_files = [
-            Path(run.decode()).stem for run in self.protein_ids[0].getMetaValue("spectra_data")
-        ]
-        for peptide_id in self.peptide_ids:
-            if len(spectrum_files) > 1:
-                run = spectrum_files[peptide_id.getMetaValue("id_merge_index")]
-            else:
-                run = spectrum_files[0]
-
-            # Get PSM objects associated from runs since we are writing a merged idXML
-            # NOTE: Collections with multiple protein_ids and peptide_ids is not supported
-            try:
-                psms = psm_dict[None][run][peptide_id.getMetaValue("spectrum_reference")]
-            except KeyError as e:
-                raise IdXMLException(
-                    "Multiple collections are not supported when parsing single pyopenms protein "
-                    "and peptide objects."
-                ) from e
-
-            # Dict of UNIMOD peptide sequence and PSM object
-            hit_dict = {psm.provenance_data[str(psm.peptidoform)]: psm for psm in psms}
-            # Update PeptideHits according to the PSM objects
-            updated_peptide_hits = []
-            for peptide_hit in peptide_id.getHits():
-                sequence = peptide_hit.getSequence().toString()
-                psm = hit_dict[sequence]
-                self._update_peptide_hit(peptide_hit, psm)
-                updated_peptide_hits.append(peptide_hit)
-
-            peptide_id.setHits(updated_peptide_hits)
-
-        oms.IdXMLFile().store(str(self.filename), self.protein_ids, self.peptide_ids)
-
-    def _update_peptide_hit(self, peptide_hit: oms.PeptideHit, psm: PSM) -> None:
-        """
-        Inplace update of :py:class:`~pyopenms.PeptideHit` with novel predicted features
-        information from :py:class:`~psm_utils.psm.PSM`.
-        """
-        if psm.score is not None:
-            peptide_hit.setScore(psm.score)
-        if psm.rank is not None:
-            peptide_hit.setRank(psm.rank - 1)  # 1-based to 0-based
-        if psm.qvalue is not None:
-            peptide_hit.setMetaValue("q-value", psm.qvalue)
-        if psm.pep is not None:
-            peptide_hit.setMetaValue("PEP", psm.pep)
-
-        for feature, value in psm.rescoring_features.items():
-            if feature not in RESCORING_FEATURE_LIST:
-                # Convert numpy objects to floats since pyopenms does not support numpy objects to be added
-                peptide_hit.setMetaValue(feature, float(value))
-
     def _create_new_ids(self, psm_dict: dict) -> None:
         """
         Create new ProteinIdentification and PeptideIdentification objects with new features from
