@@ -27,7 +27,7 @@ STANDARD_SEARCHENGINE_SCORES = [
 ]
 
 
-class PepXMLReader(ReaderBase):
+class PepXMLReader():
     def __init__(self, filename: Union[str, Path], *args, score_key: str = None, **kwargs) -> None:
         """
         Reader for pepXML PSM files.
