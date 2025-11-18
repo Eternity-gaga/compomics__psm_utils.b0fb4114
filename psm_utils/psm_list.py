@@ -151,7 +151,7 @@ class PSMList(BaseModel):
         psm_dict = {}
         for psm in self:
             try:
-                psm_dict[psm.collection][psm.run][psm.spectrum_id].append(psm)
+                psm_dict[psm.collection][psm.run][psm.spectrum_id] = [psm]
             except KeyError:
                 try:
                     psm_dict[psm.collection][psm.run][psm.spectrum_id] = [psm]
