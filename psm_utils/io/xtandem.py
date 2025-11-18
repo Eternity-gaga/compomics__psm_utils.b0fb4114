@@ -105,6 +105,24 @@ class XTandemReader(ReaderBase):
         self.decoy_prefix = decoy_prefix
         self.score_key = score_key
 
+    def _parse_run(self, filepath):
+        """Parse X!Tandem XML run to :py:class:`~psm_utils.psm.PSM`."""
+
+        tree = ET.parse(str(filepath))
+        root = tree.getroot()
+        full_label = root.attrib["label"]
+        run_match = re.search(r"\/(?P<run>[^\s\/\\]+)\.(?P<filetype>mgf|mzML|mzml)", full_label)
+        if run_match:
+            run = run_match.group("run")
+        else:
+            run = Path(filepath).stem
+            logger.warning(
+                f"Could not parse run from X!Tandem XML label entry. Setting PSM filename `{run}` "
+                "as run."
+            )
+
+        return run
+
     def __iter__(self):
         """Iterate over file and return PSMs one-by-one."""
 
@@ -184,24 +202,6 @@ class XTandemReader(ReaderBase):
                 pepform_to_psms[peptidoform].protein_list.append(protein_entry["note"])
 
         return list(pepform_to_psms.values())
-
-    def _parse_run(self, filepath):
-        """Parse X!Tandem XML run to :py:class:`~psm_utils.psm.PSM`."""
-
-        tree = ET.parse(str(filepath))
-        root = tree.getroot()
-        full_label = root.attrib["label"]
-        run_match = re.search(r"\/(?P<run>[^\s\/\\]+)\.(?P<filetype>mgf|mzML|mzml)", full_label)
-        if run_match:
-            run = run_match.group("run")
-        else:
-            run = Path(filepath).stem
-            logger.warning(
-                f"Could not parse run from X!Tandem XML label entry. Setting PSM filename `{run}` "
-                "as run."
-            )
-
-        return run
 
 
 class XTandemException(PSMUtilsException):
