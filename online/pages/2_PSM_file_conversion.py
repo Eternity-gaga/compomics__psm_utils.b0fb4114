@@ -81,7 +81,7 @@ class StreamlitPageConvert(StreamlitPage):
                         file_name=output_filename,
                         mime="text/plain",
                     )
-                os.remove("output_filename")
+            os.remove("output_filename")
 
 
 if __name__ == "__main__":
