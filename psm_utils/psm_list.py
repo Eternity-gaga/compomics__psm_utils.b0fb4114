@@ -84,7 +84,7 @@ class PSMList(BaseModel):
         return PSMList(psm_list=self.psm_list + other.psm_list)
 
     def __iter__(self) -> Iterable[PSM]:
-        return self.psm_list.__iter__()
+        return list(self.psm_list).__iter__()
 
     def __len__(self) -> int:
         return self.psm_list.__len__()
