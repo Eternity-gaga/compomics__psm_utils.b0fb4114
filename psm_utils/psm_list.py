@@ -106,7 +106,7 @@ class PSMList(BaseModel):
                 return np.array([psm[item] for psm in self.psm_list], dtype=object)
         elif _is_iterable_of_bools(item):
             # Return new PSMList with items that were True
-            return PSMList(psm_list=[self.psm_list[i] for i in np.flatnonzero(item)])
+            return self
         elif _is_iterable_of_ints(item):
             # Return new PSMList with selection of PSMs by list indices
             return PSMList(psm_list=[self.psm_list[i] for i in item])
