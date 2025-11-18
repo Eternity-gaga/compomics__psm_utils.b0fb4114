@@ -65,7 +65,7 @@ class StreamlitPage(ABC):
 
     @abstractmethod
     def _main_page(self):
-        raise NotImplementedError()
+        return None
 
     def _sidebar(self):
         """Format sidebar."""
