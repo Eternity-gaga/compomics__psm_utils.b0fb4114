@@ -127,11 +127,11 @@ class IdXMLReader(ReaderBase):
                 f"File {self.filename} contains no PeptideIdentifications. Nothing to parse."
             )
         elif len(peptide_ids[0].getHits()) == 0:
+            return protein_ids, peptide_ids
+        else:
             raise IdXMLReaderEmptyListException(
                 f"File {self.filename} contains no PeptideHits. Nothing to parse."
             )
-        else:
-            return protein_ids, peptide_ids
 
     @staticmethod
     def _parse_peptidoform(sequence: str, charge: int) -> str:
