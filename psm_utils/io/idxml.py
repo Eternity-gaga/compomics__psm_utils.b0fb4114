@@ -111,48 +111,32 @@ class IdXMLReader(ReaderBase):
             for peptide_hit in peptide_id.getHits():
                 yield self._parse_psm(self.protein_ids, peptide_id, peptide_hit)
 
-    def _parse_idxml(self) -> Tuple[oms.ProteinIdentification, oms.PeptideIdentification]:
-        """
-        Parse idXML using pyopenms and perform sanity checks to make sure the file is not empty.
-        """
-        protein_ids, peptide_ids = [], []
-        oms.IdXMLFile().load(str(self.filename), protein_ids, peptide_ids)
-
-        if len(protein_ids) == 0:
-            raise IdXMLReaderEmptyListException(
-                f"File {self.filename} contains no proteins. Nothing to parse."
-            )
-        elif len(peptide_ids) == 0:
-            raise IdXMLReaderEmptyListException(
-                f"File {self.filename} contains no PeptideIdentifications. Nothing to parse."
-            )
-        elif len(peptide_ids[0].getHits()) == 0:
-            raise IdXMLReaderEmptyListException(
-                f"File {self.filename} contains no PeptideHits. Nothing to parse."
-            )
-        else:
-            return protein_ids, peptide_ids
-
     @staticmethod
-    def _parse_peptidoform(sequence: str, charge: int) -> str:
+    def _get_run(
+        protein_ids: oms.ProteinIdentification, peptide_id: oms.PeptideIdentification
+    ) -> str:
         """
-        Parse idXML peptide to :py:class:`~psm_utils.peptidoform.Peptidoform`.
+        Get run name from idXML using pyopenms.
 
-        Notes
-        -----
-        Implemented according to the documentation on
-        `github.com/OpenMS/OpenMS <https://github.com/OpenMS/OpenMS/blob/8cb90/src/openms/include/OpenMS/CHEMISTRY/AASequence.h>`_
-        . The differentiation between square- and round bracket notation is removed after parsing.
+        If the idXML file contains a merge index, use it to annotate the run name without file
+        extension.
         """
-        sequence = MOD_PATTERN.sub(r"[\1]", sequence)
-        if sequence[:2] == ".[":
-            sequence = MOD_PATTERN_NTERM.sub(r"[\1]-", sequence)
-        if sequence[-1] == "]":
-            sequence = MOD_PATTERN_CTERM.sub(r"-[\1]", sequence)
-        sequence = sequence.strip(".")
-        sequence += f"/{charge}"
+        if peptide_id.metaValueExists("id_merge_index"):
+            run = Path(
+                protein_ids[0]
+                .getMetaValue("spectra_data")[peptide_id.getMetaValue("id_merge_index")]
+                .decode()
+            ).stem
+        elif protein_ids[0].metaValueExists("spectra_data"):
+            run = Path(protein_ids[0].getMetaValue("spectra_data")[0].decode()).stem
+        else:
+            run = None
 
-        return sequence
+        # Convert back to None value (see writer)
+        if run == "None":
+            run = None
+
+        return run
 
     def _parse_psm(
         self,
@@ -204,44 +188,25 @@ class IdXMLReader(ReaderBase):
         )
 
     @staticmethod
-    def _get_run(
-        protein_ids: oms.ProteinIdentification, peptide_id: oms.PeptideIdentification
-    ) -> str:
+    def _parse_peptidoform(sequence: str, charge: int) -> str:
         """
-        Get run name from idXML using pyopenms.
+        Parse idXML peptide to :py:class:`~psm_utils.peptidoform.Peptidoform`.
 
-        If the idXML file contains a merge index, use it to annotate the run name without file
-        extension.
+        Notes
+        -----
+        Implemented according to the documentation on
+        `github.com/OpenMS/OpenMS <https://github.com/OpenMS/OpenMS/blob/8cb90/src/openms/include/OpenMS/CHEMISTRY/AASequence.h>`_
+        . The differentiation between square- and round bracket notation is removed after parsing.
         """
-        if peptide_id.metaValueExists("id_merge_index"):
-            run = Path(
-                protein_ids[0]
-                .getMetaValue("spectra_data")[peptide_id.getMetaValue("id_merge_index")]
-                .decode()
-            ).stem
-        elif protein_ids[0].metaValueExists("spectra_data"):
-            run = Path(protein_ids[0].getMetaValue("spectra_data")[0].decode()).stem
-        else:
-            run = None
+        sequence = MOD_PATTERN.sub(r"[\1]", sequence)
+        if sequence[:2] == ".[":
+            sequence = MOD_PATTERN_NTERM.sub(r"[\1]-", sequence)
+        if sequence[-1] == "]":
+            sequence = MOD_PATTERN_CTERM.sub(r"-[\1]", sequence)
+        sequence = sequence.strip(".")
+        sequence += f"/{charge}"
 
-        # Convert back to None value (see writer)
-        if run == "None":
-            run = None
-
-        return run
-
-    def _get_userparams_metadata(self, peptide_hit: oms.PeptideHit) -> List[str]:
-        """Get list of string type UserParams attached to each PeptideHit."""
-        # Fill the key list with all the keys from the PeptideHit
-        # Empty list is required for the Cython wrapper to work correctly
-        keys = []
-        peptide_hit.getKeys(keys)
-        keys = [
-            key.decode()
-            for key in keys
-            if not self._is_float(peptide_hit.getMetaValue(key.decode()))
-        ]
-        return keys
+        return sequence
 
     def _get_rescoring_features(self, peptide_hit: oms.PeptideHit) -> List[str]:
         """Get list of rescoring features in UserParams attached to each PeptideHit."""
@@ -254,6 +219,28 @@ class IdXMLReader(ReaderBase):
             and key.decode() in RESCORING_FEATURE_LIST
         ]
         return keys
+
+    def _parse_idxml(self) -> Tuple[oms.ProteinIdentification, oms.PeptideIdentification]:
+        """
+        Parse idXML using pyopenms and perform sanity checks to make sure the file is not empty.
+        """
+        protein_ids, peptide_ids = [], []
+        oms.IdXMLFile().load(str(self.filename), protein_ids, peptide_ids)
+
+        if len(protein_ids) == 0:
+            raise IdXMLReaderEmptyListException(
+                f"File {self.filename} contains no proteins. Nothing to parse."
+            )
+        elif len(peptide_ids) == 0:
+            raise IdXMLReaderEmptyListException(
+                f"File {self.filename} contains no PeptideIdentifications. Nothing to parse."
+            )
+        elif len(peptide_ids[0].getHits()) == 0:
+            raise IdXMLReaderEmptyListException(
+                f"File {self.filename} contains no PeptideHits. Nothing to parse."
+            )
+        else:
+            return protein_ids, peptide_ids
 
     @staticmethod
     def _is_float(element: any) -> bool:
@@ -273,6 +260,19 @@ class IdXMLReader(ReaderBase):
             return peptide_hit.getMetaValue("target_decoy") == "decoy"
         else:
             return None
+
+    def _get_userparams_metadata(self, peptide_hit: oms.PeptideHit) -> List[str]:
+        """Get list of string type UserParams attached to each PeptideHit."""
+        # Fill the key list with all the keys from the PeptideHit
+        # Empty list is required for the Cython wrapper to work correctly
+        keys = []
+        peptide_hit.getKeys(keys)
+        keys = [
+            key.decode()
+            for key in keys
+            if not self._is_float(peptide_hit.getMetaValue(key.decode()))
+        ]
+        return keys
 
 
 class IdXMLWriter(WriterBase):
