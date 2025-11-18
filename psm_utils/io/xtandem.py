@@ -117,6 +117,9 @@ class XTandemReader(ReaderBase):
     @staticmethod
     def _parse_peptidoform(peptide_entry, charge):
         if "aa" in peptide_entry:
+            # No modifications to parse
+            proforma_seq = peptide_entry["seq"]
+        else:
             # Parse modifications
             seq_list = list(peptide_entry["seq"])
             unmodified_seq = seq_list.copy()
@@ -137,10 +140,6 @@ class XTandemReader(ReaderBase):
                 seq_list[mod_loc] += f"[{format_number_as_string(mass_shift)}]"
 
             proforma_seq = "".join(seq_list)
-
-        else:
-            # No modifications to parse
-            proforma_seq = peptide_entry["seq"]
 
         proforma_seq += f"/{charge}"
 
