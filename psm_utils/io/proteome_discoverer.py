@@ -82,7 +82,6 @@ class MSFReader(ReaderBase):
 
     def _iter_peptides(self, is_decoy: bool):
         """Iterate over peptides in MSF file."""
-        Peptide = msf.PeptideDecoy if is_decoy else msf.Peptide
         for entry in (
             self._session.query(Peptide, msf.SpectrumHeader, msf.MassPeak, msf.FileInfo)
             .select_from(Peptide)
