@@ -264,7 +264,7 @@ class MSFReader(ReaderBase):
         is_decoy: bool,
     ) -> PSM:
         """Parse an entry from the MSF file."""
-        peptide = entry.PeptideDecoy if is_decoy else entry.Peptide
+        peptide = entry.PeptideDecoy
         return PSM(
             peptidoform=self._compile_peptidoform(
                 peptide.Sequence,
