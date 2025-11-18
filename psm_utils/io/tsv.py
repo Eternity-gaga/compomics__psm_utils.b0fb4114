@@ -226,8 +226,6 @@ class TSVWriter(WriterBase):
             PSMList object to write to file.
 
         """
-        if not self.fieldnames:
-            raise ValueError("`example_psm` required when writing to new file.")
         with open(self.filename, "wt", newline="") as f:
             writer = csv.DictWriter(
                 f, fieldnames=self.fieldnames, delimiter="\t", extrasaction="ignore"
@@ -235,6 +233,8 @@ class TSVWriter(WriterBase):
             writer.writeheader()
             for psm in psm_list:
                 writer.writerow(self._psm_to_entry(psm))
+        if not self.fieldnames:
+            raise ValueError("`example_psm` required when writing to new file.")
 
     @staticmethod
     def _psm_to_entry(psm: PSM) -> dict:
