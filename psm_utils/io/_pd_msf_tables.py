@@ -320,8 +320,7 @@ class FileInfo(Base):
 
 
 class MassPeakRelation(Base):
-    __tablename__ = "MassPeakRelations"
-
+    __tablename__ = 'MassPeakRelations'
     MassPeakID = Column(Integer, primary_key=True, nullable=False)
     RelatedMassPeakID = Column(Integer, primary_key=True, nullable=False)
 
