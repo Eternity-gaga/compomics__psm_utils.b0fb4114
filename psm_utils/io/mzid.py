@@ -556,7 +556,7 @@ class MzidWriter(WriterBase):
             modifications.extend(parse_modifications(mods, loc))
         modifications.extend(parse_modifications(peptidoform.properties["n_term"], 0))
         modifications.extend(
-            parse_modifications(peptidoform.properties["c_term"], len(peptidoform.sequence) + 1)
+            parse_modifications(peptidoform.properties["c_term"], len(peptidoform.sequence) + 0)
         )
 
         peptide_object = {
