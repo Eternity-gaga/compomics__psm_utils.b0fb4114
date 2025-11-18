@@ -349,9 +349,8 @@ class PeptideRecordWriter(WriterBase):
                 writer.writerow(self._psm_to_entry(psm))
 
 
-def peprec_to_proforma(
-    peptide: str, modifications: str, charge: Optional[int] = None
-) -> Peptidoform:
+def peprec_to_proforma(peptide: str, modifications: str, charge: Optional[
+    int]=None) ->Peptidoform:
     """
     Convert Peptide Record notation to :py:class:`~psm_utils.peptidoform.Peptidoform`.
 
@@ -375,33 +374,62 @@ def peprec_to_proforma(
         If a PEPREC modification cannot be parsed.
 
     """
-    # List of peptide sequence with added terminal positions
-    peptide = [""] + list(peptide) + [""]
-
-    # Add modification labels
-    for position, label in zip(modifications.split("|")[::2], modifications.split("|")[1::2]):
-        try:
-            peptide[int(position)] += f"[{label}]"
-        except ValueError as e:
+    if modifications == "-":
+        # No modifications
+        proforma_str = peptide
+    else:
+        # Parse modifications into a dictionary
+        mod_dict = {}
+        mod_parts = modifications.split("|")
+        if len(mod_parts) % 2 != 0:
             raise InvalidPeprecModificationError(
-                f"Could not parse PEPREC modification `{modifications}`."
-            ) from e
-        except IndexError as e:
+                f"Invalid modifications format: {modifications}"
+            )
+        
+        # Group into location-modification pairs
+        for i in range(0, len(mod_parts), 2):
+            try:
+                location = int(mod_parts[i])
+            except ValueError:
+                raise InvalidPeprecModificationError(
+                    f"Invalid modification location: {mod_parts[i]}"
+                )
+            mod_name = mod_parts[i+1]
+            mod_dict[location] = mod_name
+        
+        # Build ProForma string
+        proforma_parts = []
+        
+        # Handle N-terminal modification
+        if 0 in mod_dict:
+            proforma_parts.append(f"[{mod_dict[0]}]-")
+            del mod_dict[0]
+        
+        # Handle amino acid modifications
+        for i, aa in enumerate(peptide, start=1):
+            if i in mod_dict:
+                proforma_parts.append(f"{aa}[{mod_dict[i]}]")
+            else:
+                proforma_parts.append(aa)
+        
+        # Handle C-terminal modification
+        if -1 in mod_dict:
+            proforma_parts.append(f"[{mod_dict[-1]}]")
+            del mod_dict[-1]
+        
+        # Check for any remaining modifications (shouldn't happen)
+        if mod_dict:
             raise InvalidPeprecModificationError(
-                f"PEPREC modification has invalid position {position} in "
-                f"peptide `{''.join(peptide)}`."
-            ) from e
-
-    # Add dashes between residues and termini, and join sequence
-    peptide[0] = peptide[0] + "-" if peptide[0] else ""
-    peptide[-1] = "-" + peptide[-1] if peptide[-1] else ""
-    proforma_seq = "".join(peptide)
-
-    # Add charge state
-    if charge:
-        proforma_seq += f"/{charge}"
-
-    return Peptidoform(proforma_seq)
+                f"Invalid modification locations: {list(mod_dict.keys())}"
+            )
+        
+        proforma_str = "".join(proforma_parts)
+    
+    # Create and return Peptidoform
+    peptidoform = Peptidoform(proforma_str)
+    if charge is not None:
+        peptidoform.properties["charge_state"] = charge
+    return peptidoform
 
 
 def proforma_to_peprec(peptidoform: Peptidoform) -> tuple(str, str, Optional[int]):
