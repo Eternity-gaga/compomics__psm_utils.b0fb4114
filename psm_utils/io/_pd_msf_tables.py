@@ -61,8 +61,7 @@ class AminoAcidModificationsAminoAcidsNL(Base):
 
 
 class AminoAcidModificationsNeutralLoss(Base):
-    __tablename__ = "AminoAcidModificationsNeutralLosses"
-
+    __tablename__ = 'AminoAcidModificationsNeutralLosses'
     NeutralLossID = Column(Integer, primary_key=True)
     Name = Column(String, nullable=False)
     MonoisotopicMass = Column(Float, nullable=False)
@@ -112,8 +111,7 @@ class AnnotationGroup(Base):
 
 
 class AnnotationType(Base):
-    __tablename__ = "AnnotationTypes"
-
+    __tablename__ = 'AnnotationTypes'
     AnnotationTypeId = Column(Integer, primary_key=True)
     Name = Column(String, nullable=False)
     Description = Column(Text)
@@ -233,8 +231,7 @@ class Enzyme(Base):
 
 
 class EnzymesCleavageSpecificity(Base):
-    __tablename__ = "EnzymesCleavageSpecificities"
-
+    __tablename__ = 'EnzymesCleavageSpecificities'
     EnzymeID = Column(Integer, primary_key=True, nullable=False)
     Specificity = Column(Integer, primary_key=True, nullable=False)
 
@@ -302,10 +299,10 @@ class FastaFile(Base):
 
 
 class FastaFilesProteinAnnotation(Base):
-    __tablename__ = "FastaFilesProteinAnnotations"
-
+    __tablename__ = 'FastaFilesProteinAnnotations'
     FastaFileID = Column(Integer, primary_key=True, nullable=False)
-    ProteinAnnotationID = Column(Integer, primary_key=True, nullable=False, index=True)
+    ProteinAnnotationID = Column(Integer, primary_key=True, nullable=False,
+        index=True)
 
 
 class FileInfo(Base):
@@ -577,9 +574,9 @@ class ProcessingNode(Base):
 
 
 class ProcessingNodesSpectra(Base):
-    __tablename__ = "ProcessingNodesSpectra"
-
-    SendingProcessingNodeNumber = Column(Integer, primary_key=True, nullable=False)
+    __tablename__ = 'ProcessingNodesSpectra'
+    SendingProcessingNodeNumber = Column(Integer, primary_key=True,
+        nullable=False)
     SpectrumID = Column(Integer, primary_key=True, nullable=False, index=True)
 
 
