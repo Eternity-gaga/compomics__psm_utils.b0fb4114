@@ -116,8 +116,7 @@ class FlashLFQWriter(WriterBase):
         if Path(self.filename).is_file():
             # Get fieldnames from existing file
             with open(self.filename, "rt") as open_file:
-                # Get fieldnames
-                self.fieldnames = open_file.readline().strip().split("\t")
+                pass
             mode = "at"
         else:
             # Set default fieldnames
