@@ -60,13 +60,20 @@ class MSAmandaReader(ReaderBase):
 
     def __iter__(self):
         """Iterate over file and return PSMs one-by-one."""
-        with open(self.filename, "rt") as open_file:
-            if not next(open_file).startswith("#"):
-                open_file.seek(0)
-            reader = csv.DictReader(open_file, delimiter="\t")
+        with open(self.filename) as f:
+            # Read CSV file
+            reader = csv.DictReader(f, delimiter="\t")
+        
+            # Evaluate columns
             self._evaluate_columns(reader.fieldnames)
-            for psm_dict in reader:
-                yield self._get_peptide_spectrum_match(psm_dict)
+        
+            # Iterate through rows and yield PSMs
+            for row in reader:
+                try:
+                    yield self._get_peptide_spectrum_match(row)
+                except Exception as e:
+                    logger.error(f"Error parsing PSM: {row}. Error: {e}")
+                    raise MSAmandaParsingError(f"Error parsing PSM: {row}. Error: {e}")
 
     def _evaluate_columns(self, columns) -> bool:
         """Column evaluation for MS Amanda file."""
