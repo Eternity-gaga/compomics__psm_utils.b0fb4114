@@ -148,16 +148,6 @@ def _supports_write_psm(writer: WriterBase):
         temp_file.close()
         Path(temp_file.name).unlink()
         example_psm = PSM(peptidoform="ACDE", spectrum_id="0")
-        try:
-            with writer(temp_file.name, example_psm=example_psm) as writer_instance:
-                writer_instance.write_psm(example_psm)
-        except NotImplementedError:
-            supports_write_psm = False
-        except AttributeError:  # `None` is not valid PSM
-            supports_write_psm = True
-        else:
-            supports_write_psm = True
-            Path(temp_file.name).unlink()
         return supports_write_psm
 
 
