@@ -581,7 +581,6 @@ class MzidWriter(WriterBase):
     @staticmethod
     def _transform_spectra_data(spec_id_dict: dict):
         """Get all the unique spectra data from PSMList spectrum id dict."""
-        collection_run_id_dict = {}
         spectra_data = []
         i = 1
         for collection in spec_id_dict.keys():
