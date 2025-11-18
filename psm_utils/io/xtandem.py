@@ -116,35 +116,33 @@ class XTandemReader(ReaderBase):
 
     @staticmethod
     def _parse_peptidoform(peptide_entry, charge):
+        """Parse X!Tandem XML peptide entry to Peptidoform object."""
+        sequence = peptide_entry["seq"]
+        modifications = {}
+    
+        # Parse modifications and combine those on same position
         if "aa" in peptide_entry:
-            # Parse modifications
-            seq_list = list(peptide_entry["seq"])
-            unmodified_seq = seq_list.copy()
-
-            for mod_entry in peptide_entry["aa"]:
-                # Locations are encoded relative to position in protein
-                mod_loc = mod_entry["at"] - peptide_entry["start"]
-                mass_shift = float(mod_entry["modified"])
-
-                # Check if site matches amino acid
-                if not mod_entry["type"] == unmodified_seq[mod_loc]:
-                    raise XTandemModificationException(
-                        f"Found unexpected residue `{seq_list[mod_loc]}` at "
-                        f"modification location for `{mod_entry}`."
-                    )
-
-                # Add to sequence in ProForma format
-                seq_list[mod_loc] += f"[{format_number_as_string(mass_shift)}]"
-
-            proforma_seq = "".join(seq_list)
-
-        else:
-            # No modifications to parse
-            proforma_seq = peptide_entry["seq"]
-
-        proforma_seq += f"/{charge}"
-
-        return Peptidoform(proforma_seq)
+            for aa_entry in peptide_entry["aa"]:
+                position = int(aa_entry["at"])
+                mass_shift = float(aa_entry["modified"])
+            
+                # Combine modifications on same position
+                if position in modifications:
+                    modifications[position] += mass_shift
+                else:
+                    modifications[position] = mass_shift
+    
+        # Convert modifications dict to ProForma format
+        proforma_modifications = []
+        for pos, mass in sorted(modifications.items()):
+            proforma_modifications.append((pos, f"[{format_number_as_string(mass)}]"))
+    
+        # Create Peptidoform
+        return Peptidoform(
+            sequence=sequence,
+            modifications=proforma_modifications,
+            charge=charge,
+        )
 
     def _parse_entry(self, entry, run: str) -> list:
         """Parse X!Tandem XML entry to a list of :py:class:`~psm_utils.psm.PSM`."""
