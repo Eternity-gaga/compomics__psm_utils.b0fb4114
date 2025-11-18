@@ -3,7 +3,7 @@
 from psm_utils.exceptions import PSMUtilsException
 
 
-class PSMUtilsIOException(PSMUtilsException):
+class PSMUtilsIOException(Exception):
     """Exception in psm_utils.io."""
 
     pass
@@ -17,11 +17,10 @@ class ModificationException(PSMUtilsIOException):
 
 class InvalidModificationDefinitionError(ModificationException):
     """Exception while handling or parsing modification_definition dictionary."""
-
     pass
 
 
-class InvalidModificationError(ModificationException):
+class InvalidModificationError(Exception):
     """ProForma modification tag could not be parsed."""
 
     pass
