@@ -598,45 +598,6 @@ class MzidWriter(WriterBase):
                 spectra_data.append(spectra_data_object)
         return spectra_data, collection_run_id_dict
 
-    @staticmethod
-    def _transform_spectrum_identification_item(candidate_psm):
-        """Create SpectrumIdentificationItem for each candidate PSM."""
-        peptide = candidate_psm["peptidoform"].proforma
-        if candidate_psm["metadata"]:
-            params = [{k: v} for k, v in candidate_psm["metadata"].items()]
-        else:
-            params = []
-
-        for key, label, unit in [
-            ("retention_time", "retention time", "second"),
-            ("qvalue", "PSM-level q-value", None),
-            ("pep", "PSM-level local FDR", None),
-        ]:
-            if candidate_psm[key]:
-                if unit:
-                    params.append({"name": label, "value": candidate_psm[key], "unit_name": unit})
-                else:
-                    params.append({"name": label, "value": candidate_psm[key]})
-
-        candidate_psm_dict = {
-            "charge_state": candidate_psm["peptidoform"].precursor_charge,
-            "peptide_id": f"Peptide_{peptide}",
-            "score": {"search engine specific score": candidate_psm["score"]},
-            "experimental_mass_to_charge": candidate_psm["precursor_mz"],
-            "calculated_mass_to_charge": candidate_psm["peptidoform"].theoretical_mz,
-            "rank": candidate_psm["rank"],
-            "params": params,
-        }
-        items = []
-        if candidate_psm["protein_list"]:
-            for prot_acc in candidate_psm["protein_list"]:
-                protein_specific_items = {
-                    "peptide_evidence_id": f"PeptideEvidence_{peptide}_{prot_acc}",
-                    "id": f"SII_{candidate_psm['spectrum_id']}_{peptide}_{prot_acc}",
-                }
-                items.append(dict(candidate_psm_dict, **protein_specific_items))
-        return items
-
     def _transform_spectrum_identification_result(self, spec_id, identified_psms, spectra_data_id):
         """Create mzid SpectrumIdentificationResult object for PSMs that match the same spectrum."""
         spectrum_id_result = {
