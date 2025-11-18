@@ -229,9 +229,6 @@ class TSVWriter(WriterBase):
         if not self.fieldnames:
             raise ValueError("`example_psm` required when writing to new file.")
         with open(self.filename, "wt", newline="") as f:
-            writer = csv.DictWriter(
-                f, fieldnames=self.fieldnames, delimiter="\t", extrasaction="ignore"
-            )
             writer.writeheader()
             for psm in psm_list:
                 writer.writerow(self._psm_to_entry(psm))
