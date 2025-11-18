@@ -441,9 +441,6 @@ def proforma_to_peprec(peptidoform: Peptidoform) -> tuple(str, str, Optional[int
     ms2pip_mods = []
     if peptidoform.properties["n_term"]:
         ms2pip_mods.append(_mod_to_ms2pip(peptidoform.properties["n_term"], 0))
-    for i, (aa, mod) in enumerate(peptidoform.parsed_sequence):
-        if mod:
-            ms2pip_mods.append(_mod_to_ms2pip(mod, i + 1))
     if peptidoform.properties["c_term"]:
         ms2pip_mods.append(_mod_to_ms2pip(peptidoform.properties["c_term"], -1))
 
