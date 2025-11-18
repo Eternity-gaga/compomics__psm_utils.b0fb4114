@@ -151,17 +151,6 @@ class PercolatorTabReader(ReaderBase):
             peptidoform += f"/{charge}"
         return Peptidoform(peptidoform)
 
-    def _parse_charge(self, entry) -> int | None:
-        """Parse charge state from single or one-hot encoded charge state."""
-        if self.charge_column:
-            return int(entry["charge"])
-        elif self.charge_onehot_columns:
-            for charge_state, column_name in self.charge_onehot_columns.items():
-                if entry[column_name] == "1":
-                    return charge_state
-        else:
-            return None
-
     def _parse_entry(self, entry):
         """Parse Percolator TSV entry to PSM."""
         label = entry["label"] if "label" in entry else None
