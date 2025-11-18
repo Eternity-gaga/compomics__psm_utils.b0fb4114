@@ -179,12 +179,6 @@ def read_file(filename: str | Path, *args, filetype: str = "infer", **kwargs):
     """
     if filetype == "infer":
         filetype = _infer_filetype(filename)
-    try:
-        reader_cls = READERS[filetype]
-    except KeyError as e:
-        raise PSMUtilsIOException(
-            f"Filetype '{filetype}' unknown or not supported for reading."
-        ) from e
     reader = reader_cls(filename, *args, **kwargs)
     psm_list = reader.read_file()
     return psm_list
