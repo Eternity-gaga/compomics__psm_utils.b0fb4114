@@ -273,26 +273,27 @@ class PercolatorTabWriter(WriterBase):
         self._protein_separator = "|||"
         self._current_scannr = 0
 
-    def __enter__(self) -> PercolatorTabWriter:
+    def __enter__(self) ->PercolatorTabWriter:
         """Either open existing file in append mode or new file in write mode."""
-        file_existed = self.filename.is_file()
-        mode = "at" if file_existed else "wt"
-        self._open_file = _PercolatorTabIO(
-            self.filename, mode, newline="", protein_separator=self._protein_separator
-        )
-        if file_existed:
-            fieldnames, self._current_scannr = self._parse_existing_file(self.filename)
+        if Path(self.filename).exists():
+            # File exists - open in append mode and get existing header and last ScanNr
+            self._columns, self._current_scannr = self._parse_existing_file(
+                self.filename, self.style
+            )
+            self._open_file = open(self.filename, "at", newline="")
         else:
-            fieldnames = self._columns
-            self._current_scannr = -1
+            # New file - open in write mode
+            self._open_file = open(self.filename, "wt", newline="")
+            self._current_scannr = 0
+            # Write header
+            self._open_file.write("\t".join(self._columns) + "\n")
+    
         self._writer = csv.DictWriter(
             self._open_file,
-            fieldnames=fieldnames,
-            extrasaction="ignore",
+            fieldnames=self._columns,
             delimiter="\t",
+            extrasaction="ignore",
         )
-        if not file_existed:
-            self._writer.writeheader()
         return self
 
     def __exit__(self, *args, **kwargs) -> None:
