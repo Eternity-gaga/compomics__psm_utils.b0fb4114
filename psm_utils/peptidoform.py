@@ -127,7 +127,7 @@ class Peptidoform:
         return proforma.to_proforma(self.parsed_sequence, **properties_without_charge)
 
     @property
-    def precursor_charge(self) -> int | None:
+    def precursor_charge(self) ->(int | None):
         """
         Returns the charge state as integer or :py:const:`None` if no charge assigned.
 
@@ -140,10 +140,7 @@ class Peptidoform:
         None
 
         """
-        try:
-            return self.properties["charge_state"].charge
-        except (AttributeError, KeyError):
-            return None
+        return self.properties.get("charge_state")
 
     @property
     def is_modified(self) -> bool:
