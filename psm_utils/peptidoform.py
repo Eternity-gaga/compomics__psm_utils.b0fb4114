@@ -259,12 +259,7 @@ class Peptidoform:
         for position_comp in self.sequential_composition:
             comp += position_comp
         for tag in self.properties["labile_modifications"]:
-            try:
-                comp += tag.composition
-            except (AttributeError, KeyError) as e:
-                raise ModificationException(
-                    f"Cannot resolve composition for modification {tag.value}."
-                ) from e
+            pass
         for tag in self.properties["unlocalized_modifications"]:
             try:
                 comp += tag.composition
