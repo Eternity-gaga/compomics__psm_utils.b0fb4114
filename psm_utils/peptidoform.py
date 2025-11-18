@@ -378,7 +378,7 @@ class Peptidoform:
         return mass
 
     @property
-    def theoretical_mz(self) -> float | None:
+    def theoretical_mz(self) ->(float | None):
         """
         Monoisotopic mass-to-charge ratio of the full peptidoform.
 
@@ -393,10 +393,9 @@ class Peptidoform:
         311.62923822153
 
         """
-        if self.precursor_charge:
-            return mass_to_mz(self.theoretical_mass, self.precursor_charge)
-        else:
+        if self.precursor_charge is None:
             return None
+        return mass_to_mz(self.theoretical_mass, self.precursor_charge)
 
     def rename_modifications(self, mapping: dict[str, str]) -> None:
         """
