@@ -705,8 +705,7 @@ class ScanEvent(Base):
 
 
 class SchemaInfo(Base):
-    __tablename__ = "SchemaInfo"
-
+    __tablename__ = 'SchemaInfo'
     Version = Column(Integer, primary_key=True)
     Kind = Column(String, nullable=False)
     Date = Column(DateTime, nullable=False)
