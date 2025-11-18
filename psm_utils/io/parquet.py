@@ -41,7 +41,6 @@ class ParquetReader(ReaderBase):
                 for row in batch.to_pylist():
                     # Convert map columns (rendered as lists of tuples) to dictionaries
                     row["metadata"] = dict(row["metadata"] or {})
-                    row["provenance_data"] = dict(row["provenance_data"] or {})
                     row["rescoring_features"] = dict(row["rescoring_features"] or {})
 
                     # Convert to PSM object and yield
@@ -65,7 +64,7 @@ class ParquetWriter(WriterBase):
 
         """
         self.path = path
-        self.chunk_size = chunk_size
+        self.chunk_size = int(chunk_size)
 
         self._writer = None
         self._psm_cache = []
@@ -75,13 +74,15 @@ class ParquetWriter(WriterBase):
         return self
 
     def __exit__(self, *args, **kwargs):
+        """TODO: Implement this function"""
         self._flush()
-        self._writer.close()
+        if self._writer:
+            self._writer.close()
 
     def write_psm(self, psm: PSM):
         """Write a single PSM to the Parquet file."""
         self._psm_cache.append(self._psm_to_entry(psm))
-        if len(self._psm_cache) > self.chunk_size:
+        if len(self._psm_cache) >= self.chunk_size:
             self._flush()
 
     def write_file(self, psm_list: PSMList):
