@@ -123,20 +123,6 @@ class MSFReader(ReaderBase):
         PeptidesTerminalModification = (
             msf.PeptidesTerminalModification if is_decoy else msf.PeptidesTerminalModificationDecoy
         )
-        query = (
-            self._session.query(
-                PeptidesTerminalModification.PeptideID,
-                msf.AminoAcidModification.PositionType,
-                msf.AminoAcidModification.UnimodAccession,
-            )
-            .select_from(msf.AminoAcidModification)
-            .join(
-                PeptidesTerminalModification,
-                PeptidesTerminalModification.TerminalModificationID
-                == msf.AminoAcidModification.AminoAcidModificationID,
-            )
-        )
-        terminal_modifications = defaultdict(list)
         for peptide_id, position_type, unimod_accession in query:
             terminal_modifications[peptide_id].append((position_type, unimod_accession))
         return terminal_modifications
