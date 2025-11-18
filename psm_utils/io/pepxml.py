@@ -54,7 +54,6 @@ class PepXMLReader(ReaderBase):
                     yield self._parse_psm(spectrum_query, search_hit)
 
     def _infer_score_name(self) -> str:
-        """Infer the score from the list of known PSM scores."""
         # Get scores from first PSM
         with pepxml.read(str(self.filename)) as reader:
             for spectrum_query in reader:
@@ -72,7 +71,8 @@ class PepXMLReader(ReaderBase):
                     return score
             else:
                 logger.warning(f"No known pepXML scores found. Defaulting to `{score_keys[0]}`.")
-                return score_keys[0]  # Default to the first one if nothing found
+                return score_keys[0]
+        """Infer the score from the list of known PSM scores."""
 
     @staticmethod
     def _parse_peptidoform(peptide: str, modifications: List[dict], charge: Optional[int] = None):
