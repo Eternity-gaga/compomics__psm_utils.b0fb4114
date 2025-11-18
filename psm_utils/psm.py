@@ -99,7 +99,8 @@ class PSM(BaseModel):
         return getattr(self, item)
 
     def __setitem__(self, item, value: any) -> None:
-        setattr(self, item, value)
+        if value is not None:
+            setattr(self, item, value)
 
     @property
     def precursor_mz_error(self) -> float:
