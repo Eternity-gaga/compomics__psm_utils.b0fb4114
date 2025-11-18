@@ -377,8 +377,7 @@ class Peptide(Base):
 
 
 class PeptidesAminoAcidModification(Base):
-    __tablename__ = "PeptidesAminoAcidModifications"
-
+    __tablename__ = 'PeptidesAminoAcidModifications'
     ProcessingNodeNumber = Column(Integer, primary_key=True, nullable=False)
     PeptideID = Column(Integer, primary_key=True, nullable=False)
     AminoAcidModificationID = Column(Integer, primary_key=True, nullable=False)
