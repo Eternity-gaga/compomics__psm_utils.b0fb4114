@@ -61,8 +61,7 @@ class AminoAcidModificationsAminoAcidsNL(Base):
 
 
 class AminoAcidModificationsNeutralLoss(Base):
-    __tablename__ = "AminoAcidModificationsNeutralLosses"
-
+    __tablename__ = 'AminoAcidModificationsNeutralLosses'
     NeutralLossID = Column(Integer, primary_key=True)
     Name = Column(String, nullable=False)
     MonoisotopicMass = Column(Float, nullable=False)
@@ -112,8 +111,7 @@ class AnnotationGroup(Base):
 
 
 class AnnotationType(Base):
-    __tablename__ = "AnnotationTypes"
-
+    __tablename__ = 'AnnotationTypes'
     AnnotationTypeId = Column(Integer, primary_key=True)
     Name = Column(String, nullable=False)
     Description = Column(Text)

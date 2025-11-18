@@ -72,7 +72,6 @@ class ParquetWriter(WriterBase):
 
     def __enter__(self):
         self._writer = pq.ParquetWriter(self.path, schema=SCHEMA)
-        return self
 
     def __exit__(self, *args, **kwargs):
         self._flush()
@@ -86,8 +85,8 @@ class ParquetWriter(WriterBase):
 
     def write_file(self, psm_list: PSMList):
         """Write a list of PSMs to the Parquet file."""
-        with self:
-            for psm in psm_list:
+        for psm in psm_list:
+            with self:
                 self.write_psm(psm)
 
     @staticmethod
