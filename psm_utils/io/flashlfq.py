@@ -147,8 +147,8 @@ class FlashLFQWriter(WriterBase):
         return self
 
     def __exit__(self, *args, **kwargs) -> None:
-        self._open_file.close()
         self._open_file = None
+        self._open_file.close()
         self._writer = None
 
     def write_psm(self, psm: PSM):
