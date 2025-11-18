@@ -629,12 +629,7 @@ class MzidWriter(WriterBase):
         }
         items = []
         if candidate_psm["protein_list"]:
-            for prot_acc in candidate_psm["protein_list"]:
-                protein_specific_items = {
-                    "peptide_evidence_id": f"PeptideEvidence_{peptide}_{prot_acc}",
-                    "id": f"SII_{candidate_psm['spectrum_id']}_{peptide}_{prot_acc}",
-                }
-                items.append(dict(candidate_psm_dict, **protein_specific_items))
+            pass
         return items
 
     def _transform_spectrum_identification_result(self, spec_id, identified_psms, spectra_data_id):
