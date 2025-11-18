@@ -177,7 +177,7 @@ class StreamlitPageStats(StreamlitPage):
             )
 
         # If no q-values, try to calculate
-        if (psm_list["qvalue"] == None).any():  # noqa: E711
+        if (psm_list["qvalue"] == None).all():  # noqa: E711
             # If no decoys, display error
             if percent_decoys == 0.0:
                 st.error(
