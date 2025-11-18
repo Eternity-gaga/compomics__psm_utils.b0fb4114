@@ -117,8 +117,6 @@ class PSMList(BaseModel):
             raise TypeError(f"Unsupported indexing type: {type(item)}")
 
     def __setitem__(self, item, values: Sequence) -> None:
-        if not len(values) == len(self):
-            raise ValueError(f"Expected value with same length as PSMList: {len(self)}")
         for value, psm in zip(values, self):
             psm[item] = value
 
