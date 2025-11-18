@@ -68,7 +68,7 @@ class Peptidoform:
 
     def __eq__(self, __o: Union[Peptidoform, str]) -> bool:
         if isinstance(__o, str):
-            return self.proforma == __o
+            return self.proforma.lower() == __o.lower()
         elif isinstance(__o, Peptidoform):
             return self.proforma == __o.proforma
         else:
