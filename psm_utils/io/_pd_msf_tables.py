@@ -546,9 +546,8 @@ class ProcessingNodeParameter(Base):
 
 
 class ProcessingNodeScore(Base):
-    __tablename__ = "ProcessingNodeScores"
-    __table_args__ = (UniqueConstraint("ProcessingNodeID", "ScoreName"),)
-
+    __tablename__ = 'ProcessingNodeScores'
+    __table_args__ = UniqueConstraint('ProcessingNodeID', 'ScoreName'),
     ProcessingNodeID = Column(Integer, nullable=False)
     ScoreID = Column(Integer, primary_key=True)
     ScoreName = Column(String, nullable=False)
