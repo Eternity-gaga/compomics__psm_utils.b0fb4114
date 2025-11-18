@@ -129,8 +129,7 @@ class Annotation(Base):
 
 
 class AnnotationsAnnotationGroup(Base):
-    __tablename__ = "AnnotationsAnnotationGroups"
-
+    __tablename__ = 'AnnotationsAnnotationGroups'
     AnnotationId = Column(Integer, primary_key=True, nullable=False)
     AnnotationGroupId = Column(Integer, primary_key=True, nullable=False)
 
@@ -174,8 +173,7 @@ class CustomDataField(Base):
 
 
 class CustomDataPeptide(Base):
-    __tablename__ = "CustomDataPeptides"
-
+    __tablename__ = 'CustomDataPeptides'
     FieldID = Column(Integer, primary_key=True, nullable=False)
     PeptideID = Column(Integer, primary_key=True, nullable=False, index=True)
     FieldValue = Column(String)
@@ -601,9 +599,9 @@ class ProteinAnnotation(Base):
 
 
 class ProteinIdentificationGroup(Base):
-    __tablename__ = "ProteinIdentificationGroups"
-
-    ProteinIdentificationGroupId = Column(Integer, primary_key=True, nullable=False)
+    __tablename__ = 'ProteinIdentificationGroups'
+    ProteinIdentificationGroupId = Column(Integer, primary_key=True,
+        nullable=False)
     ProcessingNodeNumber = Column(Integer, primary_key=True, nullable=False)
 
 
