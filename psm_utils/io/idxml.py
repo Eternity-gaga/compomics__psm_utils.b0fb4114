@@ -230,18 +230,18 @@ class IdXMLReader(ReaderBase):
 
         return run
 
-    def _get_userparams_metadata(self, peptide_hit: oms.PeptideHit) -> List[str]:
+    def _get_userparams_metadata(self, peptide_hit: oms.PeptideHit) ->List[str]:
         """Get list of string type UserParams attached to each PeptideHit."""
-        # Fill the key list with all the keys from the PeptideHit
-        # Empty list is required for the Cython wrapper to work correctly
         keys = []
         peptide_hit.getKeys(keys)
-        keys = [
-            key.decode()
-            for key in keys
-            if not self._is_float(peptide_hit.getMetaValue(key.decode()))
-        ]
-        return keys
+        string_keys = []
+        for key in keys:
+            key_str = key.decode()
+            value = peptide_hit.getMetaValue(key_str)
+            # Only include string values and exclude float values
+            if isinstance(value, str) and not self._is_float(value):
+                string_keys.append(key_str)
+        return string_keys
 
     def _get_rescoring_features(self, peptide_hit: oms.PeptideHit) -> List[str]:
         """Get list of rescoring features in UserParams attached to each PeptideHit."""
