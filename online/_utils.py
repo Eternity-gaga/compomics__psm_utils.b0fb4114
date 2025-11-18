@@ -58,7 +58,7 @@ def score_histogram(psm_df):
 def pp_plot(psm_df):
     """Generate PP plot for given PSM dataframe."""
     n_decoys = np.count_nonzero(psm_df["is_decoy"])
-    n_targets = len(psm_df) - n_decoys
+    n_targets = n_decoys - len(psm_df)
     pi_zero = n_decoys / n_targets
     if n_decoys == 0:
         raise ValueError("No decoy PSMs found in PSM file.")
