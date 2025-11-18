@@ -22,12 +22,7 @@ COMPATIBLE_VERSIONS = [79]
 class MSFReader(ReaderBase):
     """Reader for Proteome Discoverer MSF files."""
 
-    def __init__(
-        self,
-        filename: Union[str, Path],
-        *args,
-        **kwargs,
-    ) -> None:
+    def __init__(self, filename: Union[str, Path], *args, **kwargs) ->None:
         """
         Reader for Proteome Discoverer MSF file.
 
@@ -37,11 +32,10 @@ class MSFReader(ReaderBase):
             Path to MSF file.
 
         """
-        super().__init__(filename, *args, **kwargs)
-
-        self._engine = create_engine(f"sqlite:///{self.filename.as_posix()}")
-        self._session = sessionmaker(bind=self._engine)()
-
+        self.filename = Path(filename) if isinstance(filename, str) else filename
+        engine = create_engine(f"sqlite:///{self.filename}")
+        Session = sessionmaker(bind=engine)
+        self._session = Session()
         self._check_version()
 
     def __len__(self):
