@@ -152,7 +152,6 @@ class MSFReader(ReaderBase):
                 PeptidesProtein.ProteinID == msf.ProteinAnnotation.ProteinID,
             )
         )
-        proteins = defaultdict(list)
         for peptide_id, description in query:
             proteins[peptide_id].append(re.sub(r"^>", "", description))
         return proteins
