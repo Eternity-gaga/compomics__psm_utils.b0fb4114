@@ -532,9 +532,6 @@ class IdXMLWriter(WriterBase):
         if sequence.endswith("]"):
             sequence = re.sub(r"-\[([^\]]+)\]$", r"-(\1)", sequence)
 
-        # Remove dashes for N-terminal and C-terminal modifications
-        sequence = sequence.replace(")-", ")").replace("-(", "(")
-
         return sequence
 
     def _add_meta_values_from_dict(self, peptide_hit: oms.PeptideHit, d: dict) -> None:
