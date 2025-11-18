@@ -78,14 +78,6 @@ class MSMSReader(ReaderBase):
 
         self._validate_msms()
 
-    def __iter__(self):
-        """Iterate over file and return PSMs one-by-one"""
-        with open(self.filename) as msms_in:
-            reader = csv.DictReader(msms_in, delimiter="\t")
-            for psm_dict in reader:
-                psm = self._get_peptide_spectrum_match(psm_dict)
-                yield psm
-
     def _validate_msms(self) -> None:
         with open(self.filename, "r") as msms_file:
             msms_reader = csv.DictReader(msms_file, delimiter="\t")
