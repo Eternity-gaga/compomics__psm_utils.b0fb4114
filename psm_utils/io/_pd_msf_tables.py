@@ -61,8 +61,7 @@ class AminoAcidModificationsAminoAcidsNL(Base):
 
 
 class AminoAcidModificationsNeutralLoss(Base):
-    __tablename__ = "AminoAcidModificationsNeutralLosses"
-
+    __tablename__ = 'AminoAcidModificationsNeutralLosses'
     NeutralLossID = Column(Integer, primary_key=True)
     Name = Column(String, nullable=False)
     MonoisotopicMass = Column(Float, nullable=False)
@@ -222,8 +221,7 @@ class CustomDataSpectra(Base):
 
 
 class Enzyme(Base):
-    __tablename__ = "Enzymes"
-
+    __tablename__ = 'Enzymes'
     EnzymeID = Column(Integer, primary_key=True)
     Name = Column(String, nullable=False)
     Abbreviation = Column(String, nullable=False)
@@ -509,8 +507,7 @@ class ProcessingNodeExtension(Base):
 
 
 class ProcessingNodeFilterParameter(Base):
-    __tablename__ = "ProcessingNodeFilterParameters"
-
+    __tablename__ = 'ProcessingNodeFilterParameters'
     ProcessingNodeNumber = Column(Integer, primary_key=True, nullable=False)
     FilterParameterName = Column(String, primary_key=True, nullable=False)
     FilterModuleTypeID = Column(Integer, nullable=False)
