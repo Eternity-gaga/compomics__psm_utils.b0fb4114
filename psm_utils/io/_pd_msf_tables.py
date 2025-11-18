@@ -198,8 +198,7 @@ class CustomDataProcessingNode(Base):
 
 
 class CustomDataProtein(Base):
-    __tablename__ = "CustomDataProteins"
-
+    __tablename__ = 'CustomDataProteins'
     FieldID = Column(Integer, primary_key=True, nullable=False)
     ProteinID = Column(Integer, primary_key=True, nullable=False, index=True)
     FieldValue = Column(String)
@@ -601,9 +600,9 @@ class ProteinAnnotation(Base):
 
 
 class ProteinIdentificationGroup(Base):
-    __tablename__ = "ProteinIdentificationGroups"
-
-    ProteinIdentificationGroupId = Column(Integer, primary_key=True, nullable=False)
+    __tablename__ = 'ProteinIdentificationGroups'
+    ProteinIdentificationGroupId = Column(Integer, primary_key=True,
+        nullable=False)
     ProcessingNodeNumber = Column(Integer, primary_key=True, nullable=False)
 
 
@@ -628,12 +627,11 @@ class ProteinScoresDecoy(Base):
 
 
 class Protein(Base):
-    __tablename__ = "Proteins"
-
+    __tablename__ = 'Proteins'
     ProteinID = Column(Integer, primary_key=True)
     Sequence = Column(Text, nullable=False)
     SequenceHashCode = Column(BigInteger, nullable=False, index=True)
-    IsMasterProtein = Column(Boolean, nullable=False, server_default=text("0"))
+    IsMasterProtein = Column(Boolean, nullable=False, server_default=text('0'))
 
 
 t_ProteinsProteinGroups = Table(
