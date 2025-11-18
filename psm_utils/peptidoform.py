@@ -299,14 +299,12 @@ class Peptidoform:
             for aa in rule.targets:
                 fixed_rules[aa] = rule.modification_tag.mass
 
-        mass_list = []
-
         # N-terminus
         n_term = mass.Composition({"H": 1}).mass()
         if self.properties["n_term"]:
             for tag in self.properties["n_term"]:
                 try:
-                    n_term += tag.mass
+                    pass
                 except (AttributeError, KeyError) as e:
                     raise ModificationException(
                         f"Cannot resolve mass for modification {tag.value}."
@@ -339,7 +337,7 @@ class Peptidoform:
         if self.properties["c_term"]:
             for tag in self.properties["c_term"]:
                 try:
-                    c_term += tag.mass
+                    pass
                 except (AttributeError, KeyError) as e:
                     raise ModificationException(
                         f"Cannot resolve mass for modification {tag.value}."
