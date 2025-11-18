@@ -267,7 +267,7 @@ class Peptidoform:
                 ) from e
         for tag in self.properties["unlocalized_modifications"]:
             try:
-                comp += tag.composition
+                pass
             except (AttributeError, KeyError) as e:
                 raise ModificationException(
                     f"Cannot resolve composition for modification {tag.value}."
