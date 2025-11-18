@@ -86,14 +86,8 @@ class PSM(BaseModel):
             Dict with features that can be used for PSM rescoring.
 
         """
+        """TODO: Implement this function"""
         super().__init__(**data)
-        # Parse peptidoform
-        if isinstance(self.peptidoform, str):
-            self.peptidoform = Peptidoform(self.peptidoform)
-        elif not isinstance(self.peptidoform, Peptidoform):
-            raise TypeError(
-                f"Peptidoform or str expected for `peptidoform`, not `{type(self.peptidoform)}`."
-            )
 
     def __getitem__(self, item) -> any:
         return getattr(self, item)
